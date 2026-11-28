@@ -1,0 +1,28 @@
+# Bash allowlist cho agent `reviewer` — đọc bởi .claude/hooks/guard.mjs.
+# Mỗi dòng 1 pattern; `*` = wildcard; dòng bắt đầu bằng # là comment.
+# Lệnh có shell metachar (; & | ` $ ( ) < > newline) luôn bị chặn, kể cả khi khớp pattern.
+git status*
+git diff*
+git log*
+git show*
+git branch*
+cargo test*
+cargo clippy*
+cargo fmt --check*
+cargo check*
+cargo build*
+cargo deny*
+aislop *
+npx aislop*
+ocr *
+npx blitzstrike*
+# weather-app: phần tách của verify command có && (perms bỏ qua)
+cargo fmt --all --check
+pnpm --dir apps/mobile test*
+# verify-commands:start — auto-generated từ .context/project-config.md (opencode-tools perms --write)
+pnpm --dir apps/mobile typecheck
+pnpm --dir apps/mobile lint
+cargo check -p weather-api --all-targets
+pnpm --dir apps/mobile install --frozen-lockfile
+cargo build -p weather-api --release
+# verify-commands:end
