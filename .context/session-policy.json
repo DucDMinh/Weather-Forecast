@@ -4,6 +4,6 @@
     "threshold": 0.35,
     "minStepsLeft": 2,
     "hardThreshold": 0.75,
-    "contextLimit": 200000
+    "contextLimit": 1000000
   }
 }
