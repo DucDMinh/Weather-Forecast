@@ -1,6 +1,6 @@
 {
-  "mode": "maintenance",
-  "activeWorkItem": null,
+  "mode": "initial-build",
+  "activeWorkItem": "start/weather-app",
   "features": [],
   "bugs": []
 }

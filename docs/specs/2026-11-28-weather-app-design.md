@@ -1,6 +1,6 @@
 # Design: Android Weather App (Expo RN + Rust API) có quảng cáo + gói bỏ quảng cáo
 Date: 2026-11-28
-Status: Draft
+Status: Approved (2026-11-28)
 
 > Nguồn: `.context/brainstorm-log.md` (Q1–Q17) + `docs/MONETIZATION_PLAYBOOK.md` (private, git-ignored).
 > Tài liệu này chỉ ghi **tên biến môi trường**, không ghi giá trị key.
