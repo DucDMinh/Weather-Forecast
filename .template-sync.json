@@ -1,0 +1,6 @@
+{
+  "_comment": "Cấu hình cho `opencode-tools sync` — kéo managed paths mới từ template canonical. Project con copy file này. Sau sync chạy lại `opencode-tools perms --write` để sinh lại block verify-commands trong .claude/guard/*.allow.",
+  "templateRepo": "git@github.com:ocanhdt12-gif/opencode-rust-template.git",
+  "managedPaths": ["CLAUDE.md", ".agent", ".claude/agents", ".claude/commands", ".claude/skills", ".claude/hooks", ".claude/guard"],
+  "reportOnlyPaths": [".claude/settings.json", "deny.toml", ".github/workflows/ci.yml"]
+}
