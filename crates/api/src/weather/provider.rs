@@ -121,9 +121,16 @@ impl FixtureProvider {
     }
 }
 
+/// Current UNIX time in seconds (std only; chrono dropped — RUSTSEC-2026-0543 unmaintained).
+pub fn unix_now() -> i64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| i64::try_from(d.as_secs()).unwrap_or(i64::MAX))
+}
+
 impl WeatherProvider for FixtureProvider {
     fn fetch<'a>(&'a self, lat: f64, lon: f64, _lang: &'a str) -> ProviderFuture<'a> {
-        let payload = self.snapshot(lat, lon, chrono::Utc::now().timestamp());
+        let payload = self.snapshot(lat, lon, unix_now());
         Box::pin(async move { Ok(payload) })
     }
 }

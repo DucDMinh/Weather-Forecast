@@ -254,7 +254,7 @@ async fn fixture_provider_serves_live_looking_payload() {
         .fetch(21.0285, 105.8542, "vi")
         .await
         .expect("fixture never fails");
-    let now = chrono::Utc::now().timestamp();
+    let now = weather_api::weather::provider::unix_now();
     assert!((payload.current.dt - now).abs() <= 3600, "current.dt ~ now");
     assert!((payload.fetched_at - now).abs() <= 60);
     assert_eq!((payload.lat, payload.lon), (21.03, 105.85));

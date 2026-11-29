@@ -1,4 +1,5 @@
 [package]
+publish = false
 name = "weather-api"
 version.workspace = true
 edition.workspace = true
@@ -27,7 +28,6 @@ tower-http.workspace = true
 reqwest.workspace = true
 tracing.workspace = true
 tracing-subscriber.workspace = true
-chrono.workspace = true
 deunicode.workspace = true
 
 [dev-dependencies]
@@ -35,7 +35,7 @@ tower.workspace = true
 http-body-util.workspace = true
 wiremock.workspace = true
 
-# Deps above are pre-declared for later tasks (reqwest, chrono, deunicode not used yet).
+# Deps above are pre-declared for later tasks (reqwest not used yet).
 # Remove this allow once every module is implemented.
 [lints.cargo]
 unused_dependencies = "allow"

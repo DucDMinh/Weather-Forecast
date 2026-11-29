@@ -79,3 +79,15 @@
 - **Context:** layer-1-task-04 AC lệch R-05 (spec-validator F1).
 - **Decision:** Search prefix, không phân biệt dấu/hoa thường, CHỈ trên `name` GeoNames (không alternatenames) — theo R-05; bản địa hoá tên TP vẫn chờ OQ#4.
 - **Ref:** R-05, API_SPEC §4.3
+
+### Decision 12: Crate nội bộ `publish = false` + cargo-deny allow CDLA-Permissive-2.0
+- **Date:** 2026-11-29 (user duyệt khi task-10 escalate)
+- **Context:** Job CI security (cargo-deny) fail: webpki-roots license CDLA-Permissive-2.0; path-deps bị coi wildcard.
+- **Decision:** `deny.toml` allow `CDLA-Permissive-2.0`, `allow-wildcard-paths = true`; `publish = false` cho crates/api, core, tools.
+- **Ref:** layer-1-task-10
+
+### Decision 13: Bỏ chrono
+- **Date:** 2026-11-29 (user duyệt)
+- **Context:** RUSTSEC-2026-0543 (chrono unmaintained); backend chỉ cần UNIX timestamp.
+- **Decision:** Dùng std `SystemTime` qua `weather::provider::unix_now()`; khi cần xử lý ngày giờ phức tạp chọn `jiff`/`time`.
+- **Ref:** layer-1-task-10, crates/api

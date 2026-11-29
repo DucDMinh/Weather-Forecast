@@ -1,45 +1,51 @@
+# CI for the Weather App (R-71). Commands are copied verbatim from .context/project-config.md
+# (api_lint, api_typecheck, test, install, web_typecheck, web_lint) — keep them in sync.
+# No secrets: tests run against the fixture weather provider, never the real OWM API.
 name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [staging]
   pull_request:
+    branches: [staging, main]
+
+permissions:
+  contents: read
 
 env:
   CARGO_TERM_COLOR: always
 
 jobs:
-  check:
-    name: fmt + clippy + build + test
+  api:
+    name: api (fmt + clippy + check + test + docker)
     runs-on: ubuntu-latest
+    env:
+      WEATHER_PROVIDER: fixture
     steps:
       - uses: actions/checkout@v4
+      # Mirrors rust-toolchain.toml (channel stable + clippy, rustfmt); rustup also honours the file.
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy, rustfmt
       - name: Cache cargo
         uses: Swatinem/rust-cache@v2
-      - name: Install cargo tools (nextest + machete)
-        uses: taiki-e/install-action@v2
-        with:
-          tool: cargo-nextest,cargo-machete
-      - name: Format check
-        run: cargo fmt --all --check
-      - name: Clippy (deny warnings)
-        run: cargo clippy --workspace --all-targets -- -D warnings
-      - name: Build (release)
-        run: cargo build --workspace --release
-      - name: Test (nextest)
-        run: cargo nextest run --workspace
-      - name: Doctests
-        run: cargo test --workspace --doc
-      - name: Unused deps (machete)
-        run: cargo machete --with-metadata
+      - name: Lint (fmt + clippy)
+        run: cargo fmt --all --check && cargo clippy -p weather-api --all-targets -- -D warnings
+      - name: Typecheck
+        run: cargo check -p weather-api --all-targets
+      - name: Test
+        run: cargo test -p weather-api
+      - name: Docker build
+        run: docker build -f crates/api/Dockerfile .
 
   security:
     name: supply-chain audit + deny
     runs-on: ubuntu-latest
+    # audit-check reports findings as a check run; GITHUB_TOKEN is the automatic token, not a user secret.
+    permissions:
+      contents: read
+      checks: write
     steps:
       - uses: actions/checkout@v4
       - name: Install Rust toolchain
@@ -55,21 +61,27 @@ jobs:
         with:
           command: check
 
-  # Bundle mobile — chạy khi project con đã có app Dioxus thật.
-  # Tách runner: android trên ubuntu, ios trên macos (iOS chỉ build được trên macOS).
-  # Để continue-on-error vì template tooling chưa phải app Dioxus hoàn chỉnh;
-  # project con bỏ continue-on-error khi đã có app.
-  android:
-    name: bundle android (.apk/.aab)
+  mobile:
+    name: mobile (install + typecheck + lint + test)
     runs-on: ubuntu-latest
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
+      # pnpm must be installed before setup-node so `cache: pnpm` can find the store.
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
         with:
-          targets: aarch64-linux-android
-      - uses: Swatinem/rust-cache@v2
-      - name: Install dioxus-cli
-        run: cargo install dioxus-cli --locked || true
-      - name: Bundle android
-        run: dx bundle --platform android --release || echo "⚠️ cần app Dioxus thật + Android NDK"
+          version: 10.28.0
+      - name: Install Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: apps/mobile/pnpm-lock.yaml
+      - name: Install
+        run: pnpm --dir apps/mobile install --frozen-lockfile
+      - name: Typecheck
+        run: pnpm --dir apps/mobile typecheck
+      - name: Lint
+        run: pnpm --dir apps/mobile lint
+      - name: Test
+        run: pnpm --dir apps/mobile test

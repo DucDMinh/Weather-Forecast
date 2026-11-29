@@ -21,6 +21,8 @@ allow = [
     "Unicode-DFS-2016",
     "Zlib",
     "MPL-2.0",
+    # webpki-roots (via reqwest rustls-tls) ships Mozilla CA data under CDLA-Permissive-2.0.
+    "CDLA-Permissive-2.0",
 ]
 # License copyleft mạnh (GPL…) không tự động cho qua — buộc review tay.
 confidence-threshold = 0.9
@@ -30,6 +32,8 @@ confidence-threshold = 0.9
 multiple-versions = "warn"
 # Wildcard version ("*") trong Cargo.toml là mùi supply-chain xấu.
 wildcards = "deny"
+# Workspace path deps (no version) are not supply-chain wildcards; only applies to publish = false crates.
+allow-wildcard-paths = true
 
 [sources]
 # Chỉ cho phép crate từ crates.io chính thức. Git/registry lạ = từ chối.
