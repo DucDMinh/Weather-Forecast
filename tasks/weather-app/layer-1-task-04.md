@@ -53,3 +53,15 @@ Nạp file GeoNames `cities15000` lúc khởi động (đường dẫn `GEONAMES
 ## Notes
 - **Quyết định cần user duyệt:** không commit `cities15000.txt` (~vài MB) — tải bằng script/Docker build; attribution GeoNames CC-BY 4.0 ghi ở README/About.
 - Tên thành phố = tên GeoNames (OQ#4 bản địa hoá chưa chốt).
+
+## Verification Summary (2026-11-29)
+- Builder: fmt/clippy/check/test PASS (11 lib + 7 geo_api + 1 healthz); smoke với cities15000 thật (34,253 dòng, VN 314 TP, `ha noi` → []). Reviewer re-ran clippy/test PASS; dispatcher re-ran fmt PASS.
+
+## Residual Risk
+- G2 (limit 20, không geonameid/region) vẫn là **đề xuất** → chốt ở checkpoint Layer 1 + ghi decisions.md.
+- Docker build chưa chạy (daemon tắt) → CI layer-1-task-10.
+- Zip GeoNames không checksum/không pin version → image không reproducible (DevOps).
+- `.sh` có thể bị CRLF khi checkout (core.autocrlf) → cần `.gitattributes` (Dockerfile đã strip CR).
+- Attribution GeoNames CC-BY 4.0 ở README/About chưa làm.
+- Comment `[lints.cargo]` trong `crates/api/Cargo.toml` lỗi thời (deunicode đã dùng).
+- Query nhiều khoảng trắng liên tiếp không khớp (đúng spec: fold giữ khoảng trắng).
