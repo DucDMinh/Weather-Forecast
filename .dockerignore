@@ -1,0 +1,19 @@
+# Keep the Docker build context small: only Cargo.toml, Cargo.lock and crates/ are needed.
+.git
+.worktrees/
+target/
+**/target/
+node_modules/
+**/node_modules/
+apps/
+.context/
+.claude/
+.agent/
+.devops/
+docs/
+spec/
+tasks/
+.env
+.env.*
+**/*.keystore
+**/*.jks

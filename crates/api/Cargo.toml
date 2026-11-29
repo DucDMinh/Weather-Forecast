@@ -1,0 +1,41 @@
+[package]
+name = "weather-api"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Weather app backend: Axum proxy for OWM weather + GeoNames city lookup."
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "weather-api"
+path = "src/main.rs"
+
+# Every dependency the demo needs is declared up front so later parallel tasks
+# never have to touch Cargo.toml / Cargo.lock (avoids merge conflicts).
+[dependencies]
+anyhow.workspace = true
+thiserror.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+axum.workspace = true
+tokio.workspace = true
+tower.workspace = true
+tower-http.workspace = true
+reqwest.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+chrono.workspace = true
+deunicode.workspace = true
+
+[dev-dependencies]
+tower.workspace = true
+http-body-util.workspace = true
+wiremock.workspace = true
+
+# Deps above are pre-declared for later tasks (reqwest, chrono, deunicode not used yet).
+# Remove this allow once every module is implemented.
+[lints.cargo]
+unused_dependencies = "allow"
