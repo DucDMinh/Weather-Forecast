@@ -1,0 +1,22 @@
+{
+  "noSavedDataOverline": "KHÔNG CÓ DỮ LIỆU ĐÃ LƯU",
+  "connectionStatus": "Trạng thái kết nối",
+  "connectionOffline": "Chưa kết nối",
+  "savedLocationsHint": "Bạn vẫn có thể xem các vị trí đã lưu.",
+  "noConnection": {
+    "title": "Không có kết nối mạng",
+    "body": "Kết nối internet rồi thử lại."
+  },
+  "upstreamUnavailable": {
+    "title": "Không tải được dự báo",
+    "body": "Dịch vụ thời tiết tạm thời không khả dụng. Bạn thử lại sau ít phút."
+  },
+  "rateLimited": {
+    "title": "Bạn làm mới hơi nhanh",
+    "body": "Đợi một chút rồi thử lại."
+  },
+  "generic": {
+    "title": "Không tải được dự báo",
+    "body": "Đã có lỗi. Bạn thử lại nhé."
+  }
+}

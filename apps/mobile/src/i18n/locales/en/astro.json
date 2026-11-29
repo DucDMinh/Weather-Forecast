@@ -1,0 +1,17 @@
+{
+  "sunrise": "Sunrise",
+  "sunset": "Sunset",
+  "moonrise": "Moonrise",
+  "moonset": "Moonset",
+  "noSunToday": "No sunrise or sunset today",
+  "moonPhase": {
+    "newMoon": "New moon",
+    "waxingCrescent": "Waxing crescent",
+    "firstQuarter": "First quarter",
+    "waxingGibbous": "Waxing gibbous",
+    "fullMoon": "Full moon",
+    "waningGibbous": "Waning gibbous",
+    "lastQuarter": "Last quarter",
+    "waningCrescent": "Waning crescent"
+  }
+}

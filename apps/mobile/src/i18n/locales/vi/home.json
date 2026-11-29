@@ -1,0 +1,40 @@
+{
+  "openMenu": "Mở menu",
+  "closeMenu": "Đóng menu",
+  "addLocation": "Thêm vị trí",
+  "headerDateLine": "{{date}} · {{time}} · Cập nhật lúc {{updated}}",
+  "headerA11y": "{{name}}, vị trí {{index}} trên {{total}}",
+  "section": {
+    "hourly": "Dự báo theo giờ",
+    "daily": "Dự báo theo ngày",
+    "airQuality": "Chất lượng không khí",
+    "details": "Chi tiết",
+    "sunMoon": "Mặt trời & Mặt trăng",
+    "windPressure": "Gió & Áp suất"
+  },
+  "hero": {
+    "high": "↑ {{temp}}",
+    "low": "↓ {{temp}}",
+    "feelsLike": "Cảm giác thực {{temp}}",
+    "highLowA11y": "Cao nhất {{high}}, thấp nhất {{low}}"
+  },
+  "alerts": {
+    "period": "{{sender}} · {{start}} đến {{end}}",
+    "moreAlerts": "+{{count}} cảnh báo khác"
+  },
+  "offline": {
+    "banner": "Ngoại tuyến — cập nhật lúc {{time}}",
+    "title": "Đang hiện dự báo đã lưu gần nhất.",
+    "body": "Kết nối internet để nhận thời tiết và cảnh báo mới nhất."
+  },
+  "noLocation": {
+    "title": "Chưa chọn vị trí",
+    "body": "Quyền vị trí đang tắt và bạn chưa lưu thành phố nào.",
+    "enableTitle": "Bật quyền vị trí",
+    "enableBody": "Cho phép khi đang dùng app để xem thời tiết tại chỗ.",
+    "enableCta": "Mở quyền vị trí",
+    "pickTitle": "Hoặc tự chọn thành phố",
+    "pickBody": "Duyệt quốc gia và thành phố để thêm vị trí đầu tiên.",
+    "pickCta": "CHỌN THÀNH PHỐ"
+  }
+}

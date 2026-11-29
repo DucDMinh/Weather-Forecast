@@ -1,0 +1,25 @@
+{
+  "progress": "Bước {{step}} trên 3",
+  "continue": "Tiếp tục",
+  "language": {
+    "title": "Chọn ngôn ngữ",
+    "subtitle": "Bạn có thể đổi bất cứ lúc nào trong Cài đặt.",
+    "auto": "Tự động ({{name}})"
+  },
+  "location": {
+    "title": "Dự báo bắt đầu từ nơi bạn đang ở.",
+    "subtitle": "Cho phép truy cập vị trí để xem thời tiết chính xác và nhận cảnh báo kịp thời.",
+    "cardTitle": "Dùng vị trí hiện tại",
+    "cardBody": "Vị trí chính xác chỉ được dùng khi app đang mở. App không xin quyền vị trí nền.",
+    "allow": "Cho phép truy cập vị trí",
+    "chooseManually": "Tôi sẽ tự chọn thành phố",
+    "foregroundOnlyTag": "CHỈ KHI ĐANG MỞ APP"
+  },
+  "units": {
+    "title": "Bạn đọc thời tiết theo cách nào?",
+    "subtitle": "Chọn đơn vị bạn quen dùng.",
+    "temperature": "Nhiệt độ",
+    "preview": "Cảm giác thực {{feelsLike}} · Độ ẩm {{humidity}}",
+    "start": "Bắt đầu"
+  }
+}

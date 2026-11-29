@@ -1,0 +1,17 @@
+{
+  "title": "Locations",
+  "editList": "Edit list",
+  "done": "Done",
+  "useCurrentLocation": "Use current location",
+  "searchPlaceholder": "Search for a city",
+  "gpsTag": "GPS",
+  "currentLocation": "Current location",
+  "permissionOff": "Location permission is off",
+  "turnOn": "TURN ON",
+  "cardSubtitle": "{{country}} · {{localTime}}",
+  "empty": "No saved locations yet. Tap + to add a city.",
+  "addLocation": "Add location",
+  "deleteLocation": "Delete {{name}}",
+  "deleted": "Deleted {{name}}",
+  "reorderLocation": "Reorder {{name}}"
+}
