@@ -44,3 +44,12 @@ Cache generic (không phụ thuộc kiểu payload) key = (lat, lon làm tròn 2
 ## Notes
 - Test đặt trong `#[cfg(test)]` của file (dùng clock giả hoặc `tokio::time::pause`).
 - Cache dùng lại cho cron thông báo ở Phase 5 (R-09).
+
+## Verification Summary (2026-11-29)
+- Builder: fmt/clippy/check/test PASS (15 lib + 1 healthz). Reviewer re-ran fmt/clippy/test PASS. Review NORMAL PASS r1.
+
+## Residual Risk
+- Slot map không eviction → memory tăng khi endpoint public (follow-up cap/sweep).
+- NaN/out-of-range lat/lon bị clamp im lặng → handler (layer-2-task-01) phải validate trước khi tạo key.
+- Cache không trả thời điểm fetch → closure fetch phải đóng dấu `fetched_at` vào payload.
+- Không timeout trong cache, không backoff/negative caching → dựa vào timeout của provider.
