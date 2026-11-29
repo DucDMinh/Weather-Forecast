@@ -48,3 +48,11 @@ none
 
 ## Notes
 - Reviewer đối chiếu types với `docs/API_SPEC.md`; lệch contract → sửa theo contract, không sửa contract cho khớp code.
+
+## Verification Summary (2026-11-29)
+- Builder + dispatcher re-run: typecheck/lint/test PASS (2 suites, 29 tests; 14 case §3.1). Reviewer STRICT PASS r1.
+
+## Residual Risk
+- Gán JSON fixture vào type không bắt excess property → key sai chính tả optional vẫn compile (comment test nói 'compile-time proof' là quá mức).
+- Thiếu case test 3xx drizzle, 801, biên 700/799.
+- `uvi: 0` ban đêm là giá trị thật — UI phải hiển thị 0, không ẩn.

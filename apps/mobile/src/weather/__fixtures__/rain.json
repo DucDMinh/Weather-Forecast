@@ -1,0 +1,133 @@
+{
+  "lat": 10.82,
+  "lon": 106.63,
+  "timezone": "Asia/Ho_Chi_Minh",
+  "timezone_offset": 25200,
+  "fetched_at": 1795921320,
+  "stale": false,
+  "current": {
+    "dt": 1795921200,
+    "sunrise": 1795906500,
+    "sunset": 1795948200,
+    "temp": 25.8,
+    "feels_like": 26.7,
+    "pressure": 1009,
+    "humidity": 88,
+    "dew_point": 23.6,
+    "uvi": 1.9,
+    "clouds": 90,
+    "visibility": 6000,
+    "wind_speed": 5.2,
+    "wind_deg": 230,
+    "wind_gust": 9.8,
+    "rain": { "1h": 2.7 },
+    "weather": [
+      { "id": 501, "main": "Rain", "description": "mưa vừa", "icon": "10d" }
+    ]
+  },
+  "minutely": [
+    { "dt": 1795921200, "precipitation": 2.4 },
+    { "dt": 1795921260, "precipitation": 3.1 },
+    { "dt": 1795921320, "precipitation": 1.6 },
+    { "dt": 1795921380, "precipitation": 0.4 },
+    { "dt": 1795921440, "precipitation": 0 }
+  ],
+  "hourly": [
+    {
+      "dt": 1795921200,
+      "temp": 25.8,
+      "feels_like": 26.7,
+      "pressure": 1009,
+      "humidity": 88,
+      "dew_point": 23.6,
+      "uvi": 1.9,
+      "clouds": 90,
+      "visibility": 6000,
+      "wind_speed": 5.2,
+      "wind_deg": 230,
+      "wind_gust": 9.8,
+      "pop": 1,
+      "rain": { "1h": 2.7 },
+      "weather": [
+        { "id": 501, "main": "Rain", "description": "mưa vừa", "icon": "10d" }
+      ]
+    },
+    {
+      "dt": 1795924800,
+      "temp": 25.4,
+      "feels_like": 26.2,
+      "pressure": 1009,
+      "humidity": 90,
+      "dew_point": 23.7,
+      "uvi": 1.2,
+      "clouds": 100,
+      "visibility": 8000,
+      "wind_speed": 4.6,
+      "wind_deg": 220,
+      "wind_gust": 8.7,
+      "pop": 0.86,
+      "rain": { "1h": 0.9 },
+      "weather": [
+        { "id": 500, "main": "Rain", "description": "mưa nhẹ", "icon": "10d" }
+      ]
+    }
+  ],
+  "daily": [
+    {
+      "dt": 1795928400,
+      "sunrise": 1795906500,
+      "sunset": 1795948200,
+      "moonrise": 1795941900,
+      "moonset": 1795896900,
+      "moon_phase": 0.62,
+      "summary": "Expect a day of rain",
+      "temp": { "morn": 24.6, "day": 26.3, "eve": 25.1, "night": 24.4, "min": 23.9, "max": 27.0 },
+      "feels_like": { "morn": 25.3, "day": 27.4, "eve": 26.0, "night": 25.1 },
+      "pressure": 1009,
+      "humidity": 86,
+      "dew_point": 23.4,
+      "wind_speed": 5.8,
+      "wind_deg": 225,
+      "wind_gust": 11.2,
+      "clouds": 95,
+      "pop": 1,
+      "rain": 18.6,
+      "uvi": 3.4,
+      "weather": [
+        { "id": 501, "main": "Rain", "description": "mưa vừa", "icon": "10d" }
+      ]
+    },
+    {
+      "dt": 1796014800,
+      "sunrise": 1795992930,
+      "sunset": 1796034630,
+      "moonrise": 1796031300,
+      "moonset": 1795986600,
+      "moon_phase": 0.66,
+      "summary": "You can expect partly cloudy in the morning, with rain in the afternoon",
+      "temp": { "morn": 24.3, "day": 28.1, "eve": 25.9, "night": 24.6, "min": 23.8, "max": 28.9 },
+      "feels_like": { "morn": 25.0, "day": 30.2, "eve": 26.8, "night": 25.3 },
+      "pressure": 1010,
+      "humidity": 80,
+      "dew_point": 23.1,
+      "wind_speed": 4.4,
+      "wind_deg": 210,
+      "wind_gust": 9.0,
+      "clouds": 70,
+      "pop": 0.74,
+      "rain": 6.2,
+      "uvi": 6.1,
+      "weather": [
+        { "id": 500, "main": "Rain", "description": "mưa nhẹ", "icon": "10d" }
+      ]
+    }
+  ],
+  "air": {
+    "dt": 1795921200,
+    "aqi": 1,
+    "pm2_5": 4.8,
+    "pm10": 7.9,
+    "o3": 41.2,
+    "no2": 6.3
+  }
+}
