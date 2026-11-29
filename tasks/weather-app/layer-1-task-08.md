@@ -45,3 +45,12 @@ Client fetch tới `EXPO_PUBLIC_API_URL` với header `X-Install-Id` (UUID ẩn 
 
 ## Notes
 - Không gửi user id cho bất kỳ SDK nào (R-40) — install id chỉ dùng cho backend.
+
+## Verification Summary (2026-11-29)
+- Builder + dispatcher re-run: typecheck/lint/test PASS (2 suites, 21 tests). Reviewer STRICT PASS r1.
+
+## Residual Risk
+- HTTP 204 không body hiện thành `ApiError{server,204,unknown}` → xử lý khi có endpoint push (layer-13).
+- AsyncStorage lỗi → caller nhận plain Error, không phải ApiError.
+- Test chưa assert header Accept/Content-Type.
+- Không validate response schema (cast `as T`).
