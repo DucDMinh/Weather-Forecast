@@ -54,3 +54,13 @@ Struct serde cho payload OWM One Call 3.0 + Air Pollution (raw) và payload chu�
 ## Notes
 - Fixture lấy theo shape tài liệu OWM One Call 3.0 công khai (không cần key). Kiểm `daily.summary` có theo `lang` không — fixture P2 (spec-validator N4).
 - Không gọi mạng thật trong task này.
+
+## Verification Summary (2026-11-29)
+- Builder: fmt/clippy/check/test PASS (14 lib + 1 healthz + 8 weather_normalize). Reviewer re-ran clippy/test PASS; dispatcher re-ran fmt PASS. Review STRICT PASS r1.
+
+## Residual Risk
+- OWM `rain: {}` → output `"rain": {}` (có thể drop khi thiếu `1h`).
+- FixtureProvider giữ `timezone` + icon ngày/đêm của fixture (Asia/Ho_Chi_Minh), lat/lon theo request → scenario "night" có thể hiện giữa trưa thật (đã chấp nhận ở decision #1); text fixture chỉ tiếng Anh, bỏ qua `lang`.
+- `normalize` copy lat/lon từ OWM → **layer-5 OWM provider / route** phải trả toạ độ đã làm tròn (API_SPEC §3.2).
+- Int fields (humidity, clouds, visibility, wind_deg) là i64 — OWM gửi float sẽ parse fail → kiểm với OWM thật ở layer 5.
+- Comment `[lints.cargo]` trong `crates/api/Cargo.toml` còn ghi chrono/deunicode chưa dùng (đã lỗi thời).
