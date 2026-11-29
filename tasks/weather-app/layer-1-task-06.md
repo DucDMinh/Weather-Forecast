@@ -47,3 +47,11 @@ Store cài đặt (zustand + AsyncStorage persist) theo `schema.ts`: ngôn ngữ
 
 ## Notes
 - Field thông báo (Phase 5) và VIP (Phase 4) **không** thêm ở đây.
+
+## Verification Summary (2026-11-29)
+- Builder + dispatcher re-run: typecheck/lint/test PASS (4 suites, 46 tests). Reviewer NORMAL PASS r1; MINOR-1 (Beaufort force 0 < 0.3 m/s WMO) đã sửa.
+
+## Residual Risk
+- "AM"/"PM" hard-code tiếng Anh trong `format.ts` → i18n/screen task phải override.
+- Store không có `version`/`migrate`, không validate giá trị đã lưu → thêm khi đổi shape.
+- `roundForDisplay` float .xx5 có thể làm tròn xuống (không đáng kể).
