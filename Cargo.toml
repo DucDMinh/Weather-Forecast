@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/core", "crates/tools"]
+members = ["crates/core", "crates/tools", "crates/api"]
 
 [workspace.package]
 version = "0.1.0"
@@ -17,3 +17,15 @@ serde_json = "1"
 clap = { version = "4", features = ["derive"] }
 opencode-core = { path = "crates/core" }
 dioxus = { version = "0.7", default-features = false }
+# weather-api (crates/api)
+axum = "0.8"
+tokio = { version = "1", features = ["full"] }
+tower = { version = "0.5", features = ["util"] }
+tower-http = { version = "0.6", features = ["trace"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+chrono = { version = "0.4", features = ["serde"] }
+deunicode = "1"
+http-body-util = "0.1"
+wiremock = "0.6"
