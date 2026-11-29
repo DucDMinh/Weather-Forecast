@@ -1,5 +1,5 @@
 ---
-spec_version: 1.1.1
+spec_version: 1.1.2
 updated_at: 2026-11-29
 source: docs/specs/2026-11-28-weather-app-design.md (Approved 2026-11-28 · Amendment 2026-11-29 approved)
 status: greenfield — chưa có code app
@@ -250,7 +250,7 @@ Bật thông báo → xin quyền → lấy FCM token → `PUT /v1/push` (toạ 
 - Secret chỉ qua env / secret nơi deploy; `apps/mobile/.env.local`, `google-services.json`, `docs/MONETIZATION_PLAYBOOK.md` git-ignored.
 - Privacy Policy phải nêu FCM token + toạ độ làm tròn lưu server.
 - Env app: `APPLOVIN_SDK_KEY`, `EXPO_PUBLIC_MAX_ANDROID_BANNER_ID`, `EXPO_PUBLIC_MAX_ANDROID_INTERSTITIAL_ID`, `EXPO_PUBLIC_MAX_TEST_DEVICE_IDS`, `EXPO_PUBLIC_ADJUST_APP_TOKEN`, `EXPO_PUBLIC_ADJUST_PURCHASE_EVENT_TOKEN`, `EXPO_PUBLIC_ADJUST_ENVIRONMENT`, `EXPO_PUBLIC_SUB_WEEKLY_ID`, `EXPO_PUBLIC_SUB_YEARLY_ID`, `EXPO_PUBLIC_SUB_MONTHLY_ID`, `EXPO_PUBLIC_API_URL` (AdMob App ID qua config plugin).
-- Env backend: `DATABASE_URL`, `OWM_API_KEY`, `BILLING_REF_SECRET`, `GOOGLE_PLAY_PACKAGE`, `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON`, `FCM_PROJECT_ID`, `FCM_SERVICE_ACCOUNT_JSON`, `WEATHER_CACHE_TTL_SECS`.
+- Env backend: `DATABASE_URL`, `OWM_API_KEY`, `BILLING_REF_SECRET`, `GOOGLE_PLAY_PACKAGE`, `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON`, `FCM_PROJECT_ID`, `FCM_SERVICE_ACCOUNT_JSON`, `WEATHER_CACHE_TTL_SECS`, `GEONAMES_PATH` (bắt buộc — đường dẫn file GeoNames `cities15000`), `WEATHER_PROVIDER` (`fixture`|`owm`, mặc định `fixture`), `BIND_ADDR` (mặc định `0.0.0.0`), `PORT` (mặc định `8080`).
 Nguồn: design §Approach, §Env vars.
 
 ### R-71 Chất lượng & CI

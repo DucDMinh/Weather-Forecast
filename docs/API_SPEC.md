@@ -9,7 +9,7 @@
 
 Ký hiệu nguồn của từng quy tắc:
 - **[spec R-xx]**: lấy từ `SPECIFICATIONS.md`.
-- **[plan]**: đề xuất của task plan (`tasks/weather-app/*`), **chờ user duyệt**, spec chưa nói.
+- **[plan]**: đề xuất của task plan (`tasks/weather-app/*`), spec chưa nói; các mục [plan] hiện có đã được **user duyệt 2026-11-29** (`.context/decisions.md`).
 - **[contract]**: quyết định của tài liệu này để 2 bên khớp nhau (không đổi behavior spec). Reviewer/user có thể chỉnh.
 
 ---
@@ -606,6 +606,6 @@ Field có trong payload nhưng chưa có UI dùng (giữ cho R-02 "giữ đủ" 
 | G1 | Lỗi nội bộ (HTTP 500) không có `code` trong R-10 | App xử lý như "Khác" (S10b). Thêm code mới cần Change Request |
 | G2 | Giới hạn số kết quả `/v1/geo/search` (và có trả `geonameid`/vùng hành chính không) | Chưa chốt — chốt ở layer-1-task-04 + cập nhật file này |
 | G3 | Mapping OWM HTTP 401 → `quota_exceeded` hay `upstream_unavailable` | Chốt ở layer-5-task-01 (OQ#3) |
-| G4 | `lang` thiếu/ngoài 9 → `en`; thiếu `X-Install-Id` → rate limit theo IP; geo không rate limit | **[plan]** chờ user duyệt |
+| G4 | `lang` thiếu/ngoài 9 → `en`; thiếu `X-Install-Id` → rate limit theo IP; geo không rate limit | **Đã chốt** 2026-11-29 — `.context/decisions.md` #6, #10 |
 | G5 | Header `Retry-After` cho 429 | Spec không yêu cầu — không có trong contract |
 | G6 | Casing field không thống nhất: weather/geo dùng snake_case (theo OWM), `/v1/me` theo R-06 dùng camelCase (`productId`, `expiresAt`, `willRenew`, `billingRef`) | Chốt ở layer-11-task-01 (giữ camelCase theo R-06 hay đổi qua Change Request) + cập nhật file này |

@@ -53,3 +53,4 @@ none
 
 ## Notes
 - Re-load thời tiết khi ngôn ngữ đổi do weather store xử lý (key lang); PUT /v1/push lại ở Phase 5.
+- **Residual từ layer-0-task-02:** `app/index.tsx` và `app/(drawer)/index.tsx` cùng resolve `/` — cold start mở `app/index.tsx` (màn boot tạm). Startup gate phải biến `app/index.tsx` thành `<Redirect>` (onboarding vs Home) hoặc đổi tên route. Test drawer trong Jest cần reanimated mock/jest setup (`useSharedValue is not a function`).

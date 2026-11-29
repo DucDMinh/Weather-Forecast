@@ -22,7 +22,8 @@ Nạp file GeoNames `cities15000` lúc khởi động (đường dẫn `GEONAMES
 - [ ] Test với fixture nhỏ `tests/fixtures/cities_sample.txt` (format GeoNames tab-separated)
 - [ ] `GET /v1/geo/countries` → danh sách mã ISO có thành phố
 - [ ] `GET /v1/geo/cities?country=VN` → (name, lat, lon, population) giảm dần theo dân số; `country=ZZ` → 404 `not_found`
-- [ ] `GET /v1/geo/search?q=ha noi` / `q=HÀ` khớp "Hà Nội" (không phân biệt dấu/hoa thường, theo prefix) — test pass
+- [ ] `GET /v1/geo/search` theo prefix, không phân biệt dấu/hoa thường, CHỈ trên `name` GeoNames (không alternatenames — R-05, API_SPEC §4.3, decisions #11): `q=HA` / `q=hà` / `q=han` → `Hanoi`, `q=sao` → `São Paulo`; `q=ha noi` KHÔNG khớp `Hanoi` — test pass
+- [ ] Chốt G2 (giới hạn số kết quả search + field region/id) và cập nhật `docs/API_SPEC.md` §4.3 + §7
 - [ ] Thiếu/sai `q`, `country` → 400 `invalid_params`
 - [ ] `crates/api/scripts/fetch-geonames.sh` tải + giải nén `cities15000` vào `crates/api/data/` (git-ignored); Dockerfile đưa file vào image
 
@@ -47,6 +48,7 @@ Nạp file GeoNames `cities15000` lúc khởi động (đường dẫn `GEONAMES
 - `crates/api/scripts/fetch-geonames.sh`
 - `crates/api/Dockerfile`
 - `.gitignore`
+- `docs/API_SPEC.md` (chỉ §4.3 + G2 trong §7)
 
 ## Notes
 - **Quyết định cần user duyệt:** không commit `cities15000.txt` (~vài MB) — tải bằng script/Docker build; attribution GeoNames CC-BY 4.0 ghi ở README/About.
