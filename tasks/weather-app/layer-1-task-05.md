@@ -45,3 +45,13 @@ Hiện thực `.claude/skills/rust-mobile-guidelines/design-tokens.md` thành `t
 
 ## Notes
 - Đọc token **trước** khi code (design-spec §0). Gradient: `expo-linear-gradient` + `react-native-svg` (radial) — component nền ở layer-2-task-06.
+
+## Verification Summary (2026-11-29)
+- Builder + dispatcher re-run: typecheck/lint/test PASS (2 suites, 15 tests). Reviewer STRICT PASS r1 (soát từng màu khớp design-tokens.md).
+
+## Residual Risk
+- ThemeProvider chưa mount ở `app/_layout.tsx` + chưa nối settings store → layer-3-task-10 (app shell).
+- Hex-scan regex có thể false-positive chuỗi '#add'/'#face'; không bắt rgba()/named colors.
+- Mock `useColorScheme` dùng path nội bộ RN 0.88 → có thể vỡ khi nâng RN.
+- Thiếu `layout.headerHeight` (§4); `rowMinHeight.settings` = 60 (spec 60–64).
+- `tokens.ts` 420 dòng (data table).
