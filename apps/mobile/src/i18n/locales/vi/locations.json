@@ -1,0 +1,17 @@
+{
+  "title": "Vị trí",
+  "editList": "Sửa danh sách",
+  "done": "Xong",
+  "useCurrentLocation": "Dùng vị trí hiện tại",
+  "searchPlaceholder": "Tìm thành phố",
+  "gpsTag": "GPS",
+  "currentLocation": "Vị trí hiện tại",
+  "permissionOff": "Chưa bật quyền vị trí",
+  "turnOn": "BẬT",
+  "cardSubtitle": "{{country}} · {{localTime}}",
+  "empty": "Chưa có vị trí đã lưu. Nhấn + để thêm thành phố.",
+  "addLocation": "Thêm vị trí",
+  "deleteLocation": "Xoá {{name}}",
+  "deleted": "Đã xoá {{name}}",
+  "reorderLocation": "Sắp xếp {{name}}"
+}

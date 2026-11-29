@@ -1,0 +1,9 @@
+{
+  "title": "Dự báo theo ngày",
+  "highLow": "{{high}} / {{low}}",
+  "feelsLikeDay": "Cảm giác thực (ngày)",
+  "morning": "Sáng",
+  "afternoon": "Chiều",
+  "evening": "Tối",
+  "windValue": "{{speed}} · {{direction}}"
+}

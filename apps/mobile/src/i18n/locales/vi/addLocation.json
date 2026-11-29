@@ -1,0 +1,9 @@
+{
+  "title": "Thêm vị trí",
+  "searchPlaceholder": "Tìm thành phố",
+  "clearSearch": "Xoá tìm kiếm",
+  "countriesHeader": "QUỐC GIA",
+  "addCity": "Thêm {{name}}",
+  "noResults": "Không tìm thấy “{{query}}”. Thử tên khác hoặc chọn theo quốc gia.",
+  "loadFailed": "Không tải được danh sách."
+}

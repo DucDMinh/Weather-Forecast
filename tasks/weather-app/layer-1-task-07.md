@@ -87,3 +87,13 @@ Cài i18next + react-i18next + expo-localization. Resolver `auto` → ngôn ng�
 - **Cắt cho demo (cần user duyệt):** demo chỉ có copy en + vi; chọn ngôn ngữ khác trong demo → chữ UI fallback en nhưng `lang` gửi OWM vẫn đúng ngôn ngữ chọn. Đủ 9 ngôn ngữ ở Layer 5 (task 02–04).
 - Quy ước sở hữu namespace ở layer sau: home → L3-T01/L4-T01, forecast → L3-T02, metrics → L3-T03, astro → L3-T04, hourly → L3-T05, daily → L3-T06, locations → L3-T07, addLocation → L3-T08, settings → L3-T09, drawer → L3-T10, onboarding → L4-T02. Namespace khác: chỉ đọc.
 - Task nhiều file vì là dữ liệu dịch (JSON) — logic chỉ 3 file.
+
+## Verification Summary (2026-11-29)
+- Builder + dispatcher re-run: typecheck/lint/test PASS (3 suites, 60 tests). Reviewer STRICT PASS r1 (copy vi khớp design-spec §4/§6).
+
+## Residual Risk
+- Chưa có nơi import `@/i18n` → app shell (layer-3-task-10) phải import + settings store gọi `applyLanguageSetting(saved)` khi hydrate và khi app về foreground (R-23 Auto).
+- Ngôn ngữ chưa complete (vd ja): `i18n.language`=ja nhưng chữ en → formatter ngày/số không được đọc `i18n.language`.
+- Tên pha trăng tiếng Việt tự đặt ("Trăng khuyết đầu tháng"… mơ hồ) → cần user/native duyệt.
+- Settings chỉ có "1 giờ", design-spec S6 hiển thị "Mỗi giờ" → layer-3-task-09 quyết.
+- en copy do builder tự dịch → cần review ngôn ngữ.

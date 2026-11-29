@@ -1,0 +1,17 @@
+{
+  "sunrise": "Bình minh",
+  "sunset": "Hoàng hôn",
+  "moonrise": "Trăng mọc",
+  "moonset": "Trăng lặn",
+  "noSunToday": "Không có mặt trời mọc/lặn hôm nay",
+  "moonPhase": {
+    "newMoon": "Trăng non",
+    "waxingCrescent": "Trăng lưỡi liềm đầu tháng",
+    "firstQuarter": "Trăng bán nguyệt đầu tháng",
+    "waxingGibbous": "Trăng khuyết đầu tháng",
+    "fullMoon": "Trăng tròn",
+    "waningGibbous": "Trăng khuyết cuối tháng",
+    "lastQuarter": "Trăng bán nguyệt cuối tháng",
+    "waningCrescent": "Trăng lưỡi liềm cuối tháng"
+  }
+}

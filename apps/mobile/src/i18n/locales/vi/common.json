@@ -1,0 +1,19 @@
+{
+  "back": "Quay lại",
+  "close": "Đóng",
+  "continue": "Tiếp tục",
+  "done": "Xong",
+  "retry": "Thử lại",
+  "undo": "Hoàn tác",
+  "more": "Thêm",
+  "now": "Bây giờ",
+  "today": "Hôm nay",
+  "on": "BẬT",
+  "off": "TẮT",
+  "view": "XEM",
+  "open": "MỞ",
+  "loadingWeather": "Đang tải thời tiết",
+  "updatedAt": "Cập nhật lúc {{time}}",
+  "version": "Phiên bản {{version}}",
+  "rowHint": "Đang chọn {{value}}. Nhấn đúp để đổi"
+}
