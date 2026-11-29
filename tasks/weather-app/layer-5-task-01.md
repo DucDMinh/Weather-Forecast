@@ -23,6 +23,8 @@ code: none · smoke live: **OQ#3** (đăng ký One Call 3.0 + quota Air Pollutio
 - [ ] Test: 429/quota → `Quota` → route trả 503 `quota_exceeded`; timeout > 8 s → `Upstream`
 - [ ] Key không log ra (kiểm log test); thiếu `OWM_API_KEY` khi `WEATHER_PROVIDER=owm` → lỗi khởi động rõ
 - [ ] Smoke live (chỉ khi OQ#3 xong): 1 request thật trả payload hợp lệ; ghi bằng chứng
+- [ ] Gọi OWM bằng toạ độ đã làm tròn 0.01 và trả `lat`/`lon` đã làm tròn (`normalize.rs` hiện copy lat/lon của OWM — API_SPEC §3.2, spec-validator L1 F2)
+- [ ] Kiểm payload OWM thật: các field int (`humidity`, `clouds`, `visibility`, `wind_deg`) đang là `i64` — nếu OWM trả float thì đổi type/tolerant parse (residual layer-1-task-01)
 
 ## Verify
 - `cargo check -p weather-api --all-targets` (api_typecheck)
@@ -45,3 +47,4 @@ code: none · smoke live: **OQ#3** (đăng ký One Call 3.0 + quota Air Pollutio
 
 ## Notes
 - Code + test không cần key; chỉ bước smoke live bị chặn bởi OQ#3.
+- **Residual từ Layer 1:** cache map (`weather/cache.rs`) và rate-limit map không eviction → thêm cap/sweep trước deploy public (layer-1-task-02/03); OWM `rain: {}` → drop khi thiếu `1h`.

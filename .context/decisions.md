@@ -91,3 +91,14 @@
 - **Context:** RUSTSEC-2026-0543 (chrono unmaintained); backend chỉ cần UNIX timestamp.
 - **Decision:** Dùng std `SystemTime` qua `weather::provider::unix_now()`; khi cần xử lý ngày giờ phức tạp chọn `jiff`/`time`.
 - **Ref:** layer-1-task-10, crates/api
+
+### Decision 14: Geo search tối đa 20 kết quả, không geonameid/vùng
+- **Date:** 2026-11-29 (user duyệt tại checkpoint Layer 1)
+- **Context:** API_SPEC G2 (layer-1-task-04 đề xuất).
+- **Decision:** `/v1/geo/search` trả tối đa 20 thành phố khớp, đông dân nhất trước; không trả `geonameid`/vùng hành chính (thêm sau = field optional, R-10).
+- **Ref:** API_SPEC §4.3, G2
+
+### Decision 15: Tên pha trăng tiếng Việt theo thuật ngữ thiên văn
+- **Date:** 2026-11-29 (user duyệt)
+- **Decision:** Trăng non · Lưỡi liềm đầu tháng · Thượng huyền · Trăng lồi đầu tháng · Trăng tròn · Trăng lồi cuối tháng · Hạ huyền · Lưỡi liềm cuối tháng.
+- **Ref:** apps/mobile/src/i18n/locales/vi/astro.json

@@ -44,3 +44,4 @@ Audit: không `OWM_API_KEY` trong APK/AAB (grep bundle), secret chỉ qua env, f
 
 ## Notes
 - Skill `security` cho audit.
+- **Residual từ layer-1-task-04:** attribution GeoNames CC-BY 4.0 trong README + màn About/Privacy.

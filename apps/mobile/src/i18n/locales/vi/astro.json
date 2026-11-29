@@ -6,12 +6,12 @@
   "noSunToday": "Không có mặt trời mọc/lặn hôm nay",
   "moonPhase": {
     "newMoon": "Trăng non",
-    "waxingCrescent": "Trăng lưỡi liềm đầu tháng",
-    "firstQuarter": "Trăng bán nguyệt đầu tháng",
-    "waxingGibbous": "Trăng khuyết đầu tháng",
+    "waxingCrescent": "Lưỡi liềm đầu tháng",
+    "firstQuarter": "Thượng huyền",
+    "waxingGibbous": "Trăng lồi đầu tháng",
     "fullMoon": "Trăng tròn",
-    "waningGibbous": "Trăng khuyết cuối tháng",
-    "lastQuarter": "Trăng bán nguyệt cuối tháng",
-    "waningCrescent": "Trăng lưỡi liềm cuối tháng"
+    "waningGibbous": "Trăng lồi cuối tháng",
+    "lastQuarter": "Hạ huyền",
+    "waningCrescent": "Lưỡi liềm cuối tháng"
   }
 }

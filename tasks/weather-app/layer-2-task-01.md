@@ -27,6 +27,9 @@ Handler `/v1/weather` trong `weather::router()`: validate lat/lon/lang, gọi `c
 - [ ] Test: vượt rate limit → 429 `rate_limited`; `/healthz` và `/v1/geo/*` không bị rate limit
 - [ ] Smoke: `WEATHER_PROVIDER=fixture` → `curl /v1/weather?lat=21.03&lon=105.85&lang=vi` trả 200 payload chuẩn hoá đúng contract
 - [ ] Timeout upstream 8 s áp ở tầng gọi provider
+- [ ] `main.rs` serve bằng `app.into_make_service_with_connect_info::<SocketAddr>()` để rate limit theo IP chạy thật (decision #6); test 2 IP khác nhau không thiếu header → bucket độc lập (residual layer-1-task-03, spec-validator L1 F1)
+- [ ] Route gọi provider bằng toạ độ của cache key (đã làm tròn 0.01) và response trả `lat`/`lon` đã làm tròn (API_SPEC §3.2; spec-validator L1 F2); validate lat/lon (NaN/ngoài phạm vi → 400) TRƯỚC khi tạo `CacheKey` (residual layer-1-task-02)
+- [ ] Closure fetch đóng dấu `fetched_at` (cache không trả thời điểm fetch — residual layer-1-task-02)
 
 ## Verify
 - `cargo check -p weather-api --all-targets` (api_typecheck)
@@ -42,6 +45,7 @@ Handler `/v1/weather` trong `weather::router()`: validate lat/lon/lang, gọi `c
 - [ ] committed
 
 ## Files to Create/Modify
+- `crates/api/src/main.rs` (chỉ đổi serve sang ConnectInfo)
 - `crates/api/src/weather/routes.rs`
 - `crates/api/src/weather/mod.rs`
 - `crates/api/tests/weather_api.rs`

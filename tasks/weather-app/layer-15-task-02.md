@@ -42,3 +42,4 @@ Build AAB ký upload key (keystore ngoài repo), đúng package ID, `EXPO_PUBLIC
 
 ## Notes
 - Deploy backend staging→prod theo `.agent/devops.md` (bước 6, cần user duyệt).
+- **Residual từ layer-1-task-04 (DevOps):** thêm `.gitattributes` (`*.sh text eol=lf`); pin version + checksum file `cities15000.zip` trong `fetch-geonames.sh`/Dockerfile để image reproducible.

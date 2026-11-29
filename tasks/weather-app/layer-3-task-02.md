@@ -49,3 +49,4 @@ Khối "Dự báo theo giờ" (strip 6 giờ đầu: giờ, glyph, nhiệt độ
 
 ## Notes
 - (none)
+- **Residual từ layer-1-task-06:** `formatTime` hard-code "AM"/"PM" tiếng Anh → dùng chuỗi i18n (namespace `common`/`units`) khi hiển thị giờ 12h. `uvi: 0` ban đêm là giá trị thật → hiển thị 0, không ẩn (layer-1-task-09).

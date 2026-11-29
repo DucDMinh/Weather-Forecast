@@ -50,3 +50,4 @@ Route `/settings`: nhóm CƠ BẢN (Tự động làm mới → OptionSheet 7 m�
 
 ## Notes
 - Hàng bị ẩn sẽ được thêm ở layer-12-task-01 (billing) và layer-13-task-05 (thông báo).
+- **Residual từ layer-1-task-07:** copy chỉ có "1 giờ"; design-spec S6 hiển thị giá trị hiện tại là "Mỗi giờ" → quyết định có cần nhãn giá trị riêng (thêm key en/vi + giữ parity test).
