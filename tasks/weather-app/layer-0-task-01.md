@@ -66,3 +66,16 @@ Tạo crate `weather-api` (member Cargo workspace) với Axum + tokio: đọc co
 - Chưa có Postgres/sqlx ở demo (Phase 4 mới cần) → không thêm sqlx ở đây.
 - Tên env mới `WEATHER_PROVIDER`, `GEONAMES_PATH`, bind/port: là **đề xuất của graph** (spec chưa có) → ghi `.context/decisions.md` khi user duyệt plan.
 - Rust skill: `.claude/skills/rust-guidelines/SKILL.md` (thiserror/anyhow, tokio, test layout).
+
+## Verification Summary (2026-11-29)
+- Builder + reviewer + dispatcher (integration): `cargo fmt --all --check` PASS · `cargo clippy -p weather-api --all-targets -- -D warnings` PASS · `cargo check -p weather-api --all-targets` PASS · `cargo test -p weather-api` PASS (7 unit + 1 integ) · `cargo build -p weather-api --release` PASS.
+- Startup: thiếu `GEONAMES_PATH` / `PORT=abc` → exit 1 có message rõ, không panic; smoke `/healthz` = 200 `ok`.
+- Review: STRICT PASS round 1 (5 MINOR). Commit 49e1a69.
+- Quyết định: `weather::router(&Config)`/`geo::router(&Config)`/`app(&Config)` trả `anyhow::Result<Router>`; `Config::from_lookup`; env mới `GEONAMES_PATH` (required), `WEATHER_PROVIDER` (fixture|owm, default fixture), `WEATHER_CACHE_TTL_SECS` (600), `BIND_ADDR`, `PORT` (8080) — chưa có trong R-70.
+
+## Residual Risk
+- `docker build -f crates/api/Dockerfile .` chưa chạy (Docker daemon tắt) → CI (layer-1-task-10).
+- `tests/healthz.rs` trỏ `GEONAMES_PATH` tới `tests/fixtures/cities_sample.txt` — file do layer-1-task-04 tạo, phải giữ đúng path.
+- Dockerfile default `GEONAMES_PATH=/app/data/cities15000.txt` nhưng chưa COPY data → container sẽ exit khi geo load ở startup (layer-1-task-04 / devops).
+- `WEATHER_PROVIDER=owm` chưa bắt buộc `OWM_API_KEY` (layer-1-task-01); `ConfigError::Invalid` echo raw value → không dùng cho env secret.
+- `[lints.cargo] unused_dependencies = "allow"` có thể no-op → bỏ khi mọi dep đã dùng.

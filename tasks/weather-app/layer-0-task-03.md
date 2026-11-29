@@ -41,3 +41,11 @@ Viết hợp đồng API dùng chung cho backend và app **trước** khi 2 bên
 ## Notes
 - Doc as-built ban đầu = intent của contract; khi code đổi contract phải reconcile file này (Doc Impact).
 - Không ghi giá trị key/URL thật.
+
+## Verification Summary (2026-11-29)
+- Doc-only: 5 JSON block `JSON.parse` OK (builder); reviewer kiểm tay (guard chặn node). AC field coverage đủ; error table khớp `crates/api/src/error.rs` (R-10).
+- Review: STRICT round 1 FAIL (M1 ví dụ search `q=ha noi` → Hà Nội trái R-05/OQ#4) → fix → round 2 PASS. Commit fcf5472.
+
+## Residual Risk
+- Gaps mở trong API_SPEC §7: G1 (HTTP 500 không code), G2 (limit search/region — chủ: layer-1-task-04), G3 (map OWM 401, chờ OQ#3), G4 ([plan] items chờ user duyệt), G5 (`Retry-After`), G6 (casing snake_case vs camelCase `/v1/me` — layer-11-task-01).
+- `layer-1-task-04` AC hiện yêu cầu `q=ha noi`/`q=HÀ` → "Hà Nội" — mâu thuẫn API_SPEC §4.3 (spec-validator F1) → cần chốt trước Layer 1.
