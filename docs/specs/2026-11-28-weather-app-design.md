@@ -1,6 +1,6 @@
 # Design: Android Weather App (Expo RN + Rust API) có quảng cáo + gói bỏ quảng cáo
 Date: 2026-11-28
-Status: Approved (2026-11-28)
+Status: Approved (2026-11-28) · Amended & approved 2026-11-29 (xem §Amendment 2026-11-29)
 
 > Nguồn: `.context/brainstorm-log.md` (Q1–Q17) + `docs/MONETIZATION_PLAYBOOK.md` (private, git-ignored).
 > Tài liệu này chỉ ghi **tên biến môi trường**, không ghi giá trị key.
@@ -183,6 +183,30 @@ crates/api  (Rust, Axum, tokio, reqwest rustls, sqlx, Dockerfile)
 ## Out of Scope
 Đăng nhập/tài khoản, iOS, desktop, bản đồ thời tiết (gió/áp suất/mưa dạng map), currency/GEM, check-in, wheel,
 rewarded/native/MREC ads, intro slides, widget màn hình chính Android, thông báo thường trực, vị trí nền.
+
+## Amendment 2026-11-29 — mẫu design đã duyệt
+Nguồn: mẫu design (canvas, user duyệt 2026-11-29). Design foundations theo PDF "Weather App — Premium Android UI"
+(hệ Aether, tối); bố cục/nút theo ảnh chụp app tham chiếu (chỉ lấy bố cục, **không** dùng tên/icon/hình minh hoạ
+của app đó). Mục này **bổ sung/ghi đè** các mục tương ứng ở trên.
+
+- **Điều hướng:** menu ngăn kéo (nút ☰ trái header) + nút "+" phải header (thêm vị trí). Mục menu: Vị trí ·
+  Gỡ quảng cáo · Cài đặt · Đánh giá · Chia sẻ. Đánh giá = Google Play In-App Review (fallback mở trang Play);
+  Chia sẻ = share sheet Android với link Play. Cả hai là external-activity + `noInterstitial`.
+- **Home:** thứ tự khối theo mẫu: header → dòng dự báo mưa 60' → hero (icon + nhiệt độ cỡ 80 + cao/thấp +
+  cảm giác thực + mô tả) → theo giờ (link "Thêm") → theo ngày (link "Thêm") → chất lượng không khí → chi tiết →
+  mặt trời & mặt trăng → gió & áp suất. Banner cố định đáy.
+- **Màn mới:** Chi tiết theo giờ (tab giờ, chỉ số giờ OWM) và Chi tiết theo ngày (tab ngày, tóm tắt ngày + chỉ số
+  ngày OWM). Chỉ hiển thị chỉ số OWM One Call 3.0 cung cấp — **không** nhiệt độ bóng đèn ướt, cloud ceiling, mưa đá.
+- **Nền đổi theo thời tiết:** gradient tự vẽ theo tình trạng (tối thiểu: nắng/ít mây ban ngày · mưa · đêm), không
+  dùng hình minh hoạ bên thứ ba.
+- **Giao diện:** tối (Aether, mặc định của PDF) + **sáng** (bảng màu sáng suy ra từ Aether). Cài đặt "Giao diện":
+  Theo hệ thống (mặc định) · Sáng · Tối.
+- **Ngôn ngữ:** thêm lựa chọn **"Tự động"** (mặc định) = theo ngôn ngữ máy nếu thuộc 9 ngôn ngữ, không thì `en`.
+  Onboarding: "Tự động (<ngôn ngữ đang áp dụng>)" là mục đầu, chọn sẵn.
+- **Quay lại từ Đánh giá/Chia sẻ** (external-activity): không bật paywall, không bật interstitial.
+- **Định dạng ngày:** thêm `YYYY/MM/DD`.
+- **Quảng cáo:** giữ nguyên — chỉ banner đáy + interstitial; **không** native ad chèn nội dung, **không** quảng cáo
+  chéo trong menu. **Không** bản đồ (giữ Out of Scope).
 
 ## Open Questions
 1. Tên app + Android package name (tạm `com.example.weather`) — phải chốt trước khi tạo Firebase app + Play Console.

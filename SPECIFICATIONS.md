@@ -1,7 +1,7 @@
 ---
-spec_version: 1.0.0
-updated_at: 2026-11-28
-source: docs/specs/2026-11-28-weather-app-design.md (Approved 2026-11-28)
+spec_version: 1.1.0
+updated_at: 2026-11-29
+source: docs/specs/2026-11-28-weather-app-design.md (Approved 2026-11-28 · Amendment 2026-11-29 approved)
 status: greenfield — chưa có code app
 ---
 
@@ -31,7 +31,7 @@ status: greenfield — chưa có code app
 
 ### R-00 Project skeleton (Phase 1)
 - `crates/api` (crate `weather-api`, member Cargo workspace): Axum + tokio skeleton, config từ env, Dockerfile.
-- `apps/mobile`: Expo (SDK mới nhất, TypeScript, expo-dev-client) + navigation (Onboarding · Home · Locations · Settings · Paywall), pnpm (`node-linker=hoisted`).
+- `apps/mobile`: Expo (SDK mới nhất, TypeScript, expo-dev-client) + navigation (Onboarding · Home · Chi tiết theo giờ · Chi tiết theo ngày · Locations · Settings · Paywall; menu ngăn kéo — R-25), pnpm (`node-linker=hoisted`).
 - Nguồn: design §Architecture, Phase 1.
 - AC: `cargo build -p weather-api` + Docker build pass; app chạy được bằng dev build; CI (R-71) xanh.
 
@@ -42,6 +42,8 @@ status: greenfield — chưa có code app
 ### R-02 Weather proxy
 `GET /v1/weather?lat&lon&lang` → gộp OWM One Call 3.0 (current, minutely, hourly 48h, daily 8d, alerts) + Air Pollution, chuẩn hoá JSON, **đơn vị metric**. Gọi 2 nguồn song song. Nguồn: design §Backend endpoints, §Data Flow.
 - AC: payload chuẩn hoá đúng với fixture JSON OWM; thiếu/sai `lat`/`lon` → 400 `invalid_params`.
+- Payload chuẩn hoá **giữ đủ** các field `hourly`/`daily` mà R-21, R-26, R-27 dùng (kể cả `daily.summary`, `temp`/`feels_like` theo buổi, `rain`/`snow`, `wind_gust`, `moonrise`/`moonset`/`moon_phase`); AC: test fixture kiểm từng field có mặt.
+- `lang` app → mã OWM: `zh` → `zh_cn`; các mã còn lại giữ nguyên.
 - Air Pollution lỗi nhưng One Call OK → trả weather với `air: null`.
 
 ### R-03 Weather cache & quota
@@ -99,19 +101,22 @@ Bảng: `installs(install_id, billing_ref, created_at)`, `play_subscriptions(tok
 ## 2. App — màn hình
 
 ### R-20 Onboarding
-Lần đầu mở: chọn Ngôn ngữ (9, tên mỗi ngôn ngữ viết bằng chính nó) → xin quyền vị trí (từ chối → chọn thành phố tay) → °C/°F → Home. Có banner; **không** interstitial/paywall trong onboarding. Nguồn: design §Màn hình app.
+Lần đầu mở: chọn Ngôn ngữ — mục đầu "Tự động (<tên ngôn ngữ đang áp dụng>)" được chọn sẵn và lưu giá trị `auto`; chọn 1 trong 9 ngôn ngữ (tên viết bằng chính nó) lưu mã cố định (R-23) → xin quyền vị trí (từ chối → chọn thành phố tay) → °C/°F → Home. Có banner; **không** interstitial/paywall trong onboarding. Nguồn: design §Màn hình app.
 - AC: hoàn tất onboarding 1 lần, lần mở sau vào thẳng Home; lựa chọn được lưu.
 
 ### R-21 Home
-Theo vị trí đang chọn; vuốt ngang đổi vị trí; kéo xuống làm mới. Nguồn: design §Màn hình app.
-- Header: ngày giờ (định dạng theo cài đặt, timezone của vị trí), tên vị trí, "Cập nhật lúc HH:MM".
-- Hiện tại: nhiệt độ, cảm giác thực tế, mô tả thời tiết (OWM `lang`) + icon.
+Theo vị trí đang chọn; vuốt ngang đổi vị trí; kéo xuống làm mới. Nguồn: design §Màn hình app, §Amendment 2026-11-29.
+- Thứ tự khối (theo mẫu đã duyệt): header → [cảnh báo nguy hiểm — chỉ khi có `alerts`] → dòng dự báo mưa 60' → hiện tại (nhiệt độ, cao/thấp hôm nay, cảm giác thực, mô tả + icon) → theo giờ → theo ngày → chất lượng không khí → chi tiết → mặt trời & mặt trăng → gió & áp suất. Banner cố định đáy (R-41). Nền đổi theo thời tiết (R-28).
+- AC: render test kiểm thứ tự khối, khối cảnh báo chỉ hiện khi có `alerts`, và chỉ 2 link "Thêm" (theo giờ, theo ngày).
+- Header: nút menu (R-25), ngày giờ (định dạng theo cài đặt, timezone của vị trí), tên vị trí, "Cập nhật lúc HH:MM", nút "+" thêm vị trí (R-22).
+- Link "Thêm" ở khối theo giờ → R-26; ở khối theo ngày → R-27. Các khối khác không có link "Thêm".
+- Hiện tại: nhiệt độ, cao/thấp hôm nay, cảm giác thực tế, mô tả thời tiết (OWM `lang`) + icon.
 - Theo giờ 48h: nhiệt độ, icon, xác suất mưa. Theo ngày 8 ngày: cao/thấp, icon, xác suất + lượng mưa.
 - Dự báo mưa: lượng mưa 60 phút tới (minutely), xác suất/lượng mưa hôm nay.
 - Chi tiết: AQI (1–5 + PM2.5/PM10/O₃/NO₂; ẩn thẻ khi `air: null`), độ ẩm, UV, tầm nhìn, điểm sương, mây che phủ %.
 - Mặt trời/mặt trăng: mọc/lặn, pha trăng (`moon_phase`).
 - Gió & áp suất (widget, **không bản đồ**): la bàn hướng gió, tốc độ, gió giật, áp suất.
-- Cảnh báo nguy hiểm khi có `alerts`.
+- Cảnh báo nguy hiểm khi có `alerts` — khối nằm ngay dưới header.
 - AC: mọi chỉ số hiển thị đúng đơn vị đang chọn.
 
 ### R-22 Locations
@@ -122,14 +127,46 @@ Mục "Vị trí hiện tại (GPS)" + danh sách đã lưu (thêm/xoá/sắp x�
 Nguồn: design §Màn hình app.
 - Thông báo: bật/tắt chung + 3 loại: tóm tắt hàng ngày + giờ (mặc định 07:00), cảnh báo mưa 1–2h tới, cảnh báo nguy hiểm.
 - Tự động làm mới: Tắt · 30' · 1h · 3h · 6h · 12h · 1 ngày (mặc định 1h) — xem R-31.
-- Ngôn ngữ: `en, vi, id, hi, zh, ru, ja, pt, es`.
-- Đơn vị/định dạng: nhiệt độ °C/°F; giờ 12h/24h; ngày DD/MM/YYYY · MM/DD/YYYY · YYYY-MM-DD; lượng mưa mm/in; gió km/h · m/s · mph · knots · Beaufort; áp suất hPa · mbar · inHg · mmHg; tầm nhìn km/mi.
+- Ngôn ngữ: **Tự động** (giá trị lưu `auto`, mặc định — theo ngôn ngữ máy nếu thuộc 9 ngôn ngữ, không thì `en`) · `en, vi, id, hi, zh, ru, ja, pt, es`. Nguồn: §Amendment 2026-11-29.
+  - Resolver: lấy phần ngôn ngữ của locale máy (`pt-BR` → `pt`, `zh-TW`/`zh-CN`/`zh-Hans` → `zh`, `es-MX` → `es`…); không thuộc 9 → `en`.
+  - Đang ở `auto` mà ngôn ngữ máy đổi → app áp dụng ngôn ngữ mới khi quay lại app, tải lại thời tiết với `lang` mới và `PUT /v1/push` lại (R-30, R-61).
+  - AC: Jest test resolver (các locale trên + locale ngoài 9 → `en`).
+- Giao diện: Theo hệ thống (mặc định) · Sáng · Tối — R-28.
+- Đơn vị/định dạng: nhiệt độ °C/°F; giờ 12h/24h; ngày DD/MM/YYYY · MM/DD/YYYY · YYYY-MM-DD · YYYY/MM/DD; lượng mưa mm/in; gió km/h · m/s · mph · knots · Beaufort; áp suất hPa · mbar · inHg · mmHg; tầm nhìn km/mi.
 - "Gỡ quảng cáo" (mở paywall), Restore, Ad privacy choices (chỉ vùng GDPR), Terms, Privacy, phiên bản. URL Terms/Privacy `[cần xác nhận]` (OQ#6).
 - AC: cài đặt persist trên máy; Jest test chuyển đổi đơn vị/định dạng cho **mọi** lựa chọn.
 
 ### R-24 Paywall
 Full-screen modal (playbook §6.2): weekly (trial nếu Play có offer) + yearly (pre-select); monthly ẩn khi `EXPO_PUBLIC_SUB_MONTHLY_ID` trống. Lợi ích: "Không banner và quảng cáo xen kẽ" + "Hỗ trợ nhà phát triển". **Cấm** chữ "unlimited", "no ads". Trial/giá theo Play Console `[cần xác nhận]` (OQ#5). Nguồn: design §Màn hình app.
 - AC: Jest test chuỗi paywall ở cả 9 locale không chứa "unlimited"/"no ads" (và bản dịch tương đương).
+
+### R-25 Điều hướng — menu ngăn kéo
+Nút ☰ ở header Home mở menu ngăn kéo: Vị trí (R-22) · Gỡ quảng cáo (R-24) · Cài đặt (R-23) · Đánh giá · Chia sẻ. Nguồn: §Amendment 2026-11-29.
+- Đánh giá: Google Play In-App Review; không hiện được → mở trang app trên Play.
+- Chia sẻ: share sheet Android với link Play của app.
+- Đánh giá + Chia sẻ = **external-activity** (R-42 + R-44 never-when) và `noInterstitial` (R-43). In-App Review không trả kết quả hiển thị → coi là external-activity trong suốt lúc gọi API; fallback mở trang Play chỉ khi API báo lỗi.
+- Không có mục quảng cáo chéo, widget, hay mục ngoài danh sách trên.
+- Triển khai theo phase: khung menu + Vị trí + Cài đặt ở Phase 1; Đánh giá/Chia sẻ ở Phase 3 (cần package thật — OQ#1); mục Gỡ quảng cáo nối paywall ở Phase 4.
+- AC (Phase 1): mở/đóng menu, điều hướng tới Vị trí/Cài đặt. AC (Phase 3/4): mở/đóng menu không là trigger interstitial; quay lại app từ Đánh giá/Chia sẻ không bật paywall hay interstitial (Jest test policy).
+
+### R-26 Chi tiết theo giờ
+Mở từ link "Thêm" khối theo giờ. Tab giờ (48h, chọn sẵn giờ hiện tại) + thẻ giờ đang chọn (nhiệt độ, icon, mô tả) + lưới chỉ số: cảm giác thực, độ ẩm, điểm sương, tầm nhìn, mây che phủ, UV, tốc độ gió, gió giật, hướng gió, xác suất mưa (+ lượng mưa/tuyết nếu có). Nguồn: §Amendment 2026-11-29.
+- Chỉ dùng field OWM One Call 3.0 `hourly` — **không** nhiệt độ bóng đèn ướt, cloud ceiling, mưa đá.
+- AC: mọi chỉ số đúng đơn vị đang chọn (R-23); field thiếu trong payload → ẩn ô đó.
+
+### R-27 Chi tiết theo ngày
+Mở từ link "Thêm" khối theo ngày. Tab ngày (8 ngày) + thẻ ngày đang chọn (icon, cao/thấp, mô tả, tóm tắt ngày `summary` nếu có — `summary` có thể không dịch theo `lang`: chỉ hiện khi ngôn ngữ app là `en`, ngôn ngữ khác ẩn) + danh sách: cảm giác thực (`feels_like.day`), nhiệt độ sáng/chiều/tối (`temp.morn`/`temp.day`/`temp.eve`), UV, xác suất mưa, lượng mưa, tuyết, độ ẩm, điểm sương, gió + hướng, gió giật, áp suất, mây che phủ. Nguồn: §Amendment 2026-11-29.
+- Chỉ dùng field OWM One Call 3.0 `daily`; field thiếu → ẩn dòng.
+- AC: như R-26.
+
+### R-28 Giao diện & nền theo thời tiết
+Nguồn: §Amendment 2026-11-29.
+- 2 giao diện: **Tối** (Aether: Midnight `#071426`, Surface `#10243A`, Raised `#17324D`, Sky `#73D9F7`, Violet `#A99BFF`, Success `#77D9B2`, nút chính `#6650A6`) và **Sáng** (bảng màu sáng suy ra từ Aether). Giá trị chi tiết = design tokens (`.context/design-spec.md`).
+- Cài đặt Giao diện: Theo hệ thống (mặc định) · Sáng · Tối; đổi áp dụng ngay, persist.
+- Nền Home (và màn chi tiết) đổi theo tình trạng thời tiết của vị trí: tối thiểu 3 biến thể — nắng/ít mây ban ngày · mưa · đêm — cho cả 2 giao diện. Gradient tự vẽ, không dùng hình minh hoạ bên thứ ba. Bảng map mã điều kiện OWM → biến thể nền ghi ở design-spec.
+- Chữ trên nền phải đạt tương phản ≥ 4.5:1 (chữ thường) ở mọi biến thể nền — đo tại điểm có tương phản thấp nhất của gradient nằm dưới chữ (giá trị đo ghi trong design-spec).
+- Task R-28 chỉ bắt đầu sau khi `.context/design-spec.md` đã có (bước Design).
+- AC: Jest test map mã OWM → biến thể nền; đổi Giao diện cập nhật toàn app không cần khởi động lại.
 
 ---
 
@@ -158,11 +195,11 @@ UMP qua MAX terms-and-privacy flow lúc khởi động; GDPR/unknown → tắt c
 - AC: banner không làm nhảy layout; Jest test banner policy.
 
 ### R-42 Interstitial
-`maybeShowThen(trigger, next)` quyết định đồng bộ (playbook §5.4). Trigger: chuyển màn (tab/push/pop), đổi vị trí, đóng paywall không mua, quay lại từ nền ≥10 s khi paywall không mở được. Gap `INTERSTITIAL_GAP` = 90 s; không cap ngày. **Không bao giờ** trong onboarding/consent/paywall/trước khi bước paywall khởi động xong. Nguồn: design §Monetization.
+`maybeShowThen(trigger, next)` quyết định đồng bộ (playbook §5.4). Trigger: chuyển màn (tab/push/pop), đổi vị trí, đóng paywall không mua, quay lại từ nền ≥10 s khi paywall không mở được. Gap `INTERSTITIAL_GAP` = 90 s; không cap ngày. **Không bao giờ** trong onboarding/consent/paywall/trước khi bước paywall khởi động xong, và **không** khi quay lại app từ external-activity (Đánh giá, Chia sẻ, In-App Review, màn hệ thống xin quyền — R-25). Nguồn: design §Monetization.
 - AC: Jest test gap, route loại trừ.
 
 ### R-43 Ads user & tap-gate
-Sau 3 lần đóng paywall không mua (lưu trên máy, xoá khi VIP) → mọi nút là trigger, gap 30 s; nút `noInterstitial` (mua/restore/"Gỡ quảng cáo", xin quyền vị trí, ad privacy, bật thông báo) không trigger. Nguồn: design §Monetization.
+Sau 3 lần đóng paywall không mua (lưu trên máy, xoá khi VIP) → mọi nút là trigger, gap 30 s; nút `noInterstitial` (mua/restore/"Gỡ quảng cáo", xin quyền vị trí, ad privacy, bật thông báo, Đánh giá, Chia sẻ) không trigger. Nguồn: design §Monetization.
 - AC: Jest test ads user + `noInterstitial`.
 
 ### R-44 Paywall triggers
@@ -227,10 +264,10 @@ Checklist playbook §11.11; AAB ký upload key; bundle đúng package ID; không
 ## 8. Map phase → requirement
 | Phase (design) | Requirements |
 |---|---|
-| 1. Foundation | R-00, R-01, R-10, R-23 (store + đơn vị), R-32, R-71 |
-| 2. Weather core | R-02, R-03, R-04, R-05, R-06 (chỉ install_id + header), R-20, R-21, R-22, R-30, R-31 — **chặn bởi OQ#3** (key OWM One Call 3.0) |
-| 3. Ads | R-40, R-41, R-42, R-43, R-46, R-47, R-60 (step 1) |
-| 4. Billing + Paywall | R-06 (`/v1/me`), R-07, R-11, R-24, R-44, R-45, R-50, R-60 (step 2–3) — chốt OQ#8, OQ#9 trước |
+| 1. Foundation | R-00, R-01, R-10, R-23 (store + đơn vị + ngôn ngữ Tự động + Giao diện), R-25 (khung menu + Vị trí/Cài đặt), R-28 (theme tối/sáng — sau design-spec), R-32, R-71 |
+| 2. Weather core | R-02, R-03, R-04, R-05, R-06 (chỉ install_id + header), R-20, R-21, R-22, R-26, R-27, R-28 (nền theo thời tiết), R-30, R-31 — **chặn bởi OQ#3** (key OWM One Call 3.0) |
+| 3. Ads | R-25 (Đánh giá/Chia sẻ + external-activity), R-40, R-41, R-42, R-43, R-46, R-47, R-60 (step 1) |
+| 4. Billing + Paywall | R-06 (`/v1/me`), R-07, R-11, R-24, R-25 (mục Gỡ quảng cáo → paywall), R-44, R-45, R-50, R-60 (step 2–3) — chốt OQ#8, OQ#9 trước |
 | 5. Notifications | R-08, R-09, R-61, R-23 (UI thông báo), R-60 (step 4) — chốt OQ#7 trước |
 | 6. Release | R-70, R-72 |
 
