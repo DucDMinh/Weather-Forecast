@@ -1,5 +1,8 @@
 # Rust
 /target
+
+# GeoNames data (downloaded by crates/api/scripts/fetch-geonames.sh — decisions #3)
+/crates/api/data/
 **/*.rs.bk
 Cargo.lock.orig
 

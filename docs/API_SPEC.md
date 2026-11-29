@@ -479,7 +479,8 @@ Số liệu trong ví dụ geo chỉ minh hoạ hình dạng, không phải giá
   `q=ha noi` **không** khớp `Hanoi` (tên GeoNames viết liền).
 - Chỉ tìm trên **tên chính GeoNames** (`name`), **không** tìm theo `alternatenames` / tên bản địa (vd "Hà Nội") — bản địa hoá tên thành phố còn mở (OQ#4).
 - 200: `{ "cities": City[] }` — các thành phố khớp, sắp giảm dần theo dân số. Không khớp → `{ "cities": [] }` (200, không phải 404).
-- Giới hạn số kết quả: **chưa chốt** (xem §7).
+- Giới hạn số kết quả: **tối đa 20** thành phố (20 thành phố khớp đông dân nhất) **[plan, layer-1-task-04 — đề xuất, chờ user duyệt; G2 §7]**.
+- `City` của search giữ đúng 5 field ở §4 — **không** trả `geonameid` / vùng hành chính (G2). Cần thêm sau thì thêm field optional (R-10), không breaking.
 
 ```json
 {
@@ -604,7 +605,7 @@ Field có trong payload nhưng chưa có UI dùng (giữ cho R-02 "giữ đủ" 
 | # | Điểm | Trạng thái |
 |---|---|---|
 | G1 | Lỗi nội bộ (HTTP 500) không có `code` trong R-10 | App xử lý như "Khác" (S10b). Thêm code mới cần Change Request |
-| G2 | Giới hạn số kết quả `/v1/geo/search` (và có trả `geonameid`/vùng hành chính không) | Chưa chốt — chốt ở layer-1-task-04 + cập nhật file này |
+| G2 | Giới hạn số kết quả `/v1/geo/search` (và có trả `geonameid`/vùng hành chính không) | **Đề xuất** (layer-1-task-04, chờ user duyệt): tối đa **20** kết quả, đông dân nhất trước; **không** trả `geonameid`/vùng (§4.3). Đổi limit không đổi shape; thêm `geonameid`/vùng sau = field optional (R-10) |
 | G3 | Mapping OWM HTTP 401 → `quota_exceeded` hay `upstream_unavailable` | Chốt ở layer-5-task-01 (OQ#3) |
 | G4 | `lang` thiếu/ngoài 9 → `en`; thiếu `X-Install-Id` → rate limit theo IP; geo không rate limit | **Đã chốt** 2026-11-29 — `.context/decisions.md` #6, #10 |
 | G5 | Header `Retry-After` cho 429 | Spec không yêu cầu — không có trong contract |
