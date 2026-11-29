@@ -69,3 +69,15 @@ Khởi tạo app Expo (SDK mới nhất, TypeScript, expo-dev-client, expo-route
 - expo-router (file-based) là **đề xuất của graph** để tránh registry điều hướng chung (mỗi màn = 1 file route) → user duyệt.
 - Dependency monetization/push (MAX, Adjust, Firebase, billing, messaging) **không** cài ở đây — thêm ở layer có OQ gate tương ứng.
 - Layer 0: worktree chưa có `crates/api` → chỉ chạy phần pnpm; đủ `test_command` sau merge.
+
+## Verification Summary (2026-11-29)
+- Builder + dispatcher re-run (worktree): `pnpm --dir apps/mobile install --frozen-lockfile` PASS · `typecheck` PASS · `lint` PASS · `test` PASS (5/5).
+- Builder extra: `expo export --platform android` OK (all routes bundled); `expo-doctor` 20/20; `expo config --type introspect` → `ACCESS_BACKGROUND_LOCATION` removed (R-22).
+- Review: STRICT PASS round 1 — `.context/review-reports/build-weather-app-layer-0-task-02-round-1-review.md` (5 MINOR, không chặn).
+
+## Residual Risk
+- **Emulator dev build chưa chạy** (máy không có AVD/device). Chưa xác minh JDK 17 + RN 0.88 và path có khoảng trắng `E:/Weather App` với Gradle/Metro → chạy tay `pnpm --dir apps/mobile exec expo run:android`.
+- **`/(drawer)` không render được trong Jest** (react-native-drawer-layout → reanimated `useSharedValue is not a function`); route chỉ được xác nhận qua bundle. Test drawer ở layer sau cần reanimated mock/jest setup.
+- `app/index.tsx` và `app/(drawer)/index.tsx` cùng resolve `/` — cold start mở `app/index.tsx`; task startup-gate phải đổi thành `<Redirect>` hoặc đổi tên route.
+- `babel-preset-expo` chỉ resolve nhờ hoisting → thêm devDependency `~58` hoặc bỏ `babel.config.js` ở task sau.
+- `tsconfig` `types: ["jest"]` giới hạn global types — task cần thêm global types phải mở rộng list.
