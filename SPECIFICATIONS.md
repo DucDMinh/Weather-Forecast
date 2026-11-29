@@ -1,5 +1,5 @@
 ---
-spec_version: 1.1.0
+spec_version: 1.1.1
 updated_at: 2026-11-29
 source: docs/specs/2026-11-28-weather-app-design.md (Approved 2026-11-28 · Amendment 2026-11-29 approved)
 status: greenfield — chưa có code app
@@ -101,7 +101,7 @@ Bảng: `installs(install_id, billing_ref, created_at)`, `play_subscriptions(tok
 ## 2. App — màn hình
 
 ### R-20 Onboarding
-Lần đầu mở: chọn Ngôn ngữ — mục đầu "Tự động (<tên ngôn ngữ đang áp dụng>)" được chọn sẵn và lưu giá trị `auto`; chọn 1 trong 9 ngôn ngữ (tên viết bằng chính nó) lưu mã cố định (R-23) → xin quyền vị trí (từ chối → chọn thành phố tay) → °C/°F → Home. Có banner; **không** interstitial/paywall trong onboarding. Nguồn: design §Màn hình app.
+Lần đầu mở: chọn Ngôn ngữ — mục đầu "Tự động (<tên ngôn ngữ đang áp dụng>)" được chọn sẵn và lưu giá trị `auto`; chọn 1 trong 9 ngôn ngữ (tên viết bằng chính nó) lưu mã cố định (R-23) → xin quyền vị trí (từ chối → chọn thành phố tay) → °C/°F (chọn sẵn °F khi vùng máy là US, còn lại °C) → Home. Có banner; **không** interstitial/paywall trong onboarding. Nguồn: design §Màn hình app.
 - AC: hoàn tất onboarding 1 lần, lần mở sau vào thẳng Home; lựa chọn được lưu.
 
 ### R-21 Home
@@ -133,7 +133,7 @@ Nguồn: design §Màn hình app.
   - AC: Jest test resolver (các locale trên + locale ngoài 9 → `en`).
 - Giao diện: Theo hệ thống (mặc định) · Sáng · Tối — R-28.
 - Đơn vị/định dạng: nhiệt độ °C/°F; giờ 12h/24h; ngày DD/MM/YYYY · MM/DD/YYYY · YYYY-MM-DD · YYYY/MM/DD; lượng mưa mm/in; gió km/h · m/s · mph · knots · Beaufort; áp suất hPa · mbar · inHg · mmHg; tầm nhìn km/mi.
-- "Gỡ quảng cáo" (mở paywall), Restore, Ad privacy choices (chỉ vùng GDPR), Terms, Privacy, phiên bản. URL Terms/Privacy `[cần xác nhận]` (OQ#6).
+- "Gỡ quảng cáo" (mở paywall) — với VIP đổi thành **"Gói của bạn"**: trạng thái gói (gói nào, hết hạn/gia hạn ngày — từ `/v1/me`) + link quản lý gói trên Google Play; áp dụng cả mục tương ứng trong menu ngăn kéo (R-25). Restore, Ad privacy choices (chỉ vùng GDPR), Terms, Privacy, phiên bản. URL Terms/Privacy `[cần xác nhận]` (OQ#6).
 - AC: cài đặt persist trên máy; Jest test chuyển đổi đơn vị/định dạng cho **mọi** lựa chọn.
 
 ### R-24 Paywall
@@ -163,7 +163,7 @@ Mở từ link "Thêm" khối theo ngày. Tab ngày (8 ngày) + thẻ ngày đan
 Nguồn: §Amendment 2026-11-29.
 - 2 giao diện: **Tối** (Aether: Midnight `#071426`, Surface `#10243A`, Raised `#17324D`, Sky `#73D9F7`, Violet `#A99BFF`, Success `#77D9B2`, nút chính `#6650A6`) và **Sáng** (bảng màu sáng suy ra từ Aether). Giá trị chi tiết = design tokens (`.context/design-spec.md`).
 - Cài đặt Giao diện: Theo hệ thống (mặc định) · Sáng · Tối; đổi áp dụng ngay, persist.
-- Nền Home (và màn chi tiết) đổi theo tình trạng thời tiết của vị trí: tối thiểu 3 biến thể — nắng/ít mây ban ngày · mưa · đêm — cho cả 2 giao diện. Gradient tự vẽ, không dùng hình minh hoạ bên thứ ba. Bảng map mã điều kiện OWM → biến thể nền ghi ở design-spec.
+- Nền Home (và màn chi tiết) đổi theo tình trạng thời tiết của vị trí: 4 biến thể — nắng/ít mây ban ngày · âm u/sương mù ban ngày · mưa (mưa, mưa phùn, dông, tuyết) · đêm — cho cả 2 giao diện. Gradient tự vẽ, không dùng hình minh hoạ bên thứ ba. Bảng map mã điều kiện OWM → biến thể nền ghi ở design-spec.
 - Chữ trên nền phải đạt tương phản ≥ 4.5:1 (chữ thường) ở mọi biến thể nền — đo tại điểm có tương phản thấp nhất của gradient nằm dưới chữ (giá trị đo ghi trong design-spec).
 - Task R-28 chỉ bắt đầu sau khi `.context/design-spec.md` đã có (bước Design).
 - AC: Jest test map mã OWM → biến thể nền; đổi Giao diện cập nhật toàn app không cần khởi động lại.

@@ -197,8 +197,10 @@ của app đó). Mục này **bổ sung/ghi đè** các mục tương ứng ở 
   mặt trời & mặt trăng → gió & áp suất. Banner cố định đáy.
 - **Màn mới:** Chi tiết theo giờ (tab giờ, chỉ số giờ OWM) và Chi tiết theo ngày (tab ngày, tóm tắt ngày + chỉ số
   ngày OWM). Chỉ hiển thị chỉ số OWM One Call 3.0 cung cấp — **không** nhiệt độ bóng đèn ướt, cloud ceiling, mưa đá.
-- **Nền đổi theo thời tiết:** gradient tự vẽ theo tình trạng (tối thiểu: nắng/ít mây ban ngày · mưa · đêm), không
-  dùng hình minh hoạ bên thứ ba.
+- **Nền đổi theo thời tiết:** gradient tự vẽ theo tình trạng — 4 kiểu: nắng/ít mây ban ngày · âm u/sương mù ban ngày ·
+  mưa · đêm — không dùng hình minh hoạ bên thứ ba.
+- **VIP:** mục "Gỡ quảng cáo" (menu + Cài đặt) đổi thành "Gói của bạn" (trạng thái gói + link quản lý trên Google Play).
+- **°F mặc định** khi vùng máy là US (onboarding chọn sẵn, vẫn đổi được).
 - **Giao diện:** tối (Aether, mặc định của PDF) + **sáng** (bảng màu sáng suy ra từ Aether). Cài đặt "Giao diện":
   Theo hệ thống (mặc định) · Sáng · Tối.
 - **Ngôn ngữ:** thêm lựa chọn **"Tự động"** (mặc định) = theo ngôn ngữ máy nếu thuộc 9 ngôn ngữ, không thì `en`.
