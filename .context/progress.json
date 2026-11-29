@@ -2,5 +2,9 @@
   "mode": "maintenance",
   "activeWorkItem": "start/weather-app",
   "features": [],
-  "bugs": []
+  "bugs": [],
+  "totalLayers": 16,
+  "currentLayer": 0,
+  "completedTasks": [],
+  "inProgressTask": null
 }

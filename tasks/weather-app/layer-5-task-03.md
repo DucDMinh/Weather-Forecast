@@ -1,0 +1,72 @@
+# Task 03: i18n: dịch đủ ru, ja (mọi namespace demo)
+
+## Layer
+5
+
+## Type
+build (initial)
+
+## Requirements
+R-32, R-20 (9 ngôn ngữ)
+
+## OQ Gate
+none
+
+## Description
+Dịch toàn bộ namespace demo (14 namespace) sang ru, ja từ bản en, đặt `complete: true` trong `index.ts` của từng ngôn ngữ để parity test bắt buộc đủ key.
+
+## Dependencies
+- layer-4 (copy en/vi đã ổn định sau demo)
+
+## Acceptance Criteria
+- [ ] Parity test pass cho ru, ja (đủ key so với en ở mọi namespace)
+- [ ] Placeholder `{{…}}` giữ nguyên; chuỗi R-30 giữ dấu gạch dài; chữ हिन्दी lineHeight ≥ 1.35 (nếu hi trong nhóm) — kiểm trên 1 màn
+- [ ] Không dịch tên riêng/đơn vị (°C, hPa…)
+
+## Verify
+- `pnpm --dir apps/mobile typecheck` (web_typecheck)
+- `pnpm --dir apps/mobile lint` (web_lint)
+- `pnpm --dir apps/mobile test` (phần pnpm của test_command)
+- Sau merge layer: dispatcher chạy đủ `test_command` = `cargo test -p weather-api && pnpm --dir apps/mobile test`
+
+## DoD (Definition of Done)
+- [ ] Code written (chỉ trong scope)
+- [ ] Tests added + pass
+- [ ] Check commands pass (theo `.context/project-config.md` — xem mục Verify)
+- [ ] Reviewer độc lập PASS
+- [ ] committed
+
+## Files to Create/Modify
+- `apps/mobile/src/i18n/locales/ru/index.ts`
+- `apps/mobile/src/i18n/locales/ru/common.json`
+- `apps/mobile/src/i18n/locales/ru/units.json`
+- `apps/mobile/src/i18n/locales/ru/metrics.json`
+- `apps/mobile/src/i18n/locales/ru/home.json`
+- `apps/mobile/src/i18n/locales/ru/forecast.json`
+- `apps/mobile/src/i18n/locales/ru/astro.json`
+- `apps/mobile/src/i18n/locales/ru/hourly.json`
+- `apps/mobile/src/i18n/locales/ru/daily.json`
+- `apps/mobile/src/i18n/locales/ru/locations.json`
+- `apps/mobile/src/i18n/locales/ru/addLocation.json`
+- `apps/mobile/src/i18n/locales/ru/settings.json`
+- `apps/mobile/src/i18n/locales/ru/drawer.json`
+- `apps/mobile/src/i18n/locales/ru/onboarding.json`
+- `apps/mobile/src/i18n/locales/ru/errors.json`
+- `apps/mobile/src/i18n/locales/ja/index.ts`
+- `apps/mobile/src/i18n/locales/ja/common.json`
+- `apps/mobile/src/i18n/locales/ja/units.json`
+- `apps/mobile/src/i18n/locales/ja/metrics.json`
+- `apps/mobile/src/i18n/locales/ja/home.json`
+- `apps/mobile/src/i18n/locales/ja/forecast.json`
+- `apps/mobile/src/i18n/locales/ja/astro.json`
+- `apps/mobile/src/i18n/locales/ja/hourly.json`
+- `apps/mobile/src/i18n/locales/ja/daily.json`
+- `apps/mobile/src/i18n/locales/ja/locations.json`
+- `apps/mobile/src/i18n/locales/ja/addLocation.json`
+- `apps/mobile/src/i18n/locales/ja/settings.json`
+- `apps/mobile/src/i18n/locales/ja/drawer.json`
+- `apps/mobile/src/i18n/locales/ja/onboarding.json`
+- `apps/mobile/src/i18n/locales/ja/errors.json`
+
+## Notes
+- Bản dịch máy cần người bản ngữ soát trước Release (Layer 15) — ghi residual risk.

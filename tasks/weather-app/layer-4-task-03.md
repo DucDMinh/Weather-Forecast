@@ -1,0 +1,43 @@
+# Task 03: Hướng dẫn chạy demo + checklist nghiệm thu demo
+
+## Layer
+4
+
+## Type
+build (initial)
+
+## Requirements
+R-00 (app chạy dev build), R-70 (không key trong APK)
+
+## OQ Gate
+none
+
+## Description
+Tài liệu chạy demo end-to-end trên máy dev: backend chế độ fixture (`WEATHER_PROVIDER=fixture`, tải GeoNames), app dev build Android với `EXPO_PUBLIC_API_URL` = `http://10.0.2.2:<port>` (emulator) hoặc IP LAN (máy thật), checklist nghiệm thu demo cho human checkpoint Layer 4.
+
+## Dependencies
+- layer-2-task-01 (backend chạy được)
+- layer-0-task-02 (app chạy được)
+
+## Acceptance Criteria
+- [ ] README backend: env cần (tên, không giá trị), lệnh `cargo run -p weather-api`, tải GeoNames, Docker
+- [ ] README app: cài, `.env.local` từ `.env.example`, `expo run:android`, lưu ý cleartext HTTP cho dev (nếu cần) chỉ ở dev build
+- [ ] `docs/DEMO.md`: checklist demo (onboarding, Home đủ khối + nền 4 biến thể qua các vị trí khác nhau, giờ/ngày, Vị trí thêm/xoá/sắp xếp, Cài đặt đơn vị/ngôn ngữ/giao diện, offline có cache, tự làm mới) + danh sách **cái gì hoãn** (OWM thật, 7 ngôn ngữ, ads, billing, thông báo)
+
+## Verify
+- skip, docs-only (không có code để verify); reviewer đối chiếu nội dung với spec/design-spec
+
+## DoD (Definition of Done)
+- [ ] Code written (chỉ trong scope)
+- [ ] Tests added + pass
+- [ ] Check commands pass (theo `.context/project-config.md` — xem mục Verify)
+- [ ] Reviewer độc lập PASS
+- [ ] committed
+
+## Files to Create/Modify
+- `docs/DEMO.md`
+- `crates/api/README.md`
+- `apps/mobile/README.md`
+
+## Notes
+- Docs-only; human chạy checklist ở checkpoint Layer 4 = **mốc DEMO**.

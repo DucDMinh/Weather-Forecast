@@ -1,0 +1,47 @@
+# Task 01: OWM provider thật (One Call 3.0 + Air Pollution song song, timeout 8 s)
+
+## Layer
+5
+
+## Type
+build (initial)
+
+## Requirements
+R-02, R-03 (timeout, quota), R-70 (key chỉ ở backend)
+
+## OQ Gate
+code: none · smoke live: **OQ#3** (đăng ký One Call 3.0 + quota Air Pollution)
+
+## Description
+`OwmProvider` dùng reqwest gọi One Call 3.0 và Air Pollution **song song**, timeout 8 s, `OWM_API_KEY` từ env, map lang (`zh_cn`), map 401/429/5xx → `ProviderError::{Quota, Upstream}`; Air lỗi + One Call OK → `air: None`. `provider_from_env()` thêm nhánh `owm`.
+
+## Dependencies
+- layer-2-task-01 (route + provider trait đã chạy)
+
+## Acceptance Criteria
+- [ ] Test wiremock: 2 call song song (đo bằng mock delay); One Call OK + Air 500 → payload `air: null`
+- [ ] Test: 429/quota → `Quota` → route trả 503 `quota_exceeded`; timeout > 8 s → `Upstream`
+- [ ] Key không log ra (kiểm log test); thiếu `OWM_API_KEY` khi `WEATHER_PROVIDER=owm` → lỗi khởi động rõ
+- [ ] Smoke live (chỉ khi OQ#3 xong): 1 request thật trả payload hợp lệ; ghi bằng chứng
+
+## Verify
+- `cargo check -p weather-api --all-targets` (api_typecheck)
+- `cargo fmt --all --check && cargo clippy -p weather-api --all-targets -- -D warnings` (api_lint)
+- `cargo test -p weather-api` (phần cargo của test_command)
+- Sau merge layer: dispatcher chạy đủ `test_command` = `cargo test -p weather-api && pnpm --dir apps/mobile test`
+
+## DoD (Definition of Done)
+- [ ] Code written (chỉ trong scope)
+- [ ] Tests added + pass
+- [ ] Check commands pass (theo `.context/project-config.md` — xem mục Verify)
+- [ ] Reviewer độc lập PASS
+- [ ] committed
+
+## Files to Create/Modify
+- `crates/api/src/weather/owm.rs`
+- `crates/api/src/weather/provider.rs`
+- `crates/api/src/weather/mod.rs`
+- `crates/api/tests/owm_provider.rs`
+
+## Notes
+- Code + test không cần key; chỉ bước smoke live bị chặn bởi OQ#3.
