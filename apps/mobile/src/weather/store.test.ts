@@ -1,0 +1,347 @@
+import type { WeatherResponse } from './types';
+import rainJson from './__fixtures__/rain.json';
+
+// Storage lives outside the mocked module so it survives jest.resetModules(),
+// which is how these tests simulate an app restart.
+const mockStorage = new Map<string, string>();
+let mockLang = 'vi';
+// A key whose read resolves a macrotask later, to reproduce one store hydrating after another.
+let mockSlowReadKey: string | null = null;
+
+jest.mock('@react-native-async-storage/async-storage', () => ({
+  __esModule: true,
+  default: {
+    getItem: jest.fn((key: string) => {
+      const value = mockStorage.get(key) ?? null;
+      if (key === mockSlowReadKey) {
+        return new Promise((resolve) => setTimeout(() => resolve(value), 0));
+      }
+      return Promise.resolve(value);
+    }),
+    setItem: jest.fn((key: string, value: string) => {
+      mockStorage.set(key, value);
+      return Promise.resolve();
+    }),
+    removeItem: jest.fn((key: string) => {
+      mockStorage.delete(key);
+      return Promise.resolve();
+    }),
+  },
+}));
+
+// Real ApiError (same module registry as the store, so `instanceof` holds); only the HTTP call is faked.
+jest.mock('@/api/client', () => ({
+  ...jest.requireActual('@/api/client'),
+  apiRequest: jest.fn(),
+}));
+
+jest.mock('@/i18n', () => ({
+  apiLang: jest.fn(() => mockLang),
+}));
+
+const rain: WeatherResponse = rainJson;
+const SAIGON = { lat: 10.823099, lon: 106.629664 };
+const SAIGON_KEY = '10.82,106.63';
+const START_MS = Date.UTC(2026, 10, 29, 8, 0);
+const HOUR_MS = 3_600_000;
+
+let nowMs = START_MS;
+
+// jest.requireActual / requireMock (not import()) because babel-jest here cannot run dynamic import without VM modules.
+function loadFreshModules() {
+  jest.resetModules();
+  const client = jest.requireMock<typeof import('@/api/client')>('@/api/client');
+  const store = jest.requireActual<typeof import('./store')>('./store');
+  const settings = jest.requireActual<typeof import('@/settings/store')>('@/settings/store');
+  return {
+    ...store,
+    ApiError: client.ApiError,
+    apiRequestMock: client.apiRequest as jest.MockedFunction<typeof client.apiRequest>,
+    useSettingsStore: settings.useSettingsStore,
+    SETTINGS_STORAGE_KEY: settings.SETTINGS_STORAGE_KEY,
+  };
+}
+
+function storedCache(storageKey: string): Record<string, unknown> {
+  return JSON.parse(mockStorage.get(storageKey) ?? '{}').state.cache;
+}
+
+beforeEach(() => {
+  mockStorage.clear();
+  mockLang = 'vi';
+  mockSlowReadKey = null;
+  nowMs = START_MS;
+  jest.spyOn(Date, 'now').mockImplementation(() => nowMs);
+});
+
+afterEach(() => {
+  jest.restoreAllMocks();
+});
+
+describe('weatherKey', () => {
+  it('rounds coordinates to 2 decimals and never yields "-0.00"', () => {
+    const { weatherKey } = loadFreshModules();
+    expect(weatherKey(SAIGON)).toBe(SAIGON_KEY);
+    expect(weatherKey({ lat: -0.001, lon: 0.004 })).toBe('0.00,0.00');
+  });
+});
+
+describe('weather store load', () => {
+  it('calls /v1/weather with rounded coordinates and the API language', async () => {
+    const { useWeatherStore, apiRequestMock } = loadFreshModules();
+    apiRequestMock.mockResolvedValue(rain);
+
+    await useWeatherStore.getState().load(SAIGON);
+
+    expect(apiRequestMock).toHaveBeenCalledWith('/v1/weather', {
+      query: { lat: 10.82, lon: 106.63, lang: 'vi' },
+    });
+  });
+
+  it('stores a successful load under the location key and persists it', async () => {
+    const { useWeatherStore, apiRequestMock, WEATHER_STORAGE_KEY } = loadFreshModules();
+    apiRequestMock.mockResolvedValue(rain);
+
+    await useWeatherStore.getState().load(SAIGON);
+
+    const cached = { data: rain, lang: 'vi', fetchedAtMs: START_MS };
+    expect(useWeatherStore.getState().entries[SAIGON_KEY]).toEqual({ cached, status: 'ready', errorCode: null });
+    expect(storedCache(WEATHER_STORAGE_KEY)).toEqual({ [SAIGON_KEY]: cached });
+  });
+
+  it('reads the cache back from storage after a restart', async () => {
+    const first = loadFreshModules();
+    first.apiRequestMock.mockResolvedValue(rain);
+    await first.useWeatherStore.getState().load(SAIGON);
+
+    const restarted = loadFreshModules();
+    await restarted.useWeatherStore.persist.rehydrate();
+
+    expect(restarted.useWeatherStore.getState().entries[SAIGON_KEY]).toEqual({
+      cached: { data: rain, lang: 'vi', fetchedAtMs: START_MS },
+      status: 'ready',
+      errorCode: null,
+    });
+  });
+
+  it('offline right after a cold start still finds the stored cache (waits for hydration)', async () => {
+    const first = loadFreshModules();
+    first.apiRequestMock.mockResolvedValue(rain);
+    await first.useWeatherStore.getState().load(SAIGON);
+
+    nowMs = START_MS + 5 * HOUR_MS;
+    const restarted = loadFreshModules();
+    restarted.apiRequestMock.mockRejectedValue(new restarted.ApiError({ kind: 'offline' }));
+    // No rehydrate() call: load() runs immediately, as on app mount.
+    await restarted.useWeatherStore.getState().load(SAIGON, { force: true });
+
+    expect(restarted.useWeatherStore.getState().entries[SAIGON_KEY]).toEqual({
+      cached: { data: rain, lang: 'vi', fetchedAtMs: START_MS },
+      status: 'offline',
+      errorCode: 'offline',
+    });
+  });
+
+  it('offline with cache keeps the data and the last load time', async () => {
+    const { useWeatherStore, apiRequestMock, ApiError } = loadFreshModules();
+    apiRequestMock.mockResolvedValueOnce(rain);
+    await useWeatherStore.getState().load(SAIGON);
+
+    nowMs = START_MS + 2 * HOUR_MS;
+    apiRequestMock.mockRejectedValueOnce(new ApiError({ kind: 'offline' }));
+    await useWeatherStore.getState().load(SAIGON, { force: true });
+
+    const entry = useWeatherStore.getState().entries[SAIGON_KEY];
+    expect(entry.status).toBe('offline');
+    expect(entry.errorCode).toBe('offline');
+    expect(entry.cached).toEqual({ data: rain, lang: 'vi', fetchedAtMs: START_MS });
+  });
+
+  it('offline without cache ends in error', async () => {
+    const { useWeatherStore, apiRequestMock, ApiError } = loadFreshModules();
+    apiRequestMock.mockRejectedValue(new ApiError({ kind: 'offline' }));
+
+    await useWeatherStore.getState().load(SAIGON);
+
+    expect(useWeatherStore.getState().entries[SAIGON_KEY]).toEqual({
+      cached: null,
+      status: 'error',
+      errorCode: 'offline',
+    });
+  });
+
+  it('a server error keeps the cached data and exposes the error code', async () => {
+    const { useWeatherStore, apiRequestMock, ApiError } = loadFreshModules();
+    apiRequestMock.mockResolvedValueOnce(rain);
+    await useWeatherStore.getState().load(SAIGON);
+
+    apiRequestMock.mockRejectedValueOnce(new ApiError({ kind: 'server', status: 429, code: 'rate_limited' }));
+    await useWeatherStore.getState().load(SAIGON, { force: true });
+
+    const entry = useWeatherStore.getState().entries[SAIGON_KEY];
+    expect(entry).toEqual({ cached: expect.objectContaining({ data: rain }), status: 'error', errorCode: 'rate_limited' });
+  });
+
+  it('a non-API failure resolves (never rejects) with errorCode unknown', async () => {
+    const { useWeatherStore, apiRequestMock } = loadFreshModules();
+    apiRequestMock.mockRejectedValue(new Error('EXPO_PUBLIC_API_URL is not set'));
+
+    await expect(useWeatherStore.getState().load(SAIGON)).resolves.toBeUndefined();
+
+    expect(useWeatherStore.getState().entries[SAIGON_KEY]).toMatchObject({ status: 'error', errorCode: 'unknown' });
+  });
+
+  it('keeps the stale flag and the original fetched_at of a stale payload', async () => {
+    const { useWeatherStore, apiRequestMock, WEATHER_STORAGE_KEY } = loadFreshModules();
+    const stalePayload: WeatherResponse = { ...rain, stale: true, fetched_at: rain.fetched_at - 7200 };
+    apiRequestMock.mockResolvedValue(stalePayload);
+
+    await useWeatherStore.getState().load(SAIGON);
+
+    const data = useWeatherStore.getState().entries[SAIGON_KEY].cached?.data;
+    expect(data?.stale).toBe(true);
+    expect(data?.fetched_at).toBe(rain.fetched_at - 7200);
+    expect(storedCache(WEATHER_STORAGE_KEY)).toMatchObject({ [SAIGON_KEY]: { data: { stale: true } } });
+  });
+
+  it('shows loading with the previous data while a refresh is in flight', async () => {
+    const { useWeatherStore, apiRequestMock } = loadFreshModules();
+    apiRequestMock.mockResolvedValueOnce(rain);
+    await useWeatherStore.getState().load(SAIGON);
+
+    let resolveRequest: (value: WeatherResponse) => void = () => {};
+    apiRequestMock.mockReturnValueOnce(new Promise((resolve) => (resolveRequest = resolve)));
+    const pending = useWeatherStore.getState().load(SAIGON, { force: true });
+    // Let load() get past its hydration awaits (a macrotask drains every pending microtask).
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(useWeatherStore.getState().entries[SAIGON_KEY]).toMatchObject({ status: 'loading', cached: { data: rain } });
+    resolveRequest(rain);
+    await pending;
+    expect(useWeatherStore.getState().entries[SAIGON_KEY].status).toBe('ready');
+  });
+});
+
+describe('weather store refresh decision', () => {
+  it('skips the API when cached data is fresh, same language, and not forced', async () => {
+    const { useWeatherStore, apiRequestMock, useSettingsStore } = loadFreshModules();
+    useSettingsStore.getState().setAutoRefresh('1h');
+    apiRequestMock.mockResolvedValue(rain);
+    await useWeatherStore.getState().load(SAIGON);
+
+    nowMs = START_MS + HOUR_MS - 1;
+    await useWeatherStore.getState().load(SAIGON);
+    expect(apiRequestMock).toHaveBeenCalledTimes(1);
+
+    nowMs = START_MS + HOUR_MS;
+    await useWeatherStore.getState().load(SAIGON);
+    expect(apiRequestMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('force always calls the API, even with auto-refresh off', async () => {
+    const { useWeatherStore, apiRequestMock, useSettingsStore } = loadFreshModules();
+    useSettingsStore.getState().setAutoRefresh('off');
+    apiRequestMock.mockResolvedValue(rain);
+    await useWeatherStore.getState().load(SAIGON);
+
+    nowMs = START_MS + 48 * HOUR_MS;
+    await useWeatherStore.getState().load(SAIGON);
+    expect(apiRequestMock).toHaveBeenCalledTimes(1);
+
+    await useWeatherStore.getState().load(SAIGON, { force: true });
+    expect(apiRequestMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('cold start honours a persisted autoRefresh "off" (waits for settings hydration)', async () => {
+    const first = loadFreshModules();
+    first.useSettingsStore.getState().setAutoRefresh('off');
+    first.apiRequestMock.mockResolvedValue(rain);
+    await first.useWeatherStore.getState().load(SAIGON);
+
+    nowMs = START_MS + 48 * HOUR_MS;
+    // Settings finish hydrating after the weather cache, as can happen on a real device.
+    mockSlowReadKey = first.SETTINGS_STORAGE_KEY;
+    const restarted = loadFreshModules();
+    restarted.apiRequestMock.mockResolvedValue(rain);
+    // No rehydrate() call: load() runs immediately, as on app mount; the default (1h) would fetch.
+    await restarted.useWeatherStore.getState().load(SAIGON);
+
+    expect(restarted.apiRequestMock).not.toHaveBeenCalled();
+    expect(restarted.useWeatherStore.getState().entries[SAIGON_KEY]?.cached?.fetchedAtMs).toBe(START_MS);
+  });
+
+  it('a different app language counts as needing a reload', async () => {
+    const { useWeatherStore, apiRequestMock, useSettingsStore } = loadFreshModules();
+    useSettingsStore.getState().setAutoRefresh('off');
+    apiRequestMock.mockResolvedValue(rain);
+    await useWeatherStore.getState().load(SAIGON);
+
+    mockLang = 'en';
+    await useWeatherStore.getState().load(SAIGON);
+
+    expect(apiRequestMock).toHaveBeenCalledTimes(2);
+    expect(apiRequestMock).toHaveBeenLastCalledWith('/v1/weather', {
+      query: { lat: 10.82, lon: 106.63, lang: 'en' },
+    });
+    expect(useWeatherStore.getState().entries[SAIGON_KEY].cached?.lang).toBe('en');
+  });
+});
+
+describe('weather store concurrent loads', () => {
+  type Deferred = { promise: Promise<WeatherResponse>; resolve: (value: WeatherResponse) => void };
+
+  function deferred(): Deferred {
+    let resolve: (value: WeatherResponse) => void = () => {};
+    const promise = new Promise<WeatherResponse>((done) => (resolve = done));
+    return { promise, resolve };
+  }
+
+  it('concurrent non-forced loads of one location share a single request', async () => {
+    const { useWeatherStore, apiRequestMock } = loadFreshModules();
+    const request = deferred();
+    apiRequestMock.mockReturnValueOnce(request.promise);
+
+    const first = useWeatherStore.getState().load(SAIGON);
+    const second = useWeatherStore.getState().load(SAIGON);
+    request.resolve(rain);
+    await Promise.all([first, second]);
+
+    expect(apiRequestMock).toHaveBeenCalledTimes(1);
+    expect(useWeatherStore.getState().entries[SAIGON_KEY].status).toBe('ready');
+  });
+
+  it('an older forced request finishing last does not overwrite the newer result', async () => {
+    const { useWeatherStore, apiRequestMock } = loadFreshModules();
+    const older = deferred();
+    const newer = deferred();
+    apiRequestMock.mockReturnValueOnce(older.promise).mockReturnValueOnce(newer.promise);
+    const newerPayload: WeatherResponse = { ...rain, fetched_at: rain.fetched_at + 600 };
+
+    const olderLoad = useWeatherStore.getState().load(SAIGON, { force: true });
+    const newerLoad = useWeatherStore.getState().load(SAIGON, { force: true });
+    newer.resolve(newerPayload);
+    await newerLoad;
+    older.resolve(rain);
+    await olderLoad;
+
+    expect(apiRequestMock).toHaveBeenCalledTimes(2);
+    expect(useWeatherStore.getState().entries[SAIGON_KEY]).toMatchObject({
+      status: 'ready',
+      cached: { data: { fetched_at: rain.fetched_at + 600 } },
+    });
+  });
+
+  it('an older forced request failing last does not mark the newer result as failed', async () => {
+    const { useWeatherStore, apiRequestMock, ApiError } = loadFreshModules();
+    let rejectOlder: (error: unknown) => void = () => {};
+    const olderPromise = new Promise<WeatherResponse>((_, reject) => (rejectOlder = reject));
+    apiRequestMock.mockReturnValueOnce(olderPromise).mockResolvedValueOnce(rain);
+
+    const olderLoad = useWeatherStore.getState().load(SAIGON, { force: true });
+    await useWeatherStore.getState().load(SAIGON, { force: true });
+    rejectOlder(new ApiError({ kind: 'offline' }));
+    await olderLoad;
+
+    expect(useWeatherStore.getState().entries[SAIGON_KEY]).toMatchObject({ status: 'ready', errorCode: null });
+  });
+});
