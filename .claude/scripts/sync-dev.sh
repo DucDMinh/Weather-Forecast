@@ -22,13 +22,13 @@ ALLOW=(
   apps crates/api
   Cargo.toml Cargo.lock rust-toolchain.toml rustfmt.toml deny.toml
   .github .dockerignore .gitignore README.md
-  SPECIFICATIONS.md spec docs tasks
-  .context/decisions.md .context/design-spec.md
+  SPECIFICATIONS.md spec docs tasks scripts
+  .context/decisions.md .context/design-spec.md .context/progress.json
 )
 # File workflow của template nằm trong thư mục được allow → lọc bỏ khi export.
 SKIP_RE=$'\t''(spec/changes/|spec/test-scope/|spec/(archive|updates)/README\.md$|tasks/README\.md$)'
 # Chốt chặn cuối: tree dev không được chứa các path này.
-FORBID_RE='^(\.claude/|\.agent/|CLAUDE\.md$|\.devops/|\.template-sync\.json$|\.worktrees/|spec/changes/|spec/test-scope/|\.context/(progress\.json|project-config\.md|session-policy\.json|runs/|review-reports/|compressed-summary\.md|error-memory\.md))'
+FORBID_RE='^(\.claude/|\.agent/|CLAUDE\.md$|\.devops/|\.template-sync\.json$|\.worktrees/|spec/changes/|spec/test-scope/|\.context/(project-config\.md|session-policy\.json|runs/|review-reports/|compressed-summary\.md|error-memory\.md))'
 
 die() { echo "✖ $*" >&2; exit 1; }
 rev() { git rev-parse -q --verify "$1^{commit}" 2>/dev/null || true; }
@@ -38,6 +38,19 @@ cd "$(git rev-parse --show-toplevel)"
 require_clean_src() {
   [ "$(git branch --show-current)" = "$SRC" ] || die "phải đứng ở nhánh $SRC"
   git diff --quiet && git diff --cached --quiet || die "working tree có thay đổi chưa commit"
+  if git worktree list --porcelain | grep -qx "branch refs/heads/$DEV"; then
+    die "nhánh $DEV đang được checkout ở 1 thư mục — chuyển thư mục đó sang nhánh khác trước (xem dev bằng: git worktree add --detach <path> $DEV)"
+  fi
+}
+
+# Sinh lại docs/PROGRESS.md từ .context/progress.json; đổi → commit trên staging trước khi snapshot.
+regen_progress() {
+  node scripts/gen-progress.mjs >/dev/null || die "gen-progress lỗi"
+  if [ -n "$(git status --porcelain -- docs/PROGRESS.md)" ]; then
+    git add docs/PROGRESS.md
+    git commit -q -m "chore(progress): sinh lại docs/PROGRESS.md từ .context/progress.json"
+    echo "• đã cập nhật docs/PROGRESS.md"
+  fi
 }
 
 fetch_dev() { git fetch -q "$REMOTE" "$DEV" 2>/dev/null || true; }
@@ -69,6 +82,7 @@ cmd_export() {
     die "$REMOTE/$DEV có commit chưa import vào $SRC — chạy: bash .claude/scripts/sync-dev.sh import"
   fi
   if [ -n "$r" ] && { [ -z "$l" ] || git merge-base --is-ancestor "$l" "$r"; }; then parent=$r; else parent=$l; fi
+  regen_progress
 
   local idx tree
   idx=$(mktemp); rm -f "$idx"
