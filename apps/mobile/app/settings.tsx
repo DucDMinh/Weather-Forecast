@@ -1,14 +1,13 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Stack } from 'expo-router';
 
-// Placeholder route; the owning task replaces this screen.
-export default function SettingsScreen() {
+import { SettingsScreen } from '@/features/settings/SettingsScreen';
+
+// S6 draws its own ScreenHeader, so the Stack header is hidden.
+export default function SettingsRoute() {
   return (
-    <View style={styles.container}>
-      <Text>Settings</Text>
-    </View>
+    <>
+      <Stack.Screen options={{ headerShown: false }} />
+      <SettingsScreen />
+    </>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-});

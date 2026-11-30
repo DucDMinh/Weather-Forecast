@@ -62,5 +62,6 @@
     "adPrivacySubtitle": "Only in GDPR regions",
     "legal": "Terms & Privacy",
     "legalSubtitle": "Legal information"
-  }
+  },
+  "version": "Version {{version}}"
 }

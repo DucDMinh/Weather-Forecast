@@ -13,5 +13,7 @@
   "addLocation": "Thêm vị trí",
   "deleteLocation": "Xoá {{name}}",
   "deleted": "Đã xoá {{name}}",
-  "reorderLocation": "Sắp xếp {{name}}"
+  "reorderLocation": "Sắp xếp {{name}}",
+  "moveUp": "Đưa {{name}} lên",
+  "moveDown": "Đưa {{name}} xuống"
 }

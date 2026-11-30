@@ -5,5 +5,6 @@
   "countriesHeader": "COUNTRIES",
   "addCity": "Add {{name}}",
   "noResults": "No results for “{{query}}”. Try another name or browse by country.",
-  "loadFailed": "Couldn't load the list."
+  "loadFailed": "Couldn't load the list.",
+  "noCities": "No cities are listed for this country yet."
 }

@@ -62,5 +62,6 @@
     "adPrivacySubtitle": "Chỉ có ở khu vực GDPR",
     "legal": "Điều khoản & Quyền riêng tư",
     "legalSubtitle": "Thông tin pháp lý"
-  }
+  },
+  "version": "Phiên bản {{version}}"
 }

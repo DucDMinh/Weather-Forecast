@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Location from 'expo-location';
 
-import { GPS_FIX_TIMEOUT_MS, refreshGpsLocation } from './gps';
+import { GEOCODE_TIMEOUT_MS, GPS_FIX_TIMEOUT_MS, refreshGpsLocation } from './gps';
 import { LOCATIONS_STORAGE_KEY, selectHomeLocations, selectNeedsLocation, useLocationsStore } from './store';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
@@ -164,6 +164,26 @@ describe('refreshGpsLocation', () => {
     await jest.advanceTimersByTimeAsync(1);
     await expect(refresh).resolves.toEqual({ status: 'error' });
     expect(useLocationsStore.getState().lastGps).toEqual(PREVIOUS_FIX);
+    expect(useLocationsStore.getState().gpsDenied).toBe(false);
+  });
+
+  it('keeps the fix with a null name after GEOCODE_TIMEOUT_MS when reverse geocoding hangs', async () => {
+    jest.useFakeTimers();
+    grantWithPosition(48.85, 2.35);
+    location.reverseGeocodeAsync.mockReturnValue(new Promise(() => {}));
+
+    let settled = false;
+    const refresh = refreshGpsLocation().then((result) => {
+      settled = true;
+      return result;
+    });
+    await jest.advanceTimersByTimeAsync(GEOCODE_TIMEOUT_MS - 1);
+    expect(settled).toBe(false);
+
+    await jest.advanceTimersByTimeAsync(1);
+    const fix = { lat: 48.85, lon: 2.35, name: null, country: null };
+    await expect(refresh).resolves.toEqual({ status: 'ok', fix });
+    expect(useLocationsStore.getState().lastGps).toEqual(fix);
     expect(useLocationsStore.getState().gpsDenied).toBe(false);
   });
 
