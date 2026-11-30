@@ -50,6 +50,13 @@
       "5": "Very poor"
     },
     "scaleNote": "µg/m³ · OWM scale 1-5",
-    "a11ySummary": "Air quality {{index}} out of 5, {{level}}"
+    "a11ySummary": "Air quality {{index}} out of 5, {{level}}",
+    "pollutant": {
+      "pm2_5": "PM2.5",
+      "pm10": "PM10",
+      "o3": "O₃",
+      "no2": "NO₂"
+    },
+    "pollutantA11y": "{{name}} {{value}} micrograms per cubic metre"
   }
 }
