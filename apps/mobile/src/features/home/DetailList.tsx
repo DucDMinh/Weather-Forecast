@@ -10,21 +10,9 @@ import { useSettingsStore } from '@/settings/store';
 import { Card } from '@/ui/Card';
 import { DetailRow, type DetailRowData } from '@/ui/DetailRow';
 import { SectionHeader } from '@/ui/SectionHeader';
+import { uvLevel } from '@/weather/format';
 import type { Current } from '@/weather/types';
 import { convertTemperature, convertVisibility, roundForDisplay } from '@/weather/units';
-
-export type UvLevel = 'low' | 'moderate' | 'high' | 'veryHigh' | 'extreme';
-
-// WHO UV index categories on the displayed (whole-number) index: 0-2, 3-5, 6-7, 8-10, 11+.
-// Classifying the rounded value keeps "3 · Moderate" consistent with the number shown.
-export function uvLevel(uvi: number): UvLevel {
-  const index = roundForDisplay(uvi, 0);
-  if (index <= 2) return 'low';
-  if (index <= 5) return 'moderate';
-  if (index <= 7) return 'high';
-  if (index <= 10) return 'veryHigh';
-  return 'extreme';
-}
 
 // Fixed order (design-spec S2 block 8); a field absent from the payload contributes no row.
 function buildDetailRows(current: Current, units: UnitSettings, t: TFunction): DetailRowData[] {

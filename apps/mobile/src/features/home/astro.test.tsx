@@ -10,7 +10,7 @@ import rain from '@/weather/__fixtures__/rain.json';
 import type { WeatherResponse } from '@/weather/types';
 
 import { moonPhaseKey, sunProgress, SunMoonCard } from './SunMoonCard';
-import { WindCompass, windDirectionKey } from './WindCompass';
+import { WindCompass } from './WindCompass';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
   jest.requireActual('@react-native-async-storage/async-storage/jest/async-storage-mock'),
@@ -122,22 +122,6 @@ describe('SunMoonCard (R-21, design-spec §4.18)', () => {
   it('renders nothing without daily data', async () => {
     await renderDark(<SunMoonCard today={undefined} now={rainWeather.current.dt} timezoneOffset={0} />);
     expect(screen.toJSON()).toBeNull();
-  });
-});
-
-describe('windDirectionKey', () => {
-  it.each([
-    [0, 'N'],
-    [22, 'N'],
-    [23, 'NE'],
-    [90, 'E'],
-    [230, 'SW'],
-    [337, 'NW'],
-    [338, 'N'],
-    [360, 'N'],
-    [-90, 'W'],
-  ])('%p° → %s', (degrees, key) => {
-    expect(windDirectionKey(degrees)).toBe(key);
   });
 });
 

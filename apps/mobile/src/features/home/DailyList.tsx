@@ -8,26 +8,14 @@ import { useSettingsStore } from '@/settings/store';
 import type { DateFormat, UnitSettings } from '@/settings/schema';
 import { useTheme } from '@/theme/ThemeProvider';
 import { Card } from '@/ui/Card';
+import { RainDrop } from '@/ui/RainDrop';
 import { SectionHeader } from '@/ui/SectionHeader';
 import { WeatherGlyph } from '@/ui/WeatherGlyph';
-import { formatDate } from '@/weather/format';
+import { formatShortDate, locationWeekday, popPercent } from '@/weather/format';
 import type { Daily } from '@/weather/types';
 import { convertPrecipitation, convertTemperature } from '@/weather/units';
 
-import { popPercent, RainDrop } from './HourlyStrip';
-
 const DAY_COLUMN_WIDTH = 52;
-
-// 0 = Sunday, read on the location's clock (offset-shifted, UTC getters) so the device zone never leaks in.
-export function locationWeekday(unixSeconds: number, timezoneOffsetSeconds: number): number {
-  return new Date((unixSeconds + timezoneOffsetSeconds) * 1000).getUTCDay();
-}
-
-// Short date = the user's date format without the year ("30/11", "11/30", "11-30").
-export function formatShortDate(unixSeconds: number, timezoneOffsetSeconds: number, dateFormat: DateFormat): string {
-  const full = formatDate(unixSeconds, timezoneOffsetSeconds, dateFormat);
-  return dateFormat.startsWith('YYYY') ? full.slice(5) : full.slice(0, 5);
-}
 
 // Daily rain/snow are plain mm totals; absent both = no amount to show (pop alone still renders).
 function precipitationMm(day: Daily): number | undefined {

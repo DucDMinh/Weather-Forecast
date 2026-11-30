@@ -5,7 +5,6 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { locationWeekday } from '@/features/home/DailyList';
 import type { HomeLocation } from '@/locations/store';
 import type { UnitSettings } from '@/settings/schema';
 import { useSettingsStore } from '@/settings/store';
@@ -14,20 +13,15 @@ import { Card } from '@/ui/Card';
 import { PillButton } from '@/ui/PillButton';
 import { SkeletonBlock, Skeleton } from '@/ui/Skeleton';
 import { WeatherGlyph } from '@/ui/WeatherGlyph';
-import { formatTime } from '@/weather/format';
+import { formatDegrees, formatTime, locationWeekday } from '@/weather/format';
 import { useWeatherStore, weatherKey, type WeatherEntry } from '@/weather/store';
 import type { WeatherResponse } from '@/weather/types';
-import { convertTemperature } from '@/weather/units';
 
 const GLYPH_SIZE = 32;
 // S4b: the temperature placeholder while a card's weather is loading.
 const TEMP_SKELETON = { width: 48, height: 30 } as const;
 
 type CardWeather = { temp?: string; highLow?: string; localTime: string; data: WeatherResponse };
-
-function degrees(celsius: number, units: UnitSettings, t: TFunction): string {
-  return t('units:degrees', { value: convertTemperature(celsius, units.temperature) });
-}
 
 // Everything shown from the cache, in the location's own clock (R-21).
 function cardWeather(data: WeatherResponse, units: UnitSettings, t: TFunction): CardWeather {
@@ -38,8 +32,8 @@ function cardWeather(data: WeatherResponse, units: UnitSettings, t: TFunction): 
   const highLow =
     today?.max === undefined || today.min === undefined
       ? undefined
-      : t('forecast:highLow', { high: degrees(today.max, units, t), low: degrees(today.min, units, t) });
-  const temp = data.current.temp === undefined ? undefined : degrees(data.current.temp, units, t);
+      : t('forecast:highLow', { high: formatDegrees(today.max, units, t), low: formatDegrees(today.min, units, t) });
+  const temp = data.current.temp === undefined ? undefined : formatDegrees(data.current.temp, units, t);
   return { temp, highLow, localTime, data };
 }
 

@@ -9,8 +9,6 @@ import { useTranslation } from 'react-i18next';
 import { AccessibilityInfo, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { formatHourLabel, popPercent } from '@/features/home/HourlyStrip';
-import { uvLevel } from '@/features/home/DetailList';
 import { selectSelectedLocation, useLocationsStore } from '@/locations/store';
 import type { UnitSettings } from '@/settings/schema';
 import { useSettingsStore } from '@/settings/store';
@@ -22,41 +20,30 @@ import { Tabs, type TabItem } from '@/ui/Tabs';
 import { WeatherBackdrop } from '@/ui/WeatherBackdrop';
 import { WeatherGlyph } from '@/ui/WeatherGlyph';
 import { backdropFor } from '@/weather/backdrop';
-import { formatDate } from '@/weather/format';
+import {
+  compassPoint,
+  formatDate,
+  formatDegrees,
+  formatHourLabel,
+  formatWindSpeed,
+  popPercent,
+  uvLevel,
+} from '@/weather/format';
 import { useWeatherStore, weatherKey } from '@/weather/store';
 import type { Hourly, WeatherResponse } from '@/weather/types';
 import {
   convertPrecipitation,
-  convertTemperature,
   convertVisibility,
-  convertWindSpeed,
   roundForDisplay,
 } from '@/weather/units';
 
 const CARD_GLYPH_SIZE = 56;
 const GRID_GAP = 10;
-const COMPASS_POINTS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'] as const;
 
 type StatTileData = { id: string; label: string; value: string };
 
-// Meteorological degrees (0 = from north, clockwise) → nearest of 8 compass points.
-export function compassPoint(degrees: number): (typeof COMPASS_POINTS)[number] {
-  const normalized = ((degrees % 360) + 360) % 360;
-  return COMPASS_POINTS[Math.round(normalized / 45) % COMPASS_POINTS.length];
-}
-
-function formatWindSpeed(metersPerSecond: number, units: UnitSettings, t: TFunction): string {
-  const value = convertWindSpeed(metersPerSecond, units.windSpeed);
-  if (units.windSpeed === 'beaufort') return t('units:beaufortForce', { level: value });
-  return `${value} ${t(`units:windSpeed.${units.windSpeed}`)}`;
-}
-
 function formatPrecipitation(millimeters: number, units: UnitSettings, t: TFunction): string {
   return `${convertPrecipitation(millimeters, units.precipitation)} ${t(`units:precipitation.${units.precipitation}`)}`;
-}
-
-function formatDegrees(celsius: number, units: UnitSettings, t: TFunction): string {
-  return t('units:degrees', { value: convertTemperature(celsius, units.temperature) });
 }
 
 function formatPercent(value: number, t: TFunction): string {

@@ -5,50 +5,21 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
-import Svg, { Circle, Path, Polyline } from 'react-native-svg';
+import Svg, { Circle, Polyline } from 'react-native-svg';
 
 import { useSettingsStore } from '@/settings/store';
-import type { TimeFormat } from '@/settings/schema';
 import { useTheme } from '@/theme/ThemeProvider';
 import { Card } from '@/ui/Card';
+import { RainDrop } from '@/ui/RainDrop';
 import { SectionHeader } from '@/ui/SectionHeader';
 import { WeatherGlyph } from '@/ui/WeatherGlyph';
-import { formatTime } from '@/weather/format';
+import { formatHourLabel, popPercent } from '@/weather/format';
 import type { Hourly } from '@/weather/types';
 import { convertTemperature } from '@/weather/units';
 
 const STRIP_HOURS = 6;
 const TEMP_LINE_HEIGHT = 22;
 const TEMP_DOT_RADIUS = 3.5;
-
-// format.ts hard-codes English AM/PM, so the 12h label is rebuilt from the 24h clock with translated periods.
-export function formatHourLabel(
-  unixSeconds: number,
-  timezoneOffsetSeconds: number,
-  timeFormat: TimeFormat,
-  t: TFunction,
-): string {
-  const clock24 = formatTime(unixSeconds, timezoneOffsetSeconds, '24h');
-  if (timeFormat === '24h') return clock24;
-  const [hoursText, minutes] = clock24.split(':');
-  const hours = Number(hoursText);
-  const hours12 = hours % 12 === 0 ? 12 : hours % 12;
-  const period = t(hours < 12 ? 'forecast:period.am' : 'forecast:period.pm');
-  return `${hours12}:${minutes} ${period}`;
-}
-
-export function popPercent(pop: number): number {
-  return Math.round(pop * 100);
-}
-
-// 10×12 rain drop drawn in SVG (lucide is ESM and not needed for one shape).
-export function RainDrop({ color }: { color: string }) {
-  return (
-    <Svg width={10} height={12} viewBox="0 0 10 12">
-      <Path fill={color} d="M5 0 C5 0 0 5.6 0 8 A5 4 0 0 0 10 8 C10 5.6 5 0 5 0 Z" />
-    </Svg>
-  );
-}
 
 function TemperatureLine({ temps }: { temps: (number | undefined)[] }) {
   const theme = useTheme();

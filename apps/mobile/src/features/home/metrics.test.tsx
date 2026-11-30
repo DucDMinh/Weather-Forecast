@@ -11,7 +11,7 @@ import overcastAirNull from '@/weather/__fixtures__/overcast-airnull.json';
 import type { WeatherResponse } from '@/weather/types';
 
 import { AqiGauge, pollutantLevel } from './AqiGauge';
-import { DetailList, uvLevel } from './DetailList';
+import { DetailList } from './DetailList';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
   jest.requireActual('@react-native-async-storage/async-storage/jest/async-storage-mock'),
@@ -93,16 +93,6 @@ describe('AqiGauge (R-21, design-spec §4.17)', () => {
 });
 
 describe('DetailList (R-21, design-spec S2 block 8)', () => {
-  it.each([
-    [0, 'low'], [2, 'low'], [2.4, 'low'],
-    [2.5, 'moderate'], [3, 'moderate'], [5, 'moderate'],
-    [6, 'high'], [7, 'high'],
-    [8, 'veryHigh'], [10, 'veryHigh'],
-    [11, 'extreme'], [14, 'extreme'],
-  ] as const)('uvLevel(%d) = %s (WHO bands on the displayed whole number)', (uvi, level) => {
-    expect(uvLevel(uvi)).toBe(level);
-  });
-
   it('fixture overcast: 5 rows in order, UV as "{n} · {level}", metric units by default', async () => {
     await renderDark(<DetailList current={overcast.current} />);
     expect(screen.getByText('Chi tiết')).toBeOnTheScreen();

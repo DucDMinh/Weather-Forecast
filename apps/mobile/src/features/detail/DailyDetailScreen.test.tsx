@@ -7,7 +7,7 @@ import { ThemeProvider } from '@/theme/ThemeProvider';
 import rain from '@/weather/__fixtures__/rain.json';
 import type { Daily, WeatherResponse } from '@/weather/types';
 
-import { compassPoint, DailyDetailScreen } from './DailyDetailScreen';
+import { DailyDetailScreen } from './DailyDetailScreen';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
   jest.requireActual('@react-native-async-storage/async-storage/jest/async-storage-mock'),
@@ -142,19 +142,5 @@ describe('DailyDetailScreen units (R-23)', () => {
     const labels = rowLabels();
     expect(labels).toContain('Gió, Cấp 4 · Tây Nam');
     expect(labels).toContain('Gió giật, Cấp 6');
-  });
-});
-
-describe('compassPoint', () => {
-  it.each([
-    [0, 'N'],
-    [22, 'N'],
-    [23, 'NE'],
-    [225, 'SW'],
-    [337, 'NW'],
-    [338, 'N'],
-    [360, 'N'],
-  ])('%i° → %s', (degrees, point) => {
-    expect(compassPoint(degrees)).toBe(point);
   });
 });
