@@ -3,7 +3,7 @@
 > **File tự sinh — đừng sửa tay.** Nguồn: `.context/progress.json` (sự thật về trạng thái) + `tasks/weather-app/` + `docs/diagrams/layer-plan.md`.
 > Sinh lại: `node scripts/gen-progress.mjs`. Quy ước cập nhật tiến độ: xem `README.md` § Tiến độ.
 
-- **Task xong:** 32/73
+- **Task xong:** 34/73
 - **Layer đang mở:** 4 / 15 (layer 0–15)
 - Mỗi layer kết thúc bằng checkpoint duyệt; layer N+1 chỉ bắt đầu khi layer N xong + được duyệt.
 
@@ -15,7 +15,7 @@
 | 1 | Foundations · normalizer+fixture provider · cache · rate limit · geo · theme · settings+units · i18n en/vi · api client · TS types · CI (10) | ✅ xong |
 | 2 | /v1/weather + UI kit + data · route · primitives · feedback · controls · backdrop/glyph · weather store/offline · locations/GPS (8) | ✅ xong |
 | 3 | Screens · Home khối A/B1/B2/B3 · Chi tiết giờ · Chi tiết ngày · Vị trí · Thêm vị trí · Cài đặt · App shell+drawer (10) | ✅ xong |
-| 4 | Home ráp + Onboarding + hướng dẫn demo + chống lạm dụng API (4) | ⏳ chưa làm ← đang mở |
+| 4 | Home ráp + Onboarding + hướng dẫn demo + chống lạm dụng API (4) | 🔄 2/5 ← đang mở |
 | 5 | Không chặn OQ · OWM provider thật (smoke: OQ#3) · i18n 7 ngôn ngữ ×3 · policy thuần ads/paywall/external · Postgres + stub (9) | ⏳ chưa làm |
 | 6 | Native monetization foundation (1) · OQ#1 | ⏳ chưa làm |
 | 7 | ads-service+consent · analytics · Đánh giá/Chia sẻ (3) · OQ#1 | ⏳ chưa làm |
@@ -80,12 +80,12 @@
 | [layer-3/task-10](../tasks/weather-app/layer-3-task-10.md) | App shell: root providers + cổng onboarding + menu ngăn kéo (Vị trí, Cài đặt) + BannerSlot root | ✅ | STRICT PASS (round 2) | 2026-11-30 |
 | [layer-3/task-11](../tasks/weather-app/layer-3-task-11.md) | Gom helper thuần trùng lặp vào `@/weather/format` (refactor, không đổi hành vi) | ✅ | STRICT PASS (round 1) | 2026-11-30 |
 
-## Layer 4 — ⏳ chưa làm
+## Layer 4 — 🔄 2/5
 
 | Task | Nội dung | Trạng thái | Review | Ngày |
 |---|---|---|---|---|
-| [layer-4/task-01](../tasks/weather-app/layer-4-task-01.md) | Màn Home hoàn chỉnh: pager vị trí, kéo làm mới, tự làm mới, offline/lỗi/skeleton | ⏳ |  |  |
-| [layer-4/task-02](../tasks/weather-app/layer-4-task-02.md) | Onboarding 3 bước: Ngôn ngữ → Quyền vị trí → °C/°F | ⏳ |  |  |
+| [layer-4/task-01](../tasks/weather-app/layer-4-task-01.md) | Màn Home hoàn chỉnh: pager vị trí, kéo làm mới, tự làm mới, offline/lỗi/skeleton | ✅ | STRICT PASS (round 1) | 2026-11-30 |
+| [layer-4/task-02](../tasks/weather-app/layer-4-task-02.md) | Onboarding 3 bước: Ngôn ngữ → Quyền vị trí → °C/°F | ✅ | NORMAL PASS (round 1) | 2026-11-30 |
 | [layer-4/task-03](../tasks/weather-app/layer-4-task-03.md) | Hướng dẫn chạy demo + checklist nghiệm thu demo | ⏳ |  |  |
 | [layer-4/task-04](../tasks/weather-app/layer-4-task-04.md) | Chống lạm dụng `/v1/weather`: trần theo IP + giới hạn cache server | ⏳ |  |  |
 | [layer-4/task-05](../tasks/weather-app/layer-4-task-05.md) | Dọn dẹp sau Layer 3 — IconButton màu, autofocus S5, a11y chất ô nhiễm, giới hạn cache, test chập chờn | ⏳ |  |  |
