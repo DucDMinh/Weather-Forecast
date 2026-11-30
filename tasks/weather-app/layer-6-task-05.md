@@ -1,7 +1,14 @@
-# Task 08: External-activity tracker
+# Task 05: External-activity tracker
 
 ## Layer
-5
+6
+
+## Lane
+B
+
+## Mapped from
+- L5-T08 cũ
+- Nguồn: replan 2026-11-30 (Decision 35, `docs/diagrams/layer-plan.md`).
 
 ## Type
 build (initial)
@@ -16,7 +23,7 @@ none
 `lib/externalActivity`: `runExternal(kind, fn)` đánh dấu đang ở hoạt động ngoài app (Đánh giá, Chia sẻ, In-App Review, màn quyền hệ thống, mở trình duyệt pháp lý) trong suốt lúc gọi + cửa sổ quay lại; policy interstitial/paywall đọc cờ này. In-App Review không trả kết quả → coi là external-activity suốt lúc gọi API.
 
 ## Dependencies
-- layer-4
+- layer-5
 
 ## Acceptance Criteria
 - [ ] Jest: trong `runExternal` → `isExternal()` true; sau khi app active lại + cửa sổ → false
@@ -33,7 +40,7 @@ none
 - [ ] Tests added + pass
 - [ ] Check commands pass (theo `.context/project-config.md` — xem mục Verify)
 - [ ] Reviewer độc lập PASS
-- [ ] committed
+- [ ] committed (chỉ khi user duyệt)
 
 ## Files to Create/Modify
 - `apps/mobile/src/lib/externalActivity.ts`

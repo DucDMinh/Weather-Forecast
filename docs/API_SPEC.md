@@ -503,9 +503,9 @@ Chỉ ghi điều spec đã nói; task tương ứng sẽ bổ sung schema đầ
 
 | Endpoint | Spec | Task bổ sung |
 |---|---|---|
-| `GET /v1/me` | `{ vip: {active, productId, expiresAt, willRenew}, billingRef }`; install mới → `vip.active = false` (R-06) | layer-11-task-01 |
+| `GET /v1/me` | `{ vip: {active, productId, expiresAt, willRenew}, billingRef }`; install mới → `vip.active = false` (R-06) | layer-7-task-01 |
 | `POST /v1/billing/verify` | Verify purchase Play trước acknowledge, trả VIP + `firstPurchase`; token sai → 400 `purchase_invalid` (R-07) | Phase 4 (OQ#8, OQ#9) |
-| `PUT /v1/push`, `DELETE /v1/push` | Đăng ký/huỷ: FCM token, toạ độ làm tròn, timezone, lang, loại bật, giờ tóm tắt (R-08) | layer-13-task-01 |
+| `PUT /v1/push`, `DELETE /v1/push` | Đăng ký/huỷ: FCM token, toạ độ làm tròn, timezone, lang, loại bật, giờ tóm tắt (R-08) | layer-12-task-01 |
 
 ---
 
@@ -613,4 +613,4 @@ Field có trong payload nhưng chưa có UI dùng (giữ cho R-02 "giữ đủ" 
 | G3 | Mapping OWM HTTP 401 → `quota_exceeded` hay `upstream_unavailable` | Chốt ở layer-5-task-01 (OQ#3) |
 | G4 | `lang` thiếu/ngoài 9 → `en`; thiếu `X-Install-Id` → rate limit theo IP; geo không rate limit | **Đã chốt** 2026-11-29 — `.context/decisions.md` #6, #10 |
 | G5 | Header `Retry-After` cho 429 | Spec không yêu cầu — không có trong contract |
-| G6 | Casing field không thống nhất: weather/geo dùng snake_case (theo OWM), `/v1/me` theo R-06 dùng camelCase (`productId`, `expiresAt`, `willRenew`, `billingRef`) | Chốt ở layer-11-task-01 (giữ camelCase theo R-06 hay đổi qua Change Request) + cập nhật file này |
+| G6 | Casing field không thống nhất: weather/geo dùng snake_case (theo OWM), `/v1/me` theo R-06 dùng camelCase (`productId`, `expiresAt`, `willRenew`, `billingRef`) | Chốt ở layer-7-task-01 (giữ camelCase theo R-06 hay đổi qua Change Request) + cập nhật file này |

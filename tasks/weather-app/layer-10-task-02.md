@@ -1,30 +1,37 @@
-# Task 02: App billing: SDK wrapper (file DUY NHẤT import SDK billing) — connect + products
+# Task 02: Startup sequence step 1 + nối ads vào root/navigation + kiểm thiết bị thật
 
 ## Layer
 10
+
+## Lane
+B
+
+## Mapped from
+- L9-T01 cũ
+- Nguồn: replan 2026-11-30 (Decision 35, `docs/diagrams/layer-plan.md`).
 
 ## Type
 build (initial)
 
 ## Requirements
-R-50 (connect/products), R-60 (step 2 chuẩn bị)
+R-60 (step 1), R-40, R-41, R-42, R-46
 
 ## OQ Gate
-**OQ#8** (token đã gắn install khác) + **OQ#9** (RTDN hay re-query) + OQ#5 (product/offer trên Play Console)
+**OQ#1**
 
 ## Description
-Cài SDK Play Billing cho RN; `billing/billingSdk.ts` là file duy nhất import SDK: connect, lấy products (weekly/yearly/monthly theo env; monthly bỏ khi env trống), purchases đang giữ.
+`startupSequence` step 1: consent + init (≤ 30 s) → Adjust → preload interstitial. Nối BannerHost vào root, trigger hooks vào navigation/pager, revenue listener. Kiểm trên thiết bị thật: MAX test device (sandbox), test ads qua mobile data, event trong Firebase DebugView.
 
 ## Dependencies
-- layer-6-task-01 (package thật)
+- layer-9-task-03..05 (BannerHost, interstitial, revenue)
+- layer-8-task-05 (Đánh giá/Chia sẻ)
 
 ## Acceptance Criteria
-- [ ] Jest (mock SDK): monthly trống → không query
-- [ ] Grep: chỉ 1 file import SDK billing
-- [ ] install frozen + typecheck/lint/test pass
+- [ ] Jest: step 1 timeout 30 s không chặn app; lỗi init → app vẫn chạy, ads off
+- [ ] Jest: không interstitial trong onboarding/consent (R-42)
+- [ ] Manual: banner + interstitial test hiển thị; `ad_impression` thấy trong DebugView (R-46 AC) — ghi bằng chứng
 
 ## Verify
-- `pnpm --dir apps/mobile install --frozen-lockfile` (install, vì task đổi package.json/lockfile)
 - `pnpm --dir apps/mobile typecheck` (web_typecheck)
 - `pnpm --dir apps/mobile lint` (web_lint)
 - `pnpm --dir apps/mobile test` (phần pnpm của test_command)
@@ -35,13 +42,15 @@ Cài SDK Play Billing cho RN; `billing/billingSdk.ts` là file duy nhất import
 - [ ] Tests added + pass
 - [ ] Check commands pass (theo `.context/project-config.md` — xem mục Verify)
 - [ ] Reviewer độc lập PASS
-- [ ] committed
+- [ ] committed (chỉ khi user duyệt)
 
 ## Files to Create/Modify
-- `apps/mobile/package.json`
-- `apps/mobile/pnpm-lock.yaml`
-- `apps/mobile/src/billing/billingSdk.ts`
-- `apps/mobile/src/billing/billingSdk.test.ts`
+- `apps/mobile/src/startup/startupSequence.ts`
+- `apps/mobile/src/startup/startupSequence.test.ts`
+- `apps/mobile/app/_layout.tsx`
+- `apps/mobile/src/features/home/HomeScreen.tsx`
+- `apps/mobile/app/(drawer)/_layout.tsx` (bổ sung replan 2026-11-30)
 
 ## Notes
-- (none)
+- Step 2–3 (billing, paywall) ở Layer 11 (layer-11-task-01); step 4 (thông báo) ở Layer 13 (layer-13-task-02).
+- Replan: `app/(drawer)/_layout.tsx` thêm vào Files (nếu BannerHost gắn ở layout). AC thủ công thiết bị thật vẫn thuộc task này (lane B).

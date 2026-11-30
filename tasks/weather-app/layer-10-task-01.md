@@ -1,33 +1,46 @@
-# Task 01: Migration billing (`play_subscriptions`, `billing_events`) + repo installs
+# Task 01: Cài đặt KHÁC + "Gói của bạn" (S12) + mục drawer Gỡ quảng cáo
 
 ## Layer
 10
+
+## Lane
+A
+
+## Mapped from
+- L12-T01 cũ (toàn bộ)
+- L12-T02 cũ — **chỉ AC G6** (G6 sửa `SettingsScreen.tsx`/`OptionSheet`, trùng file với task này)
+- Nguồn: replan 2026-11-30 (Decision 35, `docs/diagrams/layer-plan.md`).
 
 ## Type
 build (initial)
 
 ## Requirements
-R-11, R-06
+R-23 (mục billing), R-24, R-25 (Phase 4), design-spec §4.31; R-44 (G6: cờ `sheetOpen`)
 
 ## OQ Gate
-**OQ#8** (token đã gắn install khác) + **OQ#9** (RTDN hay re-query)
+**OQ#8** (token đã gắn install khác) + **OQ#9** (RTDN hay re-query) + OQ#6 (URL Terms/Privacy)
 
 ## Description
-Migration `0002_billing.sql` theo R-11 (cột `superseded_by` theo quyết định OQ#8); `installs.rs`: upsert install + `billing_ref = HMAC(install_id, BILLING_REF_SECRET)`.
+Hiện nhóm KHÁC ở Cài đặt: Gỡ quảng cáo → Paywall (VIP → "Gói của bạn": tên gói, ngày gia hạn/hết hạn từ `/v1/me`, link quản lý Google Play), Khôi phục giao dịch, Ad privacy (chỉ vùng GDPR), Điều khoản & Quyền riêng tư (external-activity). Drawer thêm mục Gỡ quảng cáo/Gói của bạn.
+
+**Gộp thêm G6 (replan 2026-11-30):** nối `onOpenChange` của mọi OptionSheet vào setter `sheetOpen` trong `src/ui/uiStore.ts` (store do layer-9-task-04 tạo; `OptionSheet.tsx` đã có `onOpenChange`).
 
 ## Dependencies
-- layer-5-task-09 (Postgres + stub)
+- layer-9-task-01 (restore)
+- layer-9-task-02 (paywall)
+- layer-7-task-02 (vip)
+- layer-9-task-04 (`src/ui/uiStore.ts` cờ `sheetOpen`, cho G6)
 
 ## Acceptance Criteria
-- [ ] `sqlx migrate run` sạch trên DB rỗng và trên DB có 0001
-- [ ] Test: billingRef ổn định cho cùng install_id; install mới upsert idempotent
-- [ ] Inspect migration: không destructive (nếu có → `HIGH_RISK_MIGRATION`)
+- [ ] Render test: VIP → hàng thành "Gói của bạn" ở cả Cài đặt và drawer
+- [ ] Restore: spinner + snackbar 2 kết quả
+- [ ] Ad privacy chỉ render khi GDPR
+- [ ] **G6 (spec-validator L3):** nối `onOpenChange` của mọi OptionSheet (S6 Cài đặt…) vào cờ `sheetOpen` của UI store (idempotent với StrictMode) để never-when R-44 nhận biết sheet đang mở — test
 
 ## Verify
-- `cargo check -p weather-api --all-targets` (api_typecheck)
-- `cargo fmt --all --check && cargo clippy -p weather-api --all-targets -- -D warnings` (api_lint)
-- `cargo test -p weather-api` (phần cargo của test_command)
-- `sqlx migrate run --source crates/api/migrations` (migration, trên DB dev/worktree riêng; migration gate theo project-config)
+- `pnpm --dir apps/mobile typecheck` (web_typecheck)
+- `pnpm --dir apps/mobile lint` (web_lint)
+- `pnpm --dir apps/mobile test` (phần pnpm của test_command)
 - Sau merge layer: dispatcher chạy đủ `test_command` = `cargo test -p weather-api && pnpm --dir apps/mobile test`
 
 ## DoD (Definition of Done)
@@ -35,12 +48,26 @@ Migration `0002_billing.sql` theo R-11 (cột `superseded_by` theo quyết đị
 - [ ] Tests added + pass
 - [ ] Check commands pass (theo `.context/project-config.md` — xem mục Verify)
 - [ ] Reviewer độc lập PASS
-- [ ] committed
+- [ ] committed (chỉ khi user duyệt)
 
 ## Files to Create/Modify
-- `crates/api/migrations/0002_billing.sql`
-- `crates/api/src/installs.rs`
-- `crates/api/tests/installs_repo.rs`
+- `apps/mobile/src/features/settings/SettingsScreen.tsx`
+- `apps/mobile/src/features/settings/PlanStatus.tsx`
+- `apps/mobile/src/navigation/DrawerContent.tsx`
+- `apps/mobile/src/features/settings/billingRows.test.tsx`
+- `apps/mobile/src/i18n/locales/en/settings.json`
+- `apps/mobile/src/i18n/locales/vi/settings.json`
+- `apps/mobile/src/i18n/locales/id/settings.json`
+- `apps/mobile/src/i18n/locales/hi/settings.json`
+- `apps/mobile/src/i18n/locales/zh/settings.json`
+- `apps/mobile/src/i18n/locales/ru/settings.json`
+- `apps/mobile/src/i18n/locales/ja/settings.json`
+- `apps/mobile/src/i18n/locales/pt/settings.json`
+- `apps/mobile/src/i18n/locales/es/settings.json`
+- `apps/mobile/src/ui/OptionSheet.tsx` (bổ sung replan 2026-11-30)
+- `apps/mobile/src/features/settings/settingsOptions.ts` (bổ sung replan 2026-11-30)
+- `apps/mobile/src/features/settings/SettingsScreen.test.tsx` (bổ sung replan 2026-11-30)
+- `apps/mobile/src/ui/uiStore.ts` (bổ sung replan 2026-11-30)
 
 ## Notes
 - (none)

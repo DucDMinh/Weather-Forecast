@@ -1,34 +1,41 @@
-# Task 01: Migration `push_subscriptions` + `PUT/DELETE /v1/push`
+# Task 01: Cron backend: 15' cảnh báo mưa + alerts, theo phút cho tóm tắt (dùng chung cache weather)
 
 ## Layer
 13
+
+## Lane
+A
+
+## Mapped from
+- L14-T01 cũ
+- Nguồn: replan 2026-11-30 (Decision 35, `docs/diagrams/layer-plan.md`).
 
 ## Type
 build (initial)
 
 ## Requirements
-R-08, R-11
+R-09, R-03 (dùng chung cache)
 
 ## OQ Gate
 **OQ#7** (điều kiện mưa 1–2h + nội dung tóm tắt)
 
 ## Description
-Migration `0003_push.sql`; PUT upsert theo install_id (FCM token, toạ độ làm tròn 2 số lẻ, tz, lang, kinds, summary_time); DELETE huỷ.
+Scheduler tokio: mỗi 15' gom theo toạ độ làm tròn → lấy weather qua cache → select → FCM; mỗi phút cho tóm tắt; cập nhật `last_rain_alert_at`, `last_summary_date`, `sent_alert_ids`; token invalid → xoá đăng ký.
 
 ## Dependencies
-- layer-5-task-09 (stub notify, Postgres)
-- layer-10-task-01 (installs)
+- layer-12-task-01 (`/v1/push`)
+- layer-12-task-02 (select)
+- layer-11-task-03 (FCM sender)
 
 ## Acceptance Criteria
-- [ ] Test: PUT lặp → upsert; DELETE → không còn được chọn gửi (R-08 AC)
-- [ ] Toạ độ lưu đã làm tròn
-- [ ] `sqlx migrate run` sạch
+- [ ] Test tích hợp (provider fixture + FCM mock): đủ 3 loại gửi đúng, không trùng
+- [ ] Cron không chạy khi không có `DATABASE_URL`
+- [ ] Manual: thiết bị thật nhận đủ 3 loại (R-09 AC) — ghi bằng chứng
 
 ## Verify
 - `cargo check -p weather-api --all-targets` (api_typecheck)
 - `cargo fmt --all --check && cargo clippy -p weather-api --all-targets -- -D warnings` (api_lint)
 - `cargo test -p weather-api` (phần cargo của test_command)
-- `sqlx migrate run --source crates/api/migrations` (migration, trên DB dev/worktree riêng; migration gate theo project-config)
 - Sau merge layer: dispatcher chạy đủ `test_command` = `cargo test -p weather-api && pnpm --dir apps/mobile test`
 
 ## DoD (Definition of Done)
@@ -36,13 +43,12 @@ Migration `0003_push.sql`; PUT upsert theo install_id (FCM token, toạ độ l�
 - [ ] Tests added + pass
 - [ ] Check commands pass (theo `.context/project-config.md` — xem mục Verify)
 - [ ] Reviewer độc lập PASS
-- [ ] committed
+- [ ] committed (chỉ khi user duyệt)
 
 ## Files to Create/Modify
-- `crates/api/migrations/0003_push.sql`
-- `crates/api/src/notify/push_routes.rs`
-- `crates/api/tests/push_api.rs`
-- `docs/API_SPEC.md`
+- `crates/api/src/notify/cron.rs`
+- `crates/api/src/main.rs`
+- `crates/api/tests/notify_cron.rs`
 
 ## Notes
-- (none)
+- Replan: AC thủ công "thiết bị thật nhận đủ 3 loại" chạy ở **bước tích hợp Layer 13** (sau khi merge layer-13-task-02) — lane A sở hữu.

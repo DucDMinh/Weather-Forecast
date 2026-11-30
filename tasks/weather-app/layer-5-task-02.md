@@ -1,7 +1,14 @@
-# Task 02: i18n: dịch đủ id, hi, zh (mọi namespace demo)
+# Task 02: G8: số thập phân theo locale ngôn ngữ app (vi "4,2 km", en "4.2 km")
 
 ## Layer
 5
+
+## Lane
+A
+
+## Mapped from
+- L5-T02 cũ — **chỉ AC G8** (decision #32). Phần dịch id/hi/zh chuyển sang layer-5-task-04.
+- Nguồn: replan 2026-11-30 (Decision 35, `docs/diagrams/layer-plan.md`).
 
 ## Type
 build (initial)
@@ -13,17 +20,14 @@ R-32, R-20 (9 ngôn ngữ)
 none
 
 ## Description
-Dịch toàn bộ namespace demo (14 namespace) sang id, hi, zh từ bản en, đặt `complete: true` trong `index.ts` của từng ngôn ngữ để parity test bắt buộc đủ key.
+Tạo 1 helper định dạng số thập phân theo ngôn ngữ app (dùng `Intl.NumberFormat` theo locale i18n hiện tại) trong `@/weather/format` (hoặc `units`, decision #29) và áp vào mọi chỗ hiển thị số thập phân: DetailList, RainNowcast, màn Chi tiết giờ (S8) / ngày (S9), WindCompass. Tách khỏi task dịch vì đây là code hiển thị, không phải file locale.
 
 ## Dependencies
-- layer-4 (copy en/vi đã ổn định sau demo)
+- layer-4 (Home/S8/S9 ổn định sau checkpoint demo)
 
 ## Acceptance Criteria
-- [ ] Parity test pass cho id, hi, zh (đủ key so với en ở mọi namespace)
-- [ ] Placeholder `{{…}}` giữ nguyên; chuỗi R-30 giữ dấu gạch dài; chữ हिन्दी lineHeight ≥ 1.35 (nếu hi trong nhóm) — kiểm trên 1 màn
-- [ ] Không dịch tên riêng/đơn vị (°C, hPa…)
-
 - [ ] **G8 (spec-validator L3), decision #32:** số thập phân theo locale ngôn ngữ app (vi "4,2 km", en "4.2 km") qua 1 helper trong `@/weather/format`/`units`, áp mọi chỗ hiển thị số thập phân (DetailList, RainNowcast, S8/S9, WindCompass…) — test en/vi
+
 ## Verify
 - `pnpm --dir apps/mobile typecheck` (web_typecheck)
 - `pnpm --dir apps/mobile lint` (web_lint)
@@ -35,54 +39,21 @@ Dịch toàn bộ namespace demo (14 namespace) sang id, hi, zh từ bản en, �
 - [ ] Tests added + pass
 - [ ] Check commands pass (theo `.context/project-config.md` — xem mục Verify)
 - [ ] Reviewer độc lập PASS
-- [ ] committed
+- [ ] committed (chỉ khi user duyệt)
 
 ## Files to Create/Modify
-- `apps/mobile/src/i18n/locales/id/index.ts`
-- `apps/mobile/src/i18n/locales/id/common.json`
-- `apps/mobile/src/i18n/locales/id/units.json`
-- `apps/mobile/src/i18n/locales/id/metrics.json`
-- `apps/mobile/src/i18n/locales/id/home.json`
-- `apps/mobile/src/i18n/locales/id/forecast.json`
-- `apps/mobile/src/i18n/locales/id/astro.json`
-- `apps/mobile/src/i18n/locales/id/hourly.json`
-- `apps/mobile/src/i18n/locales/id/daily.json`
-- `apps/mobile/src/i18n/locales/id/locations.json`
-- `apps/mobile/src/i18n/locales/id/addLocation.json`
-- `apps/mobile/src/i18n/locales/id/settings.json`
-- `apps/mobile/src/i18n/locales/id/drawer.json`
-- `apps/mobile/src/i18n/locales/id/onboarding.json`
-- `apps/mobile/src/i18n/locales/id/errors.json`
-- `apps/mobile/src/i18n/locales/hi/index.ts`
-- `apps/mobile/src/i18n/locales/hi/common.json`
-- `apps/mobile/src/i18n/locales/hi/units.json`
-- `apps/mobile/src/i18n/locales/hi/metrics.json`
-- `apps/mobile/src/i18n/locales/hi/home.json`
-- `apps/mobile/src/i18n/locales/hi/forecast.json`
-- `apps/mobile/src/i18n/locales/hi/astro.json`
-- `apps/mobile/src/i18n/locales/hi/hourly.json`
-- `apps/mobile/src/i18n/locales/hi/daily.json`
-- `apps/mobile/src/i18n/locales/hi/locations.json`
-- `apps/mobile/src/i18n/locales/hi/addLocation.json`
-- `apps/mobile/src/i18n/locales/hi/settings.json`
-- `apps/mobile/src/i18n/locales/hi/drawer.json`
-- `apps/mobile/src/i18n/locales/hi/onboarding.json`
-- `apps/mobile/src/i18n/locales/hi/errors.json`
-- `apps/mobile/src/i18n/locales/zh/index.ts`
-- `apps/mobile/src/i18n/locales/zh/common.json`
-- `apps/mobile/src/i18n/locales/zh/units.json`
-- `apps/mobile/src/i18n/locales/zh/metrics.json`
-- `apps/mobile/src/i18n/locales/zh/home.json`
-- `apps/mobile/src/i18n/locales/zh/forecast.json`
-- `apps/mobile/src/i18n/locales/zh/astro.json`
-- `apps/mobile/src/i18n/locales/zh/hourly.json`
-- `apps/mobile/src/i18n/locales/zh/daily.json`
-- `apps/mobile/src/i18n/locales/zh/locations.json`
-- `apps/mobile/src/i18n/locales/zh/addLocation.json`
-- `apps/mobile/src/i18n/locales/zh/settings.json`
-- `apps/mobile/src/i18n/locales/zh/drawer.json`
-- `apps/mobile/src/i18n/locales/zh/onboarding.json`
-- `apps/mobile/src/i18n/locales/zh/errors.json`
+- `apps/mobile/src/weather/format.ts`
+- `apps/mobile/src/weather/format.test.ts`
+- `apps/mobile/src/weather/units.ts`
+- `apps/mobile/src/weather/units.test.ts`
+- `apps/mobile/src/features/home/DetailList.tsx`
+- `apps/mobile/src/features/home/RainNowcast.tsx`
+- `apps/mobile/src/features/home/WindCompass.tsx`
+- `apps/mobile/src/features/detail/HourlyDetailScreen.tsx`
+- `apps/mobile/src/features/detail/HourlyDetailScreen.test.tsx`
+- `apps/mobile/src/features/detail/DailyDetailScreen.tsx`
+- `apps/mobile/src/features/detail/DailyDetailScreen.test.tsx`
 
 ## Notes
-- Bản dịch máy cần người bản ngữ soát trước Release (Layer 15) — ghi residual risk.
+- **Không thêm key i18n** (lane B dịch song song từ en trong cùng layer). Nếu buộc cần key mới → dời sang layer sau, không sửa `locales/*`.
+- Builder grep thêm chỗ hiển thị số thập phân khác (`toFixed`); file nào ngoài danh sách thì ghi vào Files trước khi sửa (chống trùng file với lane B).

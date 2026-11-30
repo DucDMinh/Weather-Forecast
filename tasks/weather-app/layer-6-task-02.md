@@ -1,7 +1,14 @@
-# Task 07: Paywall triggers never-when (logic thuần)
+# Task 02: Paywall triggers never-when (logic thuần)
 
 ## Layer
-5
+6
+
+## Lane
+A
+
+## Mapped from
+- L5-T07 cũ (về lane A — mạch Paywall/billing)
+- Nguồn: replan 2026-11-30 (Decision 35, `docs/diagrams/layer-plan.md`).
 
 ## Type
 build (initial)
@@ -16,7 +23,7 @@ none
 Hàm thuần quyết định tự mở paywall: startup step 3 và mỗi lần quay lại từ nền ≥ 10 s, không cooldown; lần cài đầu chỉ sau khi xong onboarding và vào Home. Never-when: external-activity, full-screen ad mở, sheet mở, VIP/unknown, billing off, onboarding.
 
 ## Dependencies
-- layer-4
+- layer-5 (route names ổn định)
 
 ## Acceptance Criteria
 - [ ] Jest never-when: từng điều kiện chặn riêng lẻ
@@ -34,7 +41,7 @@ Hàm thuần quyết định tự mở paywall: startup step 3 và mỗi lần q
 - [ ] Tests added + pass
 - [ ] Check commands pass (theo `.context/project-config.md` — xem mục Verify)
 - [ ] Reviewer độc lập PASS
-- [ ] committed
+- [ ] committed (chỉ khi user duyệt)
 
 ## Files to Create/Modify
 - `apps/mobile/src/premium/paywallTriggers.ts`

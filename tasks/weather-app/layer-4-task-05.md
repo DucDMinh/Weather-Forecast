@@ -3,6 +3,9 @@
 ## Layer
 4
 
+## Lane
+B
+
 ## Type
 build (initial) — follow-up từ checkpoint Layer 3 (spec-validator L3 G9–G12, G14, G16)
 

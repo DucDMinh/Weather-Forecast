@@ -3,6 +3,9 @@
 ## Layer
 4
 
+## Lane
+A
+
 ## Type
 build (initial)
 
@@ -45,8 +48,10 @@ Client có thể xoay `X-Install-Id` để né giới hạn 60/phút theo instal
 - `crates/api/tests/ratelimit.rs`
 - `crates/api/tests/weather_api.rs`
 - `docs/API_SPEC.md`
+- `crates/api/src/config.rs` (bổ sung replan 2026-11-30)
 
 ## Notes
 - Nguồn: reviewer layer-2-task-01 MINOR-1, spec-validator L2 F4; residual Layer 1 (cache/rate-limit map không eviction).
 - Độc lập với L4-T01..T03 (chỉ backend) → chạy song song trong Layer 4.
 - `crates/api/tests/weather_api.rs` đã 375 dòng → cân nhắc tách test rate limit sang file riêng (MINOR-2 reviewer L2-T01).
+- Replan 2026-11-30 (lane A): tên env chốt sẵn `RATE_LIMIT_IP_PER_MIN` (trần IP), `WEATHER_CACHE_MAX_ENTRIES` (cap cache). Task này KHÔNG sửa `crates/api/README.md` — layer-4-task-03 ghi 2 env này vào README (tránh trùng file).

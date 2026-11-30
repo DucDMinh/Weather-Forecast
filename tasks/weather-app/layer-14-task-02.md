@@ -1,47 +1,54 @@
-# Task 02: App: startup step 4 + đồng bộ đăng ký push khi đổi vị trí/ngôn ngữ/cài đặt
+# Task 02: Store listing 9 ngôn ngữ
 
 ## Layer
 14
+
+## Lane
+A
+
+## Mapped from
+- L15-T03 cũ
+- Nguồn: replan 2026-11-30 (Decision 35, `docs/diagrams/layer-plan.md`).
 
 ## Type
 build (initial)
 
 ## Requirements
-R-60 (step 4), R-61, R-23 (auto lang → PUT lại)
+R-72
 
 ## OQ Gate
-**OQ#7** (điều kiện mưa 1–2h + nội dung tóm tắt)
+**OQ#1** (package), **OQ#2** (nơi deploy backend), **OQ#3** (OWM live), **OQ#6** (Privacy/Terms URL), OQ#5 (giá)
 
 ## Description
-Step 4: xin quyền thông báo sau khi paywall đóng (chỉ khi user đã bật / lần đầu). Hook `usePushSync`: đổi vị trí đang chọn, ngôn ngữ (kể cả `auto` đổi theo máy), cài đặt thông báo → PUT lại; tắt → DELETE.
+Nội dung store listing (tên, mô tả ngắn/dài) 9 ngôn ngữ, không dùng "unlimited"/"no ads".
 
 ## Dependencies
-- layer-13-task-04
-- layer-13-task-05
-- layer-12-task-02 (startup step 3)
+- layer-5-task-03/04/05 (bản dịch)
 
 ## Acceptance Criteria
-- [ ] Jest: step 4 chỉ sau khi paywall đóng
-- [ ] Jest: đổi vị trí/ngôn ngữ/loại → 1 PUT (debounce)
-- [ ] Jest: tắt chung → DELETE
+- [ ] Đủ 9 file, không chuỗi cấm
+- [ ] Người bản ngữ/user duyệt
 
 ## Verify
-- `pnpm --dir apps/mobile typecheck` (web_typecheck)
-- `pnpm --dir apps/mobile lint` (web_lint)
-- `pnpm --dir apps/mobile test` (phần pnpm của test_command)
-- Sau merge layer: dispatcher chạy đủ `test_command` = `cargo test -p weather-api && pnpm --dir apps/mobile test`
+- skip, docs-only (không có code để verify); reviewer đối chiếu nội dung với spec/design-spec
 
 ## DoD (Definition of Done)
 - [ ] Code written (chỉ trong scope)
 - [ ] Tests added + pass
 - [ ] Check commands pass (theo `.context/project-config.md` — xem mục Verify)
 - [ ] Reviewer độc lập PASS
-- [ ] committed
+- [ ] committed (chỉ khi user duyệt)
 
 ## Files to Create/Modify
-- `apps/mobile/src/push/usePushSync.ts`
-- `apps/mobile/src/push/usePushSync.test.ts`
-- `apps/mobile/src/startup/startupSequence.ts`
+- `docs/store-listing/en.md`
+- `docs/store-listing/vi.md`
+- `docs/store-listing/id.md`
+- `docs/store-listing/hi.md`
+- `docs/store-listing/zh.md`
+- `docs/store-listing/ru.md`
+- `docs/store-listing/ja.md`
+- `docs/store-listing/pt.md`
+- `docs/store-listing/es.md`
 
 ## Notes
 - (none)

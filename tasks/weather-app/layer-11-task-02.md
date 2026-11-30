@@ -1,32 +1,39 @@
-# Task 02: Play Developer API client + `POST /v1/billing/verify` (idempotent)
+# Task 02: App push client: quyền thông báo + FCM token + API push
 
 ## Layer
 11
+
+## Lane
+B
+
+## Mapped from
+- L13-T04 cũ — **trừ** phần cài lib (đã ở layer-7-task-03) và **trừ AC G7** (chuyển sang layer-13-task-02)
+- Nguồn: replan 2026-11-30 (Decision 35, `docs/diagrams/layer-plan.md`).
 
 ## Type
 build (initial)
 
 ## Requirements
-R-07, R-10 (`purchase_invalid`)
+R-61
 
 ## OQ Gate
-**OQ#8** (token đã gắn install khác) + **OQ#9** (RTDN hay re-query)
+OQ#7 — **gate: không chặn (user 2026-11-30)**. Vẫn cần **OQ#1** gián tiếp (Firebase app thật, qua layer-7-task-03).
 
 ## Description
-Client subscriptionsv2 (service account từ env), verify **trước** acknowledge, gắn vào install, trả VIP + `firstPurchase`; idempotent qua `billing_events`; xử lý token đã gắn install khác theo OQ#8.
+Cài @react-native-firebase/messaging; `push.ts`: xin quyền, lấy token, `PUT /v1/push` (toạ độ vị trí đang chọn làm tròn, tz, lang, kinds, summaryTime), `DELETE /v1/push` — hàm nhận tham số, chưa nối settings.
 
 ## Dependencies
-- layer-10-task-01 (bảng billing, installs)
+- layer-7-task-03 (Firebase app + lib push đã cài)
 
 ## Acceptance Criteria
-- [ ] Test (Play API mock): valid → VIP active; expired → không; pending → không acknowledge; token lặp → không bản ghi trùng (R-07 AC)
-- [ ] Token không hợp lệ → 400 `purchase_invalid`
-- [ ] Không log token/secret
+- [ ] Jest (mock): bật → quyền → token → PUT đúng payload; tắt → DELETE
+- [ ] Từ chối quyền → không PUT, trả trạng thái để UI hiện hàng "MỞ cài đặt"
 
 ## Verify
-- `cargo check -p weather-api --all-targets` (api_typecheck)
-- `cargo fmt --all --check && cargo clippy -p weather-api --all-targets -- -D warnings` (api_lint)
-- `cargo test -p weather-api` (phần cargo của test_command)
+- `pnpm --dir apps/mobile install --frozen-lockfile` (install, vì task đổi package.json/lockfile)
+- `pnpm --dir apps/mobile typecheck` (web_typecheck)
+- `pnpm --dir apps/mobile lint` (web_lint)
+- `pnpm --dir apps/mobile test` (phần pnpm của test_command)
 - Sau merge layer: dispatcher chạy đủ `test_command` = `cargo test -p weather-api && pnpm --dir apps/mobile test`
 
 ## DoD (Definition of Done)
@@ -34,12 +41,11 @@ Client subscriptionsv2 (service account từ env), verify **trước** acknowled
 - [ ] Tests added + pass
 - [ ] Check commands pass (theo `.context/project-config.md` — xem mục Verify)
 - [ ] Reviewer độc lập PASS
-- [ ] committed
+- [ ] committed (chỉ khi user duyệt)
 
 ## Files to Create/Modify
-- `crates/api/src/billing/play.rs`
-- `crates/api/src/billing/verify.rs`
-- `crates/api/tests/billing_verify.rs`
+- `apps/mobile/src/push/push.ts`
+- `apps/mobile/src/push/push.test.ts`
 
 ## Notes
-- Không tự thêm endpoint RTDN khi OQ#9 chưa chốt là RTDN (spec R-07).
+- Replan: task này KHÔNG đụng layout (`app/_layout.tsx`, `app/(drawer)/_layout.tsx`) trong Layer 11.

@@ -1,7 +1,14 @@
-# Task 05: Cài đặt: nhóm Thông báo (S6) + field settings thông báo
+# Task 03: Cài đặt: nhóm Thông báo (S6) + field settings thông báo
 
 ## Layer
-13
+12
+
+## Lane
+B
+
+## Mapped from
+- L13-T05 cũ
+- Nguồn: replan 2026-11-30 (Decision 35, `docs/diagrams/layer-plan.md`).
 
 ## Type
 build (initial)
@@ -10,13 +17,13 @@ build (initial)
 R-23 (thông báo)
 
 ## OQ Gate
-**OQ#7** (điều kiện mưa 1–2h + nội dung tóm tắt)
+OQ#7 — **gate: không chặn (user 2026-11-30)** (UI bật/tắt + giờ tóm tắt; copy nội dung tóm tắt chờ OQ#7 thì để chuỗi chung).
 
 ## Description
 Thêm field store: bật chung, 3 loại, giờ tóm tắt (mặc định 07:00). UI: công tắc chung, nhóm con (tóm tắt có công tắc riêng + nút giờ → time picker; giờ disabled khi tắt — OQ-D7), cảnh báo mưa, cảnh báo nguy hiểm; hàng cảnh báo khi quyền hệ thống bị tắt.
 
 ## Dependencies
-- layer-12-task-01 (SettingsScreen đã có nhóm KHÁC)
+- layer-10-task-01 (SettingsScreen đã có nhóm KHÁC + G6 `sheetOpen`)
 
 ## Acceptance Criteria
 - [ ] Render test: tóm tắt TẮT → nút giờ disabled nhưng vẫn hiện giờ đã lưu
@@ -34,7 +41,7 @@ Thêm field store: bật chung, 3 loại, giờ tóm tắt (mặc định 07:00)
 - [ ] Tests added + pass
 - [ ] Check commands pass (theo `.context/project-config.md` — xem mục Verify)
 - [ ] Reviewer độc lập PASS
-- [ ] committed
+- [ ] committed (chỉ khi user duyệt)
 
 ## Files to Create/Modify
 - `apps/mobile/src/settings/schema.ts`

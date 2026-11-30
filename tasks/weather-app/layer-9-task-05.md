@@ -1,26 +1,34 @@
-# Task 06: Banner policy (logic thuần)
+# Task 05: Revenue: impression revenue → Firebase + Adjust
 
 ## Layer
-5
+9
+
+## Lane
+B
+
+## Mapped from
+- L8-T03 cũ
+- Nguồn: replan 2026-11-30 (Decision 35, `docs/diagrams/layer-plan.md`).
 
 ## Type
 build (initial)
 
 ## Requirements
-R-41, R-45 (VIP/unknown)
+R-46
 
 ## OQ Gate
-none
+**OQ#1**
 
 ## Description
-Hàm thuần trả trạng thái banner: `hidden` (VIP / ads off → unmount), `collapsed` (paywall, consent, bàn phím mở, dưới full-screen ad → cao 0, `autoRefresh=false`, không unmount), `visible` (chỉ sau `onAdLoaded` đầu tiên). VIP unknown → không hiện, trừ banner onboarding.
+Đăng ký listener revenue của MAX (qua adEvents) → `analytics.logAdImpression` + `trackAdRevenue` khi revenue > 0.
 
 ## Dependencies
-- layer-4
+- layer-8-task-03 (adEvents)
+- layer-8-task-04 (analytics)
 
 ## Acceptance Criteria
-- [ ] Jest bảng trạng thái đủ các tổ hợp trên
-- [ ] Jest: chưa `onAdLoaded` lần nào → chiều cao 0
+- [ ] Jest: event revenue > 0 → 2 lệnh gửi; = 0 → không gửi
+- [ ] Listener đăng ký 1 lần
 
 ## Verify
 - `pnpm --dir apps/mobile typecheck` (web_typecheck)
@@ -33,11 +41,11 @@ Hàm thuần trả trạng thái banner: `hidden` (VIP / ads off → unmount), `
 - [ ] Tests added + pass
 - [ ] Check commands pass (theo `.context/project-config.md` — xem mục Verify)
 - [ ] Reviewer độc lập PASS
-- [ ] committed
+- [ ] committed (chỉ khi user duyệt)
 
 ## Files to Create/Modify
-- `apps/mobile/src/ads/bannerPolicy.ts`
-- `apps/mobile/src/ads/bannerPolicy.test.ts`
+- `apps/mobile/src/ads/revenue.ts`
+- `apps/mobile/src/ads/revenue.test.ts`
 
 ## Notes
 - (none)

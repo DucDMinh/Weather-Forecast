@@ -1,31 +1,36 @@
-# Task 02: Interstitial runner `maybeShowThen` + trigger hooks + TapGate
+# Task 02: App billing: SDK wrapper (file DUY NHẤT import SDK billing) — connect + products
 
 ## Layer
 8
+
+## Lane
+A
+
+## Mapped from
+- L10-T02 cũ — **trừ phần cài lib** vào `package.json`/lockfile + AC "install frozen…" (đã chuyển sang layer-7-task-03)
+- Nguồn: replan 2026-11-30 (Decision 35, `docs/diagrams/layer-plan.md`).
 
 ## Type
 build (initial)
 
 ## Requirements
-R-42, R-43, R-47
+R-50 (connect/products), R-60 (step 2 chuẩn bị)
 
 ## OQ Gate
-**OQ#1**
+**OQ#8** (token đã gắn install khác) + **OQ#9** (RTDN hay re-query) + OQ#5 (product/offer trên Play Console)
 
 ## Description
-`maybeShowThen(trigger, next)` quyết định đồng bộ bằng interstitialPolicy, hiện ad rồi gọi `next` (hoặc gọi ngay); hook phát trigger (chuyển màn, đổi vị trí, đóng paywall không mua, quay lại từ nền); `TapGate` cho ads user (nút `noInterstitial` bỏ qua).
+Cài SDK Play Billing cho RN; `billing/billingSdk.ts` là file duy nhất import SDK: connect, lấy products (weekly/yearly/monthly theo env; monthly bỏ khi env trống), purchases đang giữ.
 
 ## Dependencies
-- layer-7-task-01 (adsService)
-- layer-5-task-05 (policy)
-- layer-5-task-08 (externalActivity)
+- layer-7-task-03 (package thật + lib billing đã cài)
 
 ## Acceptance Criteria
-- [ ] Jest: `next` luôn được gọi đúng 1 lần (cả khi ad lỗi/không sẵn)
-- [ ] Jest: TapGate với `noInterstitial` không trigger
-- [ ] Jest: route loại trừ không trigger
+- [ ] Jest (mock SDK): monthly trống → không query
+- [ ] Grep: chỉ 1 file import SDK billing
 
 ## Verify
+- `pnpm --dir apps/mobile install --frozen-lockfile` (install, vì task đổi package.json/lockfile)
 - `pnpm --dir apps/mobile typecheck` (web_typecheck)
 - `pnpm --dir apps/mobile lint` (web_lint)
 - `pnpm --dir apps/mobile test` (phần pnpm của test_command)
@@ -36,16 +41,11 @@ R-42, R-43, R-47
 - [ ] Tests added + pass
 - [ ] Check commands pass (theo `.context/project-config.md` — xem mục Verify)
 - [ ] Reviewer độc lập PASS
-- [ ] committed
+- [ ] committed (chỉ khi user duyệt)
 
 ## Files to Create/Modify
-- `apps/mobile/src/ads/interstitial.ts`
-- `apps/mobile/src/ads/useInterstitialTriggers.ts`
-- `apps/mobile/src/ui/TapGate.tsx`
-- `apps/mobile/src/ads/interstitial.test.ts`
-- `apps/mobile/src/ui/PillButton.tsx`
-- `apps/mobile/src/ui/IconButton.tsx`
+- `apps/mobile/src/billing/billingSdk.ts`
+- `apps/mobile/src/billing/billingSdk.test.ts`
 
 ## Notes
-- (none)- **Residual L2 (F5):** `noInterstitial` mới khai báo trên PillButton/IconButton, chưa đọc/chưa truyền xuống — task này nối vào TapGate.
-
+- (none)
