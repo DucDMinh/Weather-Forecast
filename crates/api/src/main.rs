@@ -1,5 +1,7 @@
 //! Binary entry point: load config, build the router, serve until Ctrl-C / SIGTERM.
 
+use std::net::SocketAddr;
+
 use anyhow::Context;
 use tracing_subscriber::EnvFilter;
 use weather_api::config::Config;
@@ -21,10 +23,14 @@ async fn main() -> anyhow::Result<()> {
         .with_context(|| format!("failed to bind {}", config.bind_addr))?;
     tracing::info!(addr = %config.bind_addr, "weather-api listening");
 
-    axum::serve(listener, app)
-        .with_graceful_shutdown(shutdown_signal())
-        .await
-        .context("server error")
+    // ConnectInfo lets the rate limiter key header-less requests by source IP (decision #6).
+    axum::serve(
+        listener,
+        app.into_make_service_with_connect_info::<SocketAddr>(),
+    )
+    .with_graceful_shutdown(shutdown_signal())
+    .await
+    .context("server error")
 }
 
 /// Resolves on Ctrl-C, or on SIGTERM on Unix (sent by container runtimes on stop).
