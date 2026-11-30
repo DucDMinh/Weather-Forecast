@@ -14,6 +14,8 @@
 | `docs/API_SPEC.md` | Hợp đồng API backend ↔ app |
 | `docs/specs/` | Design doc đã duyệt |
 | `docs/diagrams/layer-plan.md` | Kế hoạch triển khai theo layer |
+| `docs/PROGRESS.md` | **Tiến độ** (tự sinh): layer nào xong, task nào xong/chưa |
+| `.context/progress.json` | Nguồn sự thật về tiến độ (`currentLayer`, `completedTasks`) |
 | `tasks/weather-app/` | Task theo layer (`layer-N-task-NN.md`): mô tả, acceptance criteria, file liên quan |
 | `.context/decisions.md` | Các quyết định đã chốt (#1…) |
 | `.context/design-spec.md` | Screen spec + component spec UI |
@@ -68,6 +70,20 @@ pnpm --dir apps/mobile test
 ```
 
 CI: `.github/workflows/ci.yml` (job api + supply-chain + mobile) chạy trên push/PR vào `dev`, `staging`.
+
+## Tiến độ
+
+- Xem nhanh: `docs/PROGRESS.md`. Nguồn sự thật: `.context/progress.json`.
+- Làm theo thứ tự layer: chỉ nhận task thuộc layer đang mở (`currentLayer`); layer sau chỉ mở khi layer trước xong hết + được duyệt (không tự tăng `currentLayer`).
+- Nhận task: báo trong team / tạo PR draft có tên task (vd `layer-3/task-02`) để không trùng người.
+- Xong 1 task (code + test + check commands PASS + đã review): thêm 1 phần tử vào `completedTasks` trong `.context/progress.json`:
+
+  ```json
+  { "task": "layer-3/task-02", "review": "PASS (<người review>)", "round": 1, "report": "", "completedAt": "YYYY-MM-DD" }
+  ```
+
+  rồi chạy `node scripts/gen-progress.mjs` và commit cả `progress.json` + `docs/PROGRESS.md` cùng commit code của task.
+- Task file (`tasks/weather-app/layer-N-task-NN.md`) là đặc tả việc cần làm: Acceptance Criteria, Files, Dependencies, Notes (residual từ layer trước).
 
 ## Quy ước
 
