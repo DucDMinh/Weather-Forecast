@@ -55,3 +55,8 @@ These rules were learned from real bugs. Apply them to every task, not just when
 ## Entries
 
 _Errors encountered during this project will be logged below._
+
+## 2026-11-30 — Flaky timeout src/ui/controls.test.tsx + controls2.test.tsx khi chạy song song
+- Triệu chứng: full suite lần đầu fail 1–2 test (OptionSheet radio, Tabs selectedIndex) do quá timeout (5s, sau L3-T01 là 15s), suite mất 70–83s khi 3 worktree chạy jest/lint cùng lúc trên Windows. Chạy riêng / rerun → PASS.
+- Gặp ở: L3 wave 1 (T02, T03) và wave 2 (T04, T05). Dispatcher verify tuần tự (máy rảnh) chưa lần nào fail.
+- Chưa có root cause chứng minh (giả thuyết: CPU contention). Không chặn PASS task; nếu xuất hiện khi verify tuần tự → mở bug riêng.
