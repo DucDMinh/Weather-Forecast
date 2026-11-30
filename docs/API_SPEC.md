@@ -73,6 +73,8 @@ Gộp OWM One Call 3.0 (`current`, `minutely`, `hourly` 48h, `daily` 8 ngày, `a
 | `lon` | số thực (decimal) | có | hữu hạn, `-180 ≤ lon ≤ 180` | như `lat` |
 | `lang` | chuỗi | không | 1 trong `en, vi, id, hi, zh, ru, ja, pt, es` (mã ngôn ngữ app, chữ thường) | thiếu hoặc ngoài 9 mã → dùng `en`, **không** trả lỗi **[plan, layer-2-task-01]** |
 
+- As-built (layer-2-task-01): `lat`/`lon` được kiểm (hữu hạn + phạm vi, biên bao gồm) **trước** khi làm tròn — vd `lat=90.004` → 400 dù làm tròn ra `90.00`. `lang` so khớp **chính xác** 1 trong 9 mã chữ thường (vd `VI`, `zh_cn` → `en`).
+
 Map `lang` app → tham số `lang` của OWM **[spec R-02]** (làm ở backend; app luôn gửi mã app):
 
 | `lang` app | `lang` gửi OWM |
@@ -89,6 +91,7 @@ Backend gọi OWM với `units=metric`.
 - **TTL** = env `WEATHER_CACHE_TTL_SECS` (mặc định 600 s).
 - Request đồng thời cùng key → chỉ 1 lần gọi OWM (single-flight, layer-1-task-02). AC R-03: 2 request cùng key trong TTL → 1 lần gọi OWM.
 - **Timeout upstream: 8 s** (mỗi lần gọi One Call / Air Pollution).
+  As-built (layer-2-task-01): route bọc **toàn bộ** lần gọi provider bằng timeout 8 s (`routes::UPSTREAM_TIMEOUT`), bên trong closure của cache → quá hạn = `upstream_unavailable` hoặc phục vụ bản cũ `stale: true` như mọi lỗi upstream khác. Timeout riêng từng call One Call / Air Pollution chốt ở provider OWM (layer-5-task-01).
 
 Bảng quyết định:
 
@@ -108,6 +111,7 @@ Bảng quyết định:
 ### 3.3 Rate limit **[spec R-04]**
 - ~60 request/phút cho mỗi `X-Install-Id`, **chỉ** trên `/v1/weather`. Vượt → 429 `rate_limited`. Install khác không bị ảnh hưởng.
 - `/healthz` và `/v1/geo/*` không bị rate limit **[plan, layer-2-task-01]**.
+- As-built (layer-2-task-01): limiter gắn bằng `route_layer` chỉ trên route `/v1/weather` → mọi request khớp route đều bị đếm, **kể cả** request trả 400 `invalid_params`; path không tồn tại không bị đếm. Thiếu `X-Install-Id` → đếm theo IP nguồn (`ConnectInfo`, `main.rs` serve bằng `into_make_service_with_connect_info`).
 
 ### 3.4 Đơn vị (metric — app tự convert khi render theo Cài đặt R-23)
 
