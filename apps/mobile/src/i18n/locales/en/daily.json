@@ -1,0 +1,9 @@
+{
+  "title": "Daily forecast",
+  "highLow": "{{high}} / {{low}}",
+  "feelsLikeDay": "Feels like (day)",
+  "morning": "Morning",
+  "afternoon": "Afternoon",
+  "evening": "Evening",
+  "windValue": "{{speed}} · {{direction}}"
+}

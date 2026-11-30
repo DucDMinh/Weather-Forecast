@@ -1,0 +1,16 @@
+{
+  "rainLine": {
+    "none": "No rain in the next 60 minutes",
+    "startsAt": "Rain starting around {{time}}",
+    "stopsAt": "Raining, stopping around {{time}}",
+    "continues": "Rain continuing for the next 60 minutes"
+  },
+  "minutely": {
+    "axisNow": "Now",
+    "axisMinutes": "+{{minutes}} min",
+    "a11ySummary": "Rain from {{start}} to {{end}}, heaviest {{amount}}"
+  },
+  "hourlyColumnA11y": "{{time}}, {{temp}}, {{condition}}, {{pop}} chance of rain",
+  "dailyPrecip": "{{pop}} · {{amount}}",
+  "highLow": "{{high}} / {{low}}"
+}

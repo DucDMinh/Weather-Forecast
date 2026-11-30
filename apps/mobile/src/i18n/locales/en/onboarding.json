@@ -1,0 +1,25 @@
+{
+  "progress": "Step {{step}} of 3",
+  "continue": "Continue",
+  "language": {
+    "title": "Choose a language",
+    "subtitle": "You can change this anytime in Settings.",
+    "auto": "Auto ({{name}})"
+  },
+  "location": {
+    "title": "Your forecast starts where you are.",
+    "subtitle": "Allow location access to see accurate weather and get timely alerts.",
+    "cardTitle": "Use current location",
+    "cardBody": "Your precise location is only used while the app is open. The app never asks for background location.",
+    "allow": "Allow location access",
+    "chooseManually": "I'll choose a city myself",
+    "foregroundOnlyTag": "ONLY WHILE THE APP IS OPEN"
+  },
+  "units": {
+    "title": "How do you read the weather?",
+    "subtitle": "Choose the units you're used to.",
+    "temperature": "Temperature",
+    "preview": "Feels like {{feelsLike}} · Humidity {{humidity}}",
+    "start": "Get started"
+  }
+}

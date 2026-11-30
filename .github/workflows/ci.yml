@@ -1,0 +1,87 @@
+# CI for the Weather App (R-71). Commands are copied verbatim from .context/project-config.md
+# (api_lint, api_typecheck, test, install, web_typecheck, web_lint) — keep them in sync.
+# No secrets: tests run against the fixture weather provider, never the real OWM API.
+name: CI
+
+on:
+  push:
+    branches: [staging, dev]
+  pull_request:
+    branches: [staging, dev, main]
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  api:
+    name: api (fmt + clippy + check + test + docker)
+    runs-on: ubuntu-latest
+    env:
+      WEATHER_PROVIDER: fixture
+    steps:
+      - uses: actions/checkout@v4
+      # Mirrors rust-toolchain.toml (channel stable + clippy, rustfmt); rustup also honours the file.
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2
+      - name: Lint (fmt + clippy)
+        run: cargo fmt --all --check && cargo clippy -p weather-api --all-targets -- -D warnings
+      - name: Typecheck
+        run: cargo check -p weather-api --all-targets
+      - name: Test
+        run: cargo test -p weather-api
+      - name: Docker build
+        run: docker build -f crates/api/Dockerfile .
+
+  security:
+    name: supply-chain audit + deny
+    runs-on: ubuntu-latest
+    # audit-check reports findings as a check run; GITHUB_TOKEN is the automatic token, not a user secret.
+    permissions:
+      contents: read
+      checks: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2
+      - name: cargo audit
+        uses: rustsec/audit-check@v2
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: cargo deny
+        uses: EmbarkStudios/cargo-deny-action@v2
+        with:
+          command: check
+
+  mobile:
+    name: mobile (install + typecheck + lint + test)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # pnpm must be installed before setup-node so `cache: pnpm` can find the store.
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.28.0
+      - name: Install Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: apps/mobile/pnpm-lock.yaml
+      - name: Install
+        run: pnpm --dir apps/mobile install --frozen-lockfile
+      - name: Typecheck
+        run: pnpm --dir apps/mobile typecheck
+      - name: Lint
+        run: pnpm --dir apps/mobile lint
+      - name: Test
+        run: pnpm --dir apps/mobile test

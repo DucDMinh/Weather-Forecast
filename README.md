@@ -1,0 +1,76 @@
+# Weather App
+
+Ứng dụng thời tiết Android (React Native / Expo) + backend Rust (Axum) làm proxy cho OpenWeatherMap và tra cứu thành phố GeoNames.
+
+> Trạng thái: đang build theo kế hoạch 16 layer (`docs/diagrams/layer-plan.md`). Demo chạy được dự kiến sau Layer 4.
+
+## Cấu trúc
+
+| Đường dẫn | Nội dung |
+|---|---|
+| `crates/api/` | Backend `weather-api` (Axum): `GET /v1/weather`, `GET /v1/geo/*`, `/healthz` |
+| `apps/mobile/` | App Expo (TypeScript): `src/ui` component, `src/weather` / `src/locations` / `src/settings` store, `src/i18n`, `src/theme` |
+| `SPECIFICATIONS.md`, `spec/` | Đặc tả sản phẩm (yêu cầu R-xx) + changelog phiên bản spec |
+| `docs/API_SPEC.md` | Hợp đồng API backend ↔ app |
+| `docs/specs/` | Design doc đã duyệt |
+| `docs/diagrams/layer-plan.md` | Kế hoạch triển khai theo layer |
+| `tasks/weather-app/` | Task theo layer (`layer-N-task-NN.md`): mô tả, acceptance criteria, file liên quan |
+| `.context/decisions.md` | Các quyết định đã chốt (#1…) |
+| `.context/design-spec.md` | Screen spec + component spec UI |
+
+## Yêu cầu môi trường
+
+- Rust stable (xem `rust-toolchain.toml`, cần `clippy`, `rustfmt`)
+- Node + pnpm 10 (`apps/mobile/.npmrc` dùng `node-linker=hoisted`)
+- Android SDK / emulator để chạy app (dev build, không dùng Expo Go)
+- `curl`, `unzip` để tải dữ liệu GeoNames
+
+## Backend (`crates/api`)
+
+```sh
+# 1. Tải dữ liệu thành phố GeoNames (cities15000, CC-BY 4.0) → crates/api/data/ (git-ignored)
+sh crates/api/scripts/fetch-geonames.sh
+
+# 2. Chạy với provider fixture (dữ liệu mẫu, không cần key OWM)
+GEONAMES_PATH=crates/api/data/cities15000.txt WEATHER_PROVIDER=fixture PORT=8080 \
+  cargo run -p weather-api
+
+# 3. Thử
+curl "http://localhost:8080/v1/weather?lat=21.03&lon=105.85&lang=vi" -H "X-Install-Id: dev"
+```
+
+Biến môi trường chính: `GEONAMES_PATH` (bắt buộc), `WEATHER_PROVIDER` (`fixture` | `owm`, mặc định `fixture`), `BIND_ADDR` (mặc định `0.0.0.0`), `PORT` (mặc định `8080`), `WEATHER_CACHE_TTL_SECS`, `OWM_API_KEY` (khi `owm`, từ Layer 5). Danh sách đầy đủ: `SPECIFICATIONS.md` R-70.
+
+Docker: `crates/api/Dockerfile` (build từ root repo).
+
+## Mobile (`apps/mobile`)
+
+```sh
+pnpm --dir apps/mobile install --frozen-lockfile
+cp apps/mobile/.env.example apps/mobile/.env.local   # điền EXPO_PUBLIC_API_URL; KHÔNG commit
+pnpm --dir apps/mobile android                       # build + cài dev build lên emulator/máy
+pnpm --dir apps/mobile start                          # Metro cho dev client
+```
+
+## Kiểm tra trước khi push (giống CI)
+
+```sh
+# Backend
+cargo fmt --all --check
+cargo clippy -p weather-api --all-targets -- -D warnings
+cargo test -p weather-api
+cargo deny check
+
+# Mobile
+pnpm --dir apps/mobile typecheck
+pnpm --dir apps/mobile lint
+pnpm --dir apps/mobile test
+```
+
+CI: `.github/workflows/ci.yml` (job api + supply-chain + mobile) chạy trên push/PR vào `dev`, `staging`.
+
+## Quy ước
+
+- Secret không bao giờ commit: `.env*` (trừ `.env.example`), `google-services.json`, keystore, `docs/MONETIZATION_PLAYBOOK.md`.
+- Key OWM chỉ ở backend, không đưa vào app.
+- Hành vi/contract đổi → cập nhật `docs/API_SPEC.md`; yêu cầu sản phẩm đổi → cập nhật `SPECIFICATIONS.md` + `spec/CHANGELOG.md`.

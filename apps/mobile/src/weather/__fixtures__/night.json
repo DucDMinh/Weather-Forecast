@@ -1,0 +1,112 @@
+{
+  "lat": 21.03,
+  "lon": 105.85,
+  "timezone": "Asia/Ho_Chi_Minh",
+  "timezone_offset": 25200,
+  "fetched_at": 1795957320,
+  "stale": false,
+  "current": {
+    "dt": 1795957200,
+    "sunrise": 1795907820,
+    "sunset": 1795947360,
+    "temp": 22.1,
+    "feels_like": 22.4,
+    "pressure": 1017,
+    "humidity": 81,
+    "dew_point": 18.7,
+    "clouds": 10,
+    "visibility": 10000,
+    "wind_speed": 1.8,
+    "wind_deg": 60,
+    "weather": [
+      { "id": 800, "main": "Clear", "description": "bầu trời quang đãng", "icon": "01n" }
+    ]
+  },
+  "hourly": [
+    {
+      "dt": 1795957200,
+      "temp": 22.1,
+      "feels_like": 22.4,
+      "pressure": 1017,
+      "humidity": 81,
+      "dew_point": 18.7,
+      "uvi": 0,
+      "clouds": 10,
+      "visibility": 10000,
+      "wind_speed": 1.8,
+      "wind_deg": 60,
+      "pop": 0,
+      "weather": [
+        { "id": 800, "main": "Clear", "description": "bầu trời quang đãng", "icon": "01n" }
+      ]
+    },
+    {
+      "dt": 1795960800,
+      "temp": 21.6,
+      "feels_like": 21.9,
+      "pressure": 1017,
+      "humidity": 83,
+      "dew_point": 18.6,
+      "uvi": 0,
+      "clouds": 30,
+      "visibility": 10000,
+      "wind_speed": 1.5,
+      "wind_deg": 55,
+      "pop": 0,
+      "weather": [
+        { "id": 802, "main": "Clouds", "description": "mây rải rác", "icon": "03n" }
+      ]
+    }
+  ],
+  "daily": [
+    {
+      "dt": 1795928400,
+      "sunrise": 1795907820,
+      "sunset": 1795947360,
+      "moonset": 1795896300,
+      "moon_phase": 0.62,
+      "temp": { "morn": 19.8, "day": 26.1, "eve": 23.4, "night": 21.0, "min": 19.2, "max": 26.7 },
+      "feels_like": { "morn": 20.1, "day": 26.5, "eve": 23.8, "night": 21.3 },
+      "pressure": 1016,
+      "humidity": 70,
+      "dew_point": 18.9,
+      "wind_speed": 2.6,
+      "wind_deg": 70,
+      "clouds": 15,
+      "pop": 0,
+      "uvi": 6.0,
+      "weather": [
+        { "id": 800, "main": "Clear", "description": "bầu trời quang đãng", "icon": "01d" }
+      ]
+    },
+    {
+      "dt": 1796014800,
+      "sunrise": 1795994280,
+      "sunset": 1796033760,
+      "moonrise": 1796031000,
+      "moonset": 1795986120,
+      "moon_phase": 0.66,
+      "temp": { "morn": 19.5, "day": 25.6, "eve": 23.0, "night": 20.7, "min": 18.9, "max": 26.2 },
+      "feels_like": { "morn": 19.7, "day": 25.9, "eve": 23.3, "night": 20.9 },
+      "pressure": 1017,
+      "humidity": 68,
+      "dew_point": 18.2,
+      "wind_speed": 2.3,
+      "wind_deg": 65,
+      "clouds": 20,
+      "pop": 0.02,
+      "uvi": 6.2,
+      "weather": [
+        { "id": 801, "main": "Clouds", "description": "mây thưa", "icon": "02d" }
+      ]
+    }
+  ],
+  "air": {
+    "dt": 1795957200,
+    "aqi": 4,
+    "pm2_5": 62.3,
+    "pm10": 88.1,
+    "o3": 23.4,
+    "no2": 38.6
+  }
+}

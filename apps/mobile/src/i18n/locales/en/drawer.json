@@ -1,0 +1,9 @@
+{
+  "locations": "Locations",
+  "removeAds": "Remove ads",
+  "yourPlan": "Your plan",
+  "settings": "Settings",
+  "rateApp": "Rate app",
+  "share": "Share",
+  "currentSummary": "{{location}} · {{temp}} {{condition}}"
+}

@@ -1,0 +1,5 @@
+{
+  "title": "Hourly forecast",
+  "cardHeader": "{{date}} · {{time}}",
+  "tabA11y": "{{time}}, {{temp}}, {{condition}}"
+}

@@ -1,0 +1,19 @@
+{
+  "back": "Back",
+  "close": "Close",
+  "continue": "Continue",
+  "done": "Done",
+  "retry": "Retry",
+  "undo": "Undo",
+  "more": "More",
+  "now": "Now",
+  "today": "Today",
+  "on": "ON",
+  "off": "OFF",
+  "view": "VIEW",
+  "open": "OPEN",
+  "loadingWeather": "Loading weather",
+  "updatedAt": "Updated {{time}}",
+  "version": "Version {{version}}",
+  "rowHint": "Selected: {{value}}. Double tap to change."
+}
