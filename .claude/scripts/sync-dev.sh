@@ -25,8 +25,10 @@ ALLOW=(
   SPECIFICATIONS.md spec docs tasks
   .context/decisions.md .context/design-spec.md
 )
+# File workflow của template nằm trong thư mục được allow → lọc bỏ khi export.
+SKIP_RE=$'\t''(spec/changes/|spec/test-scope/|spec/(archive|updates)/README\.md$|tasks/README\.md$)'
 # Chốt chặn cuối: tree dev không được chứa các path này.
-FORBID_RE='^(\.claude/|\.agent/|CLAUDE\.md$|\.devops/|\.template-sync\.json$|\.worktrees/|\.context/(progress\.json|project-config\.md|session-policy\.json|runs/|review-reports/|compressed-summary\.md|error-memory\.md))'
+FORBID_RE='^(\.claude/|\.agent/|CLAUDE\.md$|\.devops/|\.template-sync\.json$|\.worktrees/|spec/changes/|spec/test-scope/|\.context/(progress\.json|project-config\.md|session-policy\.json|runs/|review-reports/|compressed-summary\.md|error-memory\.md))'
 
 die() { echo "✖ $*" >&2; exit 1; }
 rev() { git rev-parse -q --verify "$1^{commit}" 2>/dev/null || true; }
@@ -70,7 +72,8 @@ cmd_export() {
 
   local idx tree
   idx=$(mktemp); rm -f "$idx"
-  git ls-tree -r --full-tree HEAD -- "${ALLOW[@]}" | GIT_INDEX_FILE="$idx" git update-index --add --index-info
+  git ls-tree -r --full-tree HEAD -- "${ALLOW[@]}" | { grep -vE "$SKIP_RE" || true; } \
+    | GIT_INDEX_FILE="$idx" git update-index --add --index-info
   tree=$(GIT_INDEX_FILE="$idx" git write-tree); rm -f "$idx"
 
   local leak; leak=$(git ls-tree -r --name-only "$tree" | grep -E "$FORBID_RE" || true)
