@@ -1,14 +1,13 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Stack } from 'expo-router';
 
-// Placeholder route; the owning task replaces this screen.
-export default function LocationsScreen() {
+import { LocationsScreen } from '@/features/locations/LocationsScreen';
+
+// S4 draws its own ScreenHeader (edit + locate actions), so the Stack header is hidden.
+export default function LocationsRoute() {
   return (
-    <View style={styles.container}>
-      <Text>Locations</Text>
-    </View>
+    <>
+      <Stack.Screen options={{ headerShown: false }} />
+      <LocationsScreen />
+    </>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-});

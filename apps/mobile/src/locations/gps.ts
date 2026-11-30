@@ -15,6 +15,9 @@ export type GpsRefreshResult =
 
 // Android can wait indefinitely for a first fix (indoors, cold GPS); give up so the UI stops spinning.
 export const GPS_FIX_TIMEOUT_MS = 15_000;
+// The platform geocoder can also hang (no network, Play Services busy); past this the fix is kept
+// with `name: null` so a refresh never waits on a place name (decision #19).
+export const GEOCODE_TIMEOUT_MS = 5_000;
 
 // Overlapping refreshes (launch check + user tapping the GPS button) can resolve out of
 // order; only the most recent call may write the store so an older result never wins.
@@ -70,7 +73,7 @@ function applyToStore(result: GpsRefreshResult): void {
 function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<never>((_resolve, reject) => {
-    timer = setTimeout(() => reject(new Error(`GPS fix timed out after ${ms} ms`)), ms);
+    timer = setTimeout(() => reject(new Error(`Timed out after ${ms} ms`)), ms);
   });
   return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
 }
@@ -79,7 +82,10 @@ function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
 // i18n "current location" label when `name` is null.
 async function toGpsFix(lat: number, lon: number): Promise<GpsFix> {
   try {
-    const [address] = await Location.reverseGeocodeAsync({ latitude: lat, longitude: lon });
+    const [address] = await withTimeout(
+      Location.reverseGeocodeAsync({ latitude: lat, longitude: lon }),
+      GEOCODE_TIMEOUT_MS,
+    );
     const name = address?.city ?? address?.district ?? address?.subregion ?? address?.region ?? null;
     return { lat, lon, name, country: address?.isoCountryCode ?? null };
   } catch {
