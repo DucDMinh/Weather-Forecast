@@ -1,5 +1,6 @@
 # Rust
 /target
+/.claude/tooling/opencode-tools/target
 
 # GeoNames data (downloaded by crates/api/scripts/fetch-geonames.sh — decisions #3)
 /crates/api/data/
