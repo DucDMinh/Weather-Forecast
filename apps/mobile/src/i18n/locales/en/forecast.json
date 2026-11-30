@@ -12,5 +12,19 @@
   },
   "hourlyColumnA11y": "{{time}}, {{temp}}, {{condition}}, {{pop}} chance of rain",
   "dailyPrecip": "{{pop}} · {{amount}}",
-  "highLow": "{{high}} / {{low}}"
+  "highLow": "{{high}} / {{low}}",
+  "period": {
+    "am": "AM",
+    "pm": "PM"
+  },
+  "weekdayShort": {
+    "0": "Sun",
+    "1": "Mon",
+    "2": "Tue",
+    "3": "Wed",
+    "4": "Thu",
+    "5": "Fri",
+    "6": "Sat"
+  },
+  "popChance": "{{pop}} chance of rain"
 }
