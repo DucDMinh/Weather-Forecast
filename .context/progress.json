@@ -96,6 +96,62 @@
       "round": 3,
       "report": ".context/review-reports/build-weather-app-layer-1-task-10-round-3-review.md",
       "completedAt": "2026-11-29"
+    },
+    {
+      "task": "layer-2/task-01",
+      "review": "STRICT PASS",
+      "round": 1,
+      "report": ".context/review-reports/build-weather-app-layer-2-task-01-round-1-review.md",
+      "completedAt": "2026-11-30"
+    },
+    {
+      "task": "layer-2/task-02",
+      "review": "STRICT PASS",
+      "round": 1,
+      "report": ".context/review-reports/build-weather-app-layer-2-task-02-round-1-review.md",
+      "completedAt": "2026-11-30"
+    },
+    {
+      "task": "layer-2/task-03",
+      "review": "STRICT PASS",
+      "round": 1,
+      "report": ".context/review-reports/build-weather-app-layer-2-task-03-round-1-review.md",
+      "completedAt": "2026-11-30"
+    },
+    {
+      "task": "layer-2/task-04",
+      "review": "STRICT PASS",
+      "round": 2,
+      "report": ".context/review-reports/build-weather-app-layer-2-task-04-round-2-review.md",
+      "completedAt": "2026-11-30"
+    },
+    {
+      "task": "layer-2/task-05",
+      "review": "STRICT PASS",
+      "round": 1,
+      "report": ".context/review-reports/build-weather-app-layer-2-task-05-round-1-review.md",
+      "completedAt": "2026-11-30"
+    },
+    {
+      "task": "layer-2/task-06",
+      "review": "NORMAL PASS",
+      "round": 1,
+      "report": ".context/review-reports/build-weather-app-layer-2-task-06-round-1-review.md",
+      "completedAt": "2026-11-30"
+    },
+    {
+      "task": "layer-2/task-07",
+      "review": "STRICT PASS",
+      "round": 2,
+      "report": ".context/review-reports/build-weather-app-layer-2-task-07-round-2-review.md",
+      "completedAt": "2026-11-30"
+    },
+    {
+      "task": "layer-2/task-08",
+      "review": "STRICT PASS",
+      "round": 2,
+      "report": ".context/review-reports/build-weather-app-layer-2-task-08-round-2-review.md",
+      "completedAt": "2026-11-30"
     }
   ],
   "inProgressTask": null
