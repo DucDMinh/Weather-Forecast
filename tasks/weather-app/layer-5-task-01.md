@@ -3,6 +3,13 @@
 ## Layer
 5
 
+## Lane
+A
+
+## Mapped from
+- L5-T01 cũ (giữ nguyên số file)
+- Nguồn: replan 2026-11-30 (Decision 35, `docs/diagrams/layer-plan.md`).
+
 ## Type
 build (initial)
 
@@ -39,7 +46,7 @@ code: none · smoke live: **OQ#3** (đăng ký One Call 3.0 + quota Air Pollutio
 - [ ] Tests added + pass
 - [ ] Check commands pass (theo `.context/project-config.md` — xem mục Verify)
 - [ ] Reviewer độc lập PASS
-- [ ] committed
+- [ ] committed (chỉ khi user duyệt)
 
 ## Files to Create/Modify
 - `crates/api/src/weather/owm.rs`
@@ -47,7 +54,9 @@ code: none · smoke live: **OQ#3** (đăng ký One Call 3.0 + quota Air Pollutio
 - `crates/api/src/weather/mod.rs`
 - `crates/api/tests/owm_provider.rs`
 - `crates/api/src/weather/routes.rs`
+- `crates/api/src/config.rs` (bổ sung replan 2026-11-30)
 
 ## Notes
 - Code + test không cần key; chỉ bước smoke live bị chặn bởi OQ#3.
 - **Residual từ Layer 1:** cache map (`weather/cache.rs`) và rate-limit map không eviction → thêm cap/sweep trước deploy public (layer-1-task-02/03); OWM `rain: {}` → drop khi thiếu `1h`.
+- Replan: `config.rs` thêm vào Files (báo lỗi khởi động khi `WEATHER_PROVIDER=owm` mà thiếu `OWM_API_KEY`, nếu kiểm ở config). Trong Layer 5 chỉ task này đụng backend.

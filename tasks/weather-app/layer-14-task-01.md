@@ -1,45 +1,55 @@
-# Task 01: Cron backend: 15' cảnh báo mưa + alerts, theo phút cho tóm tắt (dùng chung cache weather)
+# Task 01: Bảo mật & quyền riêng tư: audit key/secret + nội dung Privacy Policy
 
 ## Layer
 14
+
+## Lane
+A
+
+## Mapped from
+- L15-T01 cũ
+- Nguồn: replan 2026-11-30 (Decision 35, `docs/diagrams/layer-plan.md`).
 
 ## Type
 build (initial)
 
 ## Requirements
-R-09, R-03 (dùng chung cache)
+R-70
 
 ## OQ Gate
-**OQ#7** (điều kiện mưa 1–2h + nội dung tóm tắt)
+**OQ#1** (package), **OQ#2** (nơi deploy backend), **OQ#3** (OWM live), **OQ#6** (Privacy/Terms URL), OQ#5 (giá)
 
 ## Description
-Scheduler tokio: mỗi 15' gom theo toạ độ làm tròn → lấy weather qua cache → select → FCM; mỗi phút cho tóm tắt; cập nhật `last_rain_alert_at`, `last_summary_date`, `sent_alert_ids`; token invalid → xoá đăng ký.
+Audit: không `OWM_API_KEY` trong APK/AAB (grep bundle), secret chỉ qua env, file nhạy cảm git-ignored; nội dung Privacy Policy nêu FCM token + toạ độ làm tròn lưu server, Adjust/Firebase/MAX.
 
 ## Dependencies
-- layer-13-task-01..03
+- layer-13 (đủ tính năng)
 
 ## Acceptance Criteria
-- [ ] Test tích hợp (provider fixture + FCM mock): đủ 3 loại gửi đúng, không trùng
-- [ ] Cron không chạy khi không có `DATABASE_URL`
-- [ ] Manual: thiết bị thật nhận đủ 3 loại (R-09 AC) — ghi bằng chứng
+- [ ] Grep AAB/APK không có key OWM/secret backend
+- [ ] Privacy Policy có mục FCM token + toạ độ làm tròn
+- [ ] Checklist R-70 tick đủ
 
 ## Verify
+- `pnpm --dir apps/mobile typecheck` (web_typecheck)
+- `pnpm --dir apps/mobile lint` (web_lint)
+- `pnpm --dir apps/mobile test` (phần pnpm của test_command)
 - `cargo check -p weather-api --all-targets` (api_typecheck)
 - `cargo fmt --all --check && cargo clippy -p weather-api --all-targets -- -D warnings` (api_lint)
 - `cargo test -p weather-api` (phần cargo của test_command)
-- Sau merge layer: dispatcher chạy đủ `test_command` = `cargo test -p weather-api && pnpm --dir apps/mobile test`
 
 ## DoD (Definition of Done)
 - [ ] Code written (chỉ trong scope)
 - [ ] Tests added + pass
 - [ ] Check commands pass (theo `.context/project-config.md` — xem mục Verify)
 - [ ] Reviewer độc lập PASS
-- [ ] committed
+- [ ] committed (chỉ khi user duyệt)
 
 ## Files to Create/Modify
-- `crates/api/src/notify/cron.rs`
-- `crates/api/src/main.rs`
-- `crates/api/tests/notify_cron.rs`
+- `docs/legal/PRIVACY_POLICY.md`
+- `docs/RELEASE_CHECKLIST.md`
 
 ## Notes
-- (none)
+- Skill `security` cho audit.
+- **Residual từ layer-1-task-04:** attribution GeoNames CC-BY 4.0 trong README + màn About/Privacy.
+- Replan: task này sở hữu cả `docs/RELEASE_CHECKLIST.md` (gồm mục §11.11). AC "Grep AAB/APK…" chạy ở **bước tích hợp Layer 14** trên AAB của layer-14-task-03 — lane A sở hữu.

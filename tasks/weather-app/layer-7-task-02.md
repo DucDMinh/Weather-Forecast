@@ -1,26 +1,35 @@
-# Task 02: Analytics wrapper: Firebase events + Adjust events/revenue + Crashlytics
+# Task 02: VIP store (cache local `/v1/me`, trạng thái unknown) + client `/v1/me`
 
 ## Layer
 7
+
+## Lane
+A
+
+## Mapped from
+- L10-T04 cũ
+- Nguồn: replan 2026-11-30 (Decision 35, `docs/diagrams/layer-plan.md`).
 
 ## Type
 build (initial)
 
 ## Requirements
-R-46
+R-45, R-06 (client)
 
 ## OQ Gate
-**OQ#1**
+OQ#8 + OQ#9 — **gate: không chặn (user 2026-11-30)**: gate cũ chỉ theo layer; code theo contract `/v1/me` trong `docs/API_SPEC.md`, mock HTTP, không phụ thuộc nội dung quyết định OQ.
 
 ## Description
-Wrapper mỏng `analytics.ts`: `logAdImpression`, `trackAdRevenue('applovin_max_sdk')`, `trackPurchase` (chỉ khi `firstPurchase` → `Aj_Purchase`), `recordError`. Không link AdMob↔Firebase, không user id.
+Store VIP: `unknown` lúc đầu, cache `/v1/me` local; `setVipFromVerify()` ghi VIP ngay (ads dừng lập tức) rồi refetch.
 
 ## Dependencies
-- layer-6-task-01 (Firebase/Adjust SDK)
+- layer-1-task-08 (api client)
+- Contract `/v1/me` trong `docs/API_SPEC.md` (KHÔNG chờ layer-7-task-01 — test mock HTTP)
 
 ## Acceptance Criteria
-- [ ] Jest (mock): revenue ≤ 0 → không gửi; > 0 → Firebase `ad_impression` + Adjust revenue
-- [ ] Jest: `Aj_Purchase` chỉ khi `firstPurchase=true`
+- [ ] Jest: unknown → không ads (trừ banner onboarding) — qua selector
+- [ ] Jest: verify OK → VIP true ngay, rồi refetch
+- [ ] Persist + rehydrate
 
 ## Verify
 - `pnpm --dir apps/mobile typecheck` (web_typecheck)
@@ -33,11 +42,12 @@ Wrapper mỏng `analytics.ts`: `logAdImpression`, `trackAdRevenue('applovin_max_
 - [ ] Tests added + pass
 - [ ] Check commands pass (theo `.context/project-config.md` — xem mục Verify)
 - [ ] Reviewer độc lập PASS
-- [ ] committed
+- [ ] committed (chỉ khi user duyệt)
 
 ## Files to Create/Modify
-- `apps/mobile/src/analytics/analytics.ts`
-- `apps/mobile/src/analytics/analytics.test.ts`
+- `apps/mobile/src/premium/vipStore.ts`
+- `apps/mobile/src/api/me.ts`
+- `apps/mobile/src/premium/vipStore.test.ts`
 
 ## Notes
 - (none)

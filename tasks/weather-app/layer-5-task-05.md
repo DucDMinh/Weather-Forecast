@@ -1,28 +1,34 @@
-# Task 05: Interstitial policy + ads-user tap-gate policy (logic thuần)
+# Task 05: i18n: dịch đủ ru, ja (mọi namespace demo)
 
 ## Layer
 5
+
+## Lane
+B
+
+## Mapped from
+- L5-T03 cũ
+- Nguồn: replan 2026-11-30 (Decision 35, `docs/diagrams/layer-plan.md`).
 
 ## Type
 build (initial)
 
 ## Requirements
-R-42, R-43
+R-32, R-20 (9 ngôn ngữ)
 
 ## OQ Gate
-none (logic thuần, không import SDK)
+none
 
 ## Description
-Hàm thuần quyết định đồng bộ có hiện interstitial hay không: trigger (chuyển màn, đổi vị trí, đóng paywall không mua, quay lại từ nền ≥ 10 s khi paywall không mở được), gap 90 s, không cap ngày; loại trừ onboarding/consent/paywall/trước khi bước paywall khởi động xong/quay lại từ external-activity. Ads user (≥ 3 lần đóng paywall không mua) → mọi nút là trigger, gap 30 s; nút `noInterstitial` không trigger.
+Dịch toàn bộ namespace demo (14 namespace) sang ru, ja từ bản en, đặt `complete: true` trong `index.ts` của từng ngôn ngữ để parity test bắt buộc đủ key.
 
 ## Dependencies
-- layer-4 (route names ổn định)
+- layer-4 (copy en/vi đã ổn định sau demo, gồm key a11y chất ô nhiễm của layer-4-task-05)
 
 ## Acceptance Criteria
-- [ ] Jest: gap 90 s (89 s → không, 90 s → có); ads user gap 30 s
-- [ ] Jest: mọi route/trạng thái loại trừ → không hiện
-- [ ] Jest: `noInterstitial` (mua/restore/Gỡ quảng cáo, xin quyền vị trí, ad privacy, bật thông báo, Đánh giá, Chia sẻ) → không trigger
-- [ ] Jest: mở/đóng menu ngăn kéo không phải trigger (R-25 AC Phase 3)
+- [ ] Parity test pass cho ru, ja (đủ key so với en ở mọi namespace)
+- [ ] Placeholder `{{…}}` giữ nguyên; chuỗi R-30 giữ dấu gạch dài; chữ हिन्दी lineHeight ≥ 1.35 (nếu hi trong nhóm) — kiểm trên 1 màn
+- [ ] Không dịch tên riêng/đơn vị (°C, hPa…)
 
 ## Verify
 - `pnpm --dir apps/mobile typecheck` (web_typecheck)
@@ -35,11 +41,39 @@ Hàm thuần quyết định đồng bộ có hiện interstitial hay không: tr
 - [ ] Tests added + pass
 - [ ] Check commands pass (theo `.context/project-config.md` — xem mục Verify)
 - [ ] Reviewer độc lập PASS
-- [ ] committed
+- [ ] committed (chỉ khi user duyệt)
 
 ## Files to Create/Modify
-- `apps/mobile/src/ads/interstitialPolicy.ts`
-- `apps/mobile/src/ads/interstitialPolicy.test.ts`
+- `apps/mobile/src/i18n/locales/ru/index.ts`
+- `apps/mobile/src/i18n/locales/ru/common.json`
+- `apps/mobile/src/i18n/locales/ru/units.json`
+- `apps/mobile/src/i18n/locales/ru/metrics.json`
+- `apps/mobile/src/i18n/locales/ru/home.json`
+- `apps/mobile/src/i18n/locales/ru/forecast.json`
+- `apps/mobile/src/i18n/locales/ru/astro.json`
+- `apps/mobile/src/i18n/locales/ru/hourly.json`
+- `apps/mobile/src/i18n/locales/ru/daily.json`
+- `apps/mobile/src/i18n/locales/ru/locations.json`
+- `apps/mobile/src/i18n/locales/ru/addLocation.json`
+- `apps/mobile/src/i18n/locales/ru/settings.json`
+- `apps/mobile/src/i18n/locales/ru/drawer.json`
+- `apps/mobile/src/i18n/locales/ru/onboarding.json`
+- `apps/mobile/src/i18n/locales/ru/errors.json`
+- `apps/mobile/src/i18n/locales/ja/index.ts`
+- `apps/mobile/src/i18n/locales/ja/common.json`
+- `apps/mobile/src/i18n/locales/ja/units.json`
+- `apps/mobile/src/i18n/locales/ja/metrics.json`
+- `apps/mobile/src/i18n/locales/ja/home.json`
+- `apps/mobile/src/i18n/locales/ja/forecast.json`
+- `apps/mobile/src/i18n/locales/ja/astro.json`
+- `apps/mobile/src/i18n/locales/ja/hourly.json`
+- `apps/mobile/src/i18n/locales/ja/daily.json`
+- `apps/mobile/src/i18n/locales/ja/locations.json`
+- `apps/mobile/src/i18n/locales/ja/addLocation.json`
+- `apps/mobile/src/i18n/locales/ja/settings.json`
+- `apps/mobile/src/i18n/locales/ja/drawer.json`
+- `apps/mobile/src/i18n/locales/ja/onboarding.json`
+- `apps/mobile/src/i18n/locales/ja/errors.json`
 
 ## Notes
-- Làm trước OQ#1 vì không phụ thuộc SDK/package.
+- Bản dịch máy cần người bản ngữ soát trước Release (Layer 14) — ghi residual risk.

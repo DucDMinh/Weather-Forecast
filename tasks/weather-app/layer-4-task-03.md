@@ -3,6 +3,9 @@
 ## Layer
 4
 
+## Lane
+A
+
 ## Type
 build (initial)
 
@@ -43,3 +46,4 @@ Tài liệu chạy demo end-to-end trên máy dev: backend chế độ fixture (
 
 ## Notes
 - Docs-only; human chạy checklist ở checkpoint Layer 4 = **mốc DEMO**.
+- Replan 2026-11-30 (lane A): README backend ghi thêm env `RATE_LIMIT_IP_PER_MIN`, `WEATHER_CACHE_MAX_ENTRIES` (tên đã chốt cho layer-4-task-04). SDK native giờ vào ở **Layer 7** (layer-7-task-03) chứ không phải Layer 8 → khi viết hướng dẫn, Expo Go dùng được tới **trước Layer 7** (AC giữ nguyên văn, nội dung theo mốc mới).

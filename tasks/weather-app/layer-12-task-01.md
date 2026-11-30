@@ -1,34 +1,41 @@
-# Task 01: Cài đặt KHÁC + "Gói của bạn" (S12) + mục drawer Gỡ quảng cáo
+# Task 01: Migration `push_subscriptions` + `PUT/DELETE /v1/push`
 
 ## Layer
 12
+
+## Lane
+A
+
+## Mapped from
+- L13-T01 cũ
+- Nguồn: replan 2026-11-30 (Decision 35, `docs/diagrams/layer-plan.md`).
 
 ## Type
 build (initial)
 
 ## Requirements
-R-23 (mục billing), R-24, R-25 (Phase 4), design-spec §4.31
+R-08, R-11
 
 ## OQ Gate
-**OQ#8** (token đã gắn install khác) + **OQ#9** (RTDN hay re-query) + OQ#6 (URL Terms/Privacy)
+OQ#7 — **gate: không chặn (user 2026-11-30)** (bảng + route đăng ký không phụ thuộc ngưỡng mưa).
 
 ## Description
-Hiện nhóm KHÁC ở Cài đặt: Gỡ quảng cáo → Paywall (VIP → "Gói của bạn": tên gói, ngày gia hạn/hết hạn từ `/v1/me`, link quản lý Google Play), Khôi phục giao dịch, Ad privacy (chỉ vùng GDPR), Điều khoản & Quyền riêng tư (external-activity). Drawer thêm mục Gỡ quảng cáo/Gói của bạn.
+Migration `0003_push.sql`; PUT upsert theo install_id (FCM token, toạ độ làm tròn 2 số lẻ, tz, lang, kinds, summary_time); DELETE huỷ.
 
 ## Dependencies
-- layer-11-task-03 (restore)
-- layer-10-task-03 (paywall)
-- layer-10-task-04 (vip)
+- layer-6-task-01 (stub notify, Postgres)
+- layer-7-task-01 (installs, migration 0002)
 
 ## Acceptance Criteria
-- [ ] Render test: VIP → hàng thành "Gói của bạn" ở cả Cài đặt và drawer
-- [ ] Restore: spinner + snackbar 2 kết quả
-- [ ] Ad privacy chỉ render khi GDPR
+- [ ] Test: PUT lặp → upsert; DELETE → không còn được chọn gửi (R-08 AC)
+- [ ] Toạ độ lưu đã làm tròn
+- [ ] `sqlx migrate run` sạch
 
 ## Verify
-- `pnpm --dir apps/mobile typecheck` (web_typecheck)
-- `pnpm --dir apps/mobile lint` (web_lint)
-- `pnpm --dir apps/mobile test` (phần pnpm của test_command)
+- `cargo check -p weather-api --all-targets` (api_typecheck)
+- `cargo fmt --all --check && cargo clippy -p weather-api --all-targets -- -D warnings` (api_lint)
+- `cargo test -p weather-api` (phần cargo của test_command)
+- `sqlx migrate run --source crates/api/migrations` (migration, trên DB dev/worktree riêng; migration gate theo project-config)
 - Sau merge layer: dispatcher chạy đủ `test_command` = `cargo test -p weather-api && pnpm --dir apps/mobile test`
 
 ## DoD (Definition of Done)
@@ -36,22 +43,13 @@ Hiện nhóm KHÁC ở Cài đặt: Gỡ quảng cáo → Paywall (VIP → "Gói
 - [ ] Tests added + pass
 - [ ] Check commands pass (theo `.context/project-config.md` — xem mục Verify)
 - [ ] Reviewer độc lập PASS
-- [ ] committed
+- [ ] committed (chỉ khi user duyệt)
 
 ## Files to Create/Modify
-- `apps/mobile/src/features/settings/SettingsScreen.tsx`
-- `apps/mobile/src/features/settings/PlanStatus.tsx`
-- `apps/mobile/src/navigation/DrawerContent.tsx`
-- `apps/mobile/src/features/settings/billingRows.test.tsx`
-- `apps/mobile/src/i18n/locales/en/settings.json`
-- `apps/mobile/src/i18n/locales/vi/settings.json`
-- `apps/mobile/src/i18n/locales/id/settings.json`
-- `apps/mobile/src/i18n/locales/hi/settings.json`
-- `apps/mobile/src/i18n/locales/zh/settings.json`
-- `apps/mobile/src/i18n/locales/ru/settings.json`
-- `apps/mobile/src/i18n/locales/ja/settings.json`
-- `apps/mobile/src/i18n/locales/pt/settings.json`
-- `apps/mobile/src/i18n/locales/es/settings.json`
+- `crates/api/migrations/0003_push.sql`
+- `crates/api/src/notify/push_routes.rs`
+- `crates/api/tests/push_api.rs`
+- `docs/API_SPEC.md`
 
 ## Notes
 - (none)

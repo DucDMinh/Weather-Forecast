@@ -1,30 +1,45 @@
-# Task 03: Menu ngăn kéo: Đánh giá (In-App Review) + Chia sẻ (share sheet)
+# Task 03: Nền tảng native: package ID thật, MAX, Adjust, Firebase (Analytics, Crashlytics, Messaging), In-App Review, Play Billing lib, notifications lib
 
 ## Layer
 7
+
+## Lane
+B
+
+## Mapped from
+- L6-T01 cũ (toàn bộ)
+- L10-T02 cũ — **chỉ phần cài lib billing** vào `package.json`/lockfile + AC "install frozen + typecheck/lint/test pass" (wrapper chuyển sang layer-8-task-02)
+- L13-T04 cũ — **chỉ phần cài lib push** (FCM messaging + notifications) vào `package.json`/lockfile (push client chuyển sang layer-11-task-02; G7 sang layer-13-task-02)
+- Nguồn: replan 2026-11-30 (Decision 35, `docs/diagrams/layer-plan.md`).
 
 ## Type
 build (initial)
 
 ## Requirements
-R-25 (Phase 3), R-42/R-44 (external-activity)
+R-40 (chuẩn bị), R-46 (Crashlytics), R-25 (In-App Review), R-70 (secret/gitignore); R-50, R-61 (chỉ phần cài lib billing/push — replan 2026-11-30)
 
 ## OQ Gate
-**OQ#1** (link Play cần package thật)
+**OQ#1** (tên app + Android package) — cần Firebase app + AdMob/MAX app thật
 
 ## Description
-Thêm 2 mục drawer: Đánh giá → Google Play In-App Review, lỗi → mở trang app trên Play; Chia sẻ → share sheet Android với link Play. Cả hai bọc `runExternal` + `noInterstitial`.
+Đổi package `com.example.weather` → ID đã chốt, tên app; cài SDK RN chính thức: AppLovin MAX, Adjust, @react-native-firebase/app + analytics + crashlytics, In-App Review; config plugin (AdMob App ID qua plugin, google-services.json git-ignored); khai env app trong `.env.example` (chỉ tên); module env typed. Firebase/Crashlytics khởi tạo.
+
+**Gộp thêm (replan 2026-11-30):** cài luôn lib Play Billing (dùng ở layer-8-task-02) và lib push/notifications + Firebase Messaging (dùng ở layer-11-task-02), khai báo trước mọi biến `EXPO_PUBLIC_*` cần về sau (gồm `EXPO_PUBLIC_SUB_*_ID`) trong `.env.example` + `src/config/env.ts`. Mục tiêu: sau Layer 7 không task nào sửa `package.json`/lockfile/`.env.example`. `@react-native-community/datetimepicker` đã có sẵn (dùng ở layer-12-task-03).
 
 ## Dependencies
-- layer-6-task-01 (in-app-review, package)
-- layer-5-task-08 (externalActivity)
+- layer-5 (core đã duyệt)
+- layer-6-task-03..05 (policy thuần interstitial/banner/external)
+- layer-6-task-02 (paywall triggers)
 
 ## Acceptance Criteria
-- [ ] Jest: bấm Đánh giá/Chia sẻ → `runExternal` được gọi; API review lỗi → mở URL Play
-- [ ] Jest policy: quay lại app từ 2 mục này không bật paywall/interstitial (R-25 AC Phase 3)
-- [ ] Copy drawer đủ 9 ngôn ngữ (parity test)
+- [ ] `expo prebuild` + dev build Android chạy với package mới; Crashlytics test crash thấy trên console (manual, ghi bằng chứng)
+- [ ] Không key/secret nào commit (grep); `google-services.json`, `.env.local` git-ignored
+- [ ] `src/config/env.ts` đọc đủ biến `EXPO_PUBLIC_*` (R-70) với kiểm tra thiếu
+- [ ] install --frozen-lockfile + typecheck/lint/test pass
+- [ ] install frozen + typecheck/lint/test pass
 
 ## Verify
+- `pnpm --dir apps/mobile install --frozen-lockfile` (install, vì task đổi package.json/lockfile)
 - `pnpm --dir apps/mobile typecheck` (web_typecheck)
 - `pnpm --dir apps/mobile lint` (web_lint)
 - `pnpm --dir apps/mobile test` (phần pnpm của test_command)
@@ -35,21 +50,16 @@ Thêm 2 mục drawer: Đánh giá → Google Play In-App Review, lỗi → mở 
 - [ ] Tests added + pass
 - [ ] Check commands pass (theo `.context/project-config.md` — xem mục Verify)
 - [ ] Reviewer độc lập PASS
-- [ ] committed
+- [ ] committed (chỉ khi user duyệt)
 
 ## Files to Create/Modify
-- `apps/mobile/src/navigation/DrawerContent.tsx`
-- `apps/mobile/src/lib/rateShare.ts`
-- `apps/mobile/src/lib/rateShare.test.ts`
-- `apps/mobile/src/i18n/locales/en/drawer.json`
-- `apps/mobile/src/i18n/locales/vi/drawer.json`
-- `apps/mobile/src/i18n/locales/id/drawer.json`
-- `apps/mobile/src/i18n/locales/hi/drawer.json`
-- `apps/mobile/src/i18n/locales/zh/drawer.json`
-- `apps/mobile/src/i18n/locales/ru/drawer.json`
-- `apps/mobile/src/i18n/locales/ja/drawer.json`
-- `apps/mobile/src/i18n/locales/pt/drawer.json`
-- `apps/mobile/src/i18n/locales/es/drawer.json`
+- `apps/mobile/package.json`
+- `apps/mobile/pnpm-lock.yaml`
+- `apps/mobile/app.config.ts`
+- `apps/mobile/.env.example`
+- `apps/mobile/src/config/env.ts`
+- `apps/mobile/src/config/env.test.ts`
 
 ## Notes
-- (none)
+- Key thật copy từ `docs/MONETIZATION_PLAYBOOK.md` (private) vào `apps/mobile/.env.local` bởi user — KHÔNG commit.
+- Task duy nhất sửa package.json ở layer này (tránh conflict lockfile).

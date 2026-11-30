@@ -208,3 +208,10 @@
 - **Context:** design-spec S1c có card xem trước (tên vị trí, nhiệt độ, cảm giác thực); AC L4-T02 không yêu cầu; card cần gọi API thời tiết từ onboarding (reviewer L4-T02 m1).
 - **Decision:** Hoãn, chưa gán task. Key `onboarding:units.preview` giữ lại chưa dùng. Làm lại khi user mở change request.
 - **Ref:** layer-4-task-02, design-spec S1c
+
+### Decision 35: Replan 2 lane cho team 2 người fullstack
+- **Date:** 2026-11-30 (user duyệt đề xuất `graph`)
+- **Context:** Kế hoạch cũ (16 layer) thiên về 1 người làm: nhiều layer chỉ 1 task, chuỗi phụ thuộc theo tầng kỹ thuật. Team = 2 người, cả hai fullstack (Rust + mobile).
+- **Decision:** Phần còn lại chia lại thành Layer 4–14 (tổng 15 layer, 0–14). Mỗi layer có 2 lane A/B độc lập, không chung file. Chia theo lát dọc tính năng. Thứ tự: core hoàn chỉnh (L4–L5) → nền móng không chặn OQ (L6) → ads ∥ billing (L7–L11) → push (L11–L13) → release (L14). Lane A: billing/VIP end-to-end + push server + audit/store listing. Lane B: ads/analytics + push client + AAB. Dependency trong cùng layer bị cấm (dispatcher chạy song song mọi task của layer), nên bước phụ thuộc được gộp task hoặc dời layer. Q1: gộp cũ L10-T01 + L11-T01 → layer-7-task-01; mọi native deps → layer-7-task-03; G8 → layer-5-task-02; G6 → layer-10-task-01; G7 → layer-13-task-02. Q2: task chỉ mang gate theo layer (layer-7-task-02, layer-11-task-02/03, layer-12-task-01, layer-12-task-03) chạy trước khi OQ chốt, gate cứng giữ nguyên. Q3: lane bị gate chặn → đóng layer một phần, lane kia đi tiếp. Q4: OQ#9 còn mở, phải chốt trước layer-8-task-01. Q5: sinh lại task file theo số mới (Layer 4 giữ số file 03/04/05). Q6: người cố định theo lane. Q7: không gộp L6 vào L5.
+- **Lưu ý ID:** Ref task trong Decision ≤ 34 dùng số cũ. Theo số mới: G8 (decision #32) ở layer-5-task-02; G7 (decision #33) ở layer-13-task-02. Bảng ánh xạ đầy đủ ở `docs/diagrams/layer-plan.md` §3.
+- **Ref:** `docs/diagrams/layer-plan.md`
