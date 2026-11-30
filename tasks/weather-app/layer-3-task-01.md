@@ -28,6 +28,7 @@ Header (☰, ngày giờ theo định dạng + timezone vị trí, tên vị tr�
 - [ ] Hero: đơn vị theo settings (°C/°F); TalkBack đọc "Cao nhất …, thấp nhất …"
 - [ ] AlertCard: fixture có `alerts` → hiện; không → không render
 - [ ] `jest.config.js` transform được `lucide-react-native` (ESM) → test render icon lucide thật KHÔNG cần `jest.mock('lucide-react-native')`; gỡ mock lucide khỏi test của task này (spec-validator L2 F7)
+- [ ] Jest ổn định với cache lạnh (CI): lần chạy đầu sau `pnpm install` mới từng fail 2 test do timeout 5 s mặc định → đặt `testTimeout` hợp lý trong `jest.config.js` (vd 15 s) hoặc tìm nguyên nhân chậm; `pnpm --dir apps/mobile test --clearCache` rồi chạy test 1 lần phải PASS
 
 ## Verify
 - `pnpm --dir apps/mobile typecheck` (web_typecheck)
