@@ -49,5 +49,6 @@ Route `/settings`: nhóm CƠ BẢN (Tự động làm mới → OptionSheet 7 m�
 - `apps/mobile/src/i18n/locales/vi/settings.json`
 
 ## Notes
+- **Residual L2 (F13):** `OptionSheet` yêu cầu `onClose` phải set `visible=false` (nếu không, các lần chọn sau bị bỏ qua). `SegmentedControl` full-width: ô không bằng nhau tuyệt đối (rộng theo nhãn + phần dư) — đã chấp nhận (decision #18). Kiểm layout thật hàng Thông báo + Giao diện ở font scale 1.3 trên emulator nếu có.
 - Hàng bị ẩn sẽ được thêm ở layer-12-task-01 (billing) và layer-13-task-05 (thông báo).
 - **Residual từ layer-1-task-07:** copy chỉ có "1 giờ"; design-spec S6 hiển thị giá trị hiện tại là "Mỗi giờ" → quyết định có cần nhãn giá trị riêng (thêm key en/vi + giữ parity test).

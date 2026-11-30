@@ -28,6 +28,9 @@ none
 - [ ] Drawer chỉ có mục của phase hiện tại (Vị trí, Cài đặt)
 - [ ] Ngôn ngữ `auto`: mock locale máy đổi + AppState active → i18n đổi ngôn ngữ
 - [ ] BannerSlot render đúng 1 lần ở root
+- [ ] Startup gate chờ `useLocationsStore.persist.hasHydrated()` (và settings store) trước khi quyết redirect — không redirect nhầm sang add-location lúc cold start; test (spec-validator L2 F1)
+- [ ] Lúc mở app và mỗi lần AppState → active: gọi `refreshGpsLocation({ askPermission: false })` (không hiện prompt); test với expo-location mock (F1)
+- [ ] Root import `@/i18n` trước khi render — nhãn "Quay lại"/"Thêm" không hiện raw key (F12)
 
 ## Verify
 - `pnpm --dir apps/mobile typecheck` (web_typecheck)

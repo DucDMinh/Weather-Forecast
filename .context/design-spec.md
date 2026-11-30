@@ -237,7 +237,7 @@ Mỗi component: props chính · token · trạng thái · a11y. Tên gợi ý c
 
 ### 4.9 `SegmentedControl`
 - Track `bg.raised`, radius pill, padding 3. Ô chọn: dark Giao diện = nền `accent.sky` + chữ `text.onAccent`; Thông báo MỞ = nền `status.success` + `text.onSuccess`; ô không chọn: nền trong suốt, chữ `text.secondary`/`text.secondaryStrong`. Chữ `label` 13/500.
-- Cao 32 (Thông báo) / 36 (Giao diện) → **vùng chạm mở rộng tới 44** bằng `hitSlop` dọc 6/4.
+- Cao 32 (Thông báo) / 36 (Giao diện) nhìn thấy → **vùng chạm 44**: mỗi ô tự cao 44 dp, track vẽ phía sau, margin âm giữ kích thước layout 32/36 (RN `hitSlop` không vượt bounds parent trên Android — decision #18). Ô rộng theo nhãn + chia phần dư (full-width không bắt buộc bằng nhau).
 - a11y: `radiogroup` + mỗi ô `radio` với `checked`.
 
 ### 4.10 `StatusPill` (BẬT / TẮT, dùng như toggle)
@@ -336,8 +336,8 @@ Mỗi component: props chính · token · trạng thái · a11y. Tên gợi ý c
 
 | Phần tử | Nhìn thấy | Xử lý |
 |---|---|---|
-| `SegmentedControl` Thông báo (TẮT/MỞ) | 32 cao | `hitSlop` dọc 6 → 44 |
-| `SegmentedControl` Giao diện | 36 cao | `hitSlop` dọc 4 → 44 |
+| `SegmentedControl` Thông báo (TẮT/MỞ) | 32 cao | Ô cao 44, track phía sau (decision #18) |
+| `SegmentedControl` Giao diện | 36 cao | Ô cao 44, track phía sau (decision #18) |
 | `StatusPill` BẬT/TẮT | 28 cao | Cả hàng (52) nhận chạm |
 | `PillButton` tonal (07:00, XEM, KHÔI PHỤC, MỞ) | 32 cao | Cả hàng (60) nhận chạm, hoặc `hitSlop` 6 |
 | Link "Thêm", "Khôi phục giao dịch" | chữ 14 | Container min 44 + `hitSlop` ngang 12 |

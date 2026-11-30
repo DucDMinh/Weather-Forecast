@@ -1,6 +1,6 @@
 ---
-spec_version: 1.1.2
-updated_at: 2026-11-29
+spec_version: 1.1.3
+updated_at: 2026-11-30
 source: docs/specs/2026-11-28-weather-app-design.md (Approved 2026-11-28 · Amendment 2026-11-29 approved)
 status: greenfield — chưa có code app
 ---
@@ -174,10 +174,10 @@ Nguồn: §Amendment 2026-11-29.
 
 ### R-30 Weather client & offline
 App gọi `/v1/weather` với lat/lon vị trí + `lang` theo ngôn ngữ app, header `X-Install-Id`; lưu bản mới nhất mỗi vị trí vào storage; convert đơn vị khi render. Nguồn: design §Data Flow, §Error Handling.
-- Mất mạng → hiện cache + banner "Ngoại tuyến — cập nhật lúc HH:MM"; không có cache → màn lỗi + "Thử lại".
+- Mất mạng → hiện cache + banner "Ngoại tuyến — cập nhật lúc HH:MM"; lỗi server (429/5xx) + có cache → hiện cache + banner "Không thể cập nhật — dữ liệu lúc HH:MM" (decision #16); không có cache → màn lỗi + "Thử lại".
 
 ### R-31 Auto-refresh
-Khi app đang mở / quay lại app: dữ liệu cũ hơn chu kỳ cài đặt → tự tải lại. "Tắt" → chỉ làm mới tay. Không chạy nền. Nguồn: design §Màn hình app (Settings), §0.1.
+Khi app đang mở / quay lại app: dữ liệu cũ hơn chu kỳ cài đặt (tính theo `fetched_at` của server, kể cả bản `stale` — decision #17) → tự tải lại. "Tắt" → chỉ làm mới tay. Không chạy nền. Nguồn: design §Màn hình app (Settings), §0.1.
 
 ### R-32 i18n
 9 ngôn ngữ `en, vi, id, hi, zh, ru, ja, pt, es`. Nguồn: design §Architecture, §Testing Strategy.

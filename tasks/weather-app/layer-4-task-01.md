@@ -26,7 +26,9 @@ Ráp Home: pager ngang (mỗi vị trí 1 trang, GPS trước), mỗi trang Scro
 - [ ] Render test (R-21 AC): thứ tự khối đúng; AlertCard chỉ khi có `alerts`; **chỉ 2** link "Thêm" (theo giờ, theo ngày)
 - [ ] Fixture `air: null` → không có khối AQI
 - [ ] Mọi chỉ số đúng đơn vị đang chọn (đổi settings → re-render)
-- [ ] Kéo làm mới → `load(force)`; lỗi khi làm mới + có cache → StatusBanner ngoại tuyến (chuỗi R-30); không cache → StateView + "Thử lại"
+- [ ] Kéo làm mới → `load(force)`; mất mạng + có cache (`status: offline`) → StatusBanner "Ngoại tuyến — cập nhật lúc HH:MM" (R-30); lỗi server 429/5xx + có cache (`status: error`) → StatusBanner copy riêng "Không thể cập nhật — dữ liệu lúc HH:MM" (R-30, decision #16); không cache → StateView + "Thử lại"
+- [ ] Giờ trong banner lấy từ `data.fetched_at` (giờ server lấy dữ liệu, kể cả bản stale)
+- [ ] R-31 tính độ cũ theo `data.fetched_at` của server (decision #17): bản `stale: true` được thử lại sớm, không chờ đủ chu kỳ tính từ lúc app nhận; sửa `shouldRefresh`/`load` trong weather store + test
 - [ ] useAutoRefresh (fake timers + mock AppState): dữ liệu cũ hơn chu kỳ → tải lại khi active; "Tắt" → không tự tải
 - [ ] Vuốt đổi trang → vị trí chọn cập nhật; TalkBack "{tên}, vị trí i trên n"
 
@@ -51,6 +53,11 @@ Ráp Home: pager ngang (mỗi vị trí 1 trang, GPS trước), mỗi trang Scro
 - `apps/mobile/src/features/home/HomeScreen.test.tsx`
 - `apps/mobile/src/i18n/locales/en/home.json`
 - `apps/mobile/src/i18n/locales/vi/home.json`
+- `apps/mobile/src/weather/store.ts`
+- `apps/mobile/src/weather/refreshPolicy.ts`
+- `apps/mobile/src/weather/store.test.ts`
+- `apps/mobile/src/weather/refreshPolicy.test.ts`
 
 ## Notes
+- **Residual L2:** caller phải gọi `load()` lại sau khi đổi ngôn ngữ (store không tự subscribe); `onOpenChange` của OptionSheet có thể emit lặp trong StrictMode → store cờ sheet phải idempotent.
 - Trigger interstitial khi đổi vị trí do logic R-42 (Phase 3) quyết — Home chỉ phát sự kiện, demo không gọi gì.

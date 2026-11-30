@@ -1,7 +1,7 @@
 # Layer plan — Weather App (demo-first)
 
 > Sinh bởi agent `graph` ngày 2026-11-29 từ `SPECIFICATIONS.md` v1.1.1 + design doc (Amendment 2026-11-29) + `.context/design-spec.md`.
-> Task files: `tasks/weather-app/layer-{N}-task-{NN}.md` (70 task, 16 layer).
+> Task files: `tasks/weather-app/layer-{N}-task-{NN}.md` (71 task, 16 layer).
 > **layer-plan diagram HTML skipped** (archify chưa cài: chỉ có `.claude/skills/archify/SKILL.md`, không có `bin/archify.mjs`) → diagram Mermaid dưới đây.
 > Mỗi layer kết thúc bằng **⏸ HUMAN CHECKPOINT**; Layer N+1 chỉ mở khi Layer N PASS review + user duyệt.
 
@@ -14,7 +14,7 @@ flowchart TD
     L1["L1 Foundations<br/>normalizer+fixture provider · cache · rate limit · geo<br/>theme · settings+units · i18n en/vi · api client · TS types · CI (10)"]
     L2["L2 /v1/weather + UI kit + data<br/>route · primitives · feedback · controls · backdrop/glyph<br/>weather store/offline · locations/GPS (8)"]
     L3["L3 Screens<br/>Home khối A/B1/B2/B3 · Chi tiết giờ · Chi tiết ngày<br/>Vị trí · Thêm vị trí · Cài đặt · App shell+drawer (10)"]
-    L4["L4 Home ráp + Onboarding + hướng dẫn demo (3)"]
+    L4["L4 Home ráp + Onboarding + hướng dẫn demo + chống lạm dụng API (4)"]
     L0 --> C0{{"⏸ checkpoint"}} --> L1 --> C1{{"⏸"}} --> L2 --> C2{{"⏸"}} --> L3 --> C3{{"⏸"}} --> L4 --> C4{{"⏸ DEMO: chạy checklist docs/DEMO.md"}}
   end
 

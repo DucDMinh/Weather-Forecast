@@ -26,6 +26,8 @@ Route `/locations`: card "Vị trí hiện tại (GPS)" + danh sách đã lưu (
 - [ ] Chế độ sửa: xoá → store cập nhật; sắp xếp lên/xuống (hoặc kéo) → thứ tự persist
 - [ ] GPS bị từ chối → card GPS hiện hướng dẫn mở quyền (không crash); chưa có vị trí → StateView S11 + nút thêm
 - [ ] Chọn card → `selectLocation` + điều hướng Home
+- [ ] `reverseGeocodeAsync` trong `locations/gps.ts` có timeout (hằng số có tên, vd `GEOCODE_TIMEOUT_MS`) → hết giờ vẫn lưu toạ độ với `name: null`; `refreshGpsLocation` không bao giờ treo; test fake timers (spec-validator L2 F3, decision #19)
+- [ ] Xoá vị trí → dọn entry cache thời tiết tương ứng (weather store); dùng `weatherKey(location)` để dọn, KHÔNG dùng `location.id` (2 hàm làm tròn khác nhau — F9); test (F8)
 
 ## Verify
 - `pnpm --dir apps/mobile typecheck` (web_typecheck)
@@ -47,6 +49,11 @@ Route `/locations`: card "Vị trí hiện tại (GPS)" + danh sách đã lưu (
 - `apps/mobile/src/features/locations/LocationsScreen.test.tsx`
 - `apps/mobile/src/i18n/locales/en/locations.json`
 - `apps/mobile/src/i18n/locales/vi/locations.json`
+- `apps/mobile/src/locations/gps.ts`
+- `apps/mobile/src/locations/gps.test.ts`
+- `apps/mobile/src/weather/store.ts`
+- `apps/mobile/src/weather/store.test.ts`
 
 ## Notes
+- **Residual L2:** UI đọc trạng thái GPS từ store, chỉ dùng kết quả trả về của `refreshGpsLocation` để quyết hiện prompt quyền / link Cài đặt (lần gọi cũ có thể trả kết quả khác store — R2-2). `addLocation` trả `false` khi trùng → UI tự tính id bằng `locationKey` để nhảy tới vị trí có sẵn (S5). Hoàn tác xoá (S4a) cần thêm vào đúng vị trí cũ.
 - Hình thức chế độ sửa là ĐX (design-spec §8) — chọn cách đơn giản nhất đạt a11y.

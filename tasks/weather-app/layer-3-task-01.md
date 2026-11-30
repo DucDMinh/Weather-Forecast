@@ -27,6 +27,7 @@ Header (☰, ngày giờ theo định dạng + timezone vị trí, tên vị tr�
 - [ ] Dòng mưa: 4 câu theo `minutely` (không mưa / bắt đầu / đang mưa tạnh / tiếp tục); chạm → MinutelyChart hiện, chạm lại → ẩn; không `minutely` → không render
 - [ ] Hero: đơn vị theo settings (°C/°F); TalkBack đọc "Cao nhất …, thấp nhất …"
 - [ ] AlertCard: fixture có `alerts` → hiện; không → không render
+- [ ] `jest.config.js` transform được `lucide-react-native` (ESM) → test render icon lucide thật KHÔNG cần `jest.mock('lucide-react-native')`; gỡ mock lucide khỏi test của task này (spec-validator L2 F7)
 
 ## Verify
 - `pnpm --dir apps/mobile typecheck` (web_typecheck)
@@ -49,7 +50,9 @@ Header (☰, ngày giờ theo định dạng + timezone vị trí, tên vị tr�
 - `apps/mobile/src/features/home/blocksA.test.tsx`
 - `apps/mobile/src/i18n/locales/en/home.json`
 - `apps/mobile/src/i18n/locales/vi/home.json`
+- `apps/mobile/jest.config.js`
 
 ## Notes
 - Component nhận data qua props (không tự gọi store) để test thuần và để layer-4-task-01 ráp.
+- **Residual L2 (F7):** các test Layer 2 (`primitives/controls2/feedback.test.tsx`) đang tự mock lucide — sau khi sửa config có thể giữ mock hoặc gỡ dần; task song song khác trong Layer 3 vẫn mock cho tới khi merge.
 - Giới hạn 300 dòng/file, 50 dòng/hàm (project-config ui).

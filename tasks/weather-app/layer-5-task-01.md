@@ -17,6 +17,7 @@ code: none · smoke live: **OQ#3** (đăng ký One Call 3.0 + quota Air Pollutio
 
 ## Dependencies
 - layer-2-task-01 (route + provider trait đã chạy)
+- layer-4-task-04 (chống lạm dụng: trần theo IP + giới hạn cache — phải xong trước khi bật OWM thật, decision #20)
 
 ## Acceptance Criteria
 - [ ] Test wiremock: 2 call song song (đo bằng mock delay); One Call OK + Air 500 → payload `air: null`
@@ -25,6 +26,7 @@ code: none · smoke live: **OQ#3** (đăng ký One Call 3.0 + quota Air Pollutio
 - [ ] Smoke live (chỉ khi OQ#3 xong): 1 request thật trả payload hợp lệ; ghi bằng chứng
 - [ ] Gọi OWM bằng toạ độ đã làm tròn 0.01 và trả `lat`/`lon` đã làm tròn (`normalize.rs` hiện copy lat/lon của OWM — API_SPEC §3.2, spec-validator L1 F2)
 - [ ] Kiểm payload OWM thật: các field int (`humidity`, `clouds`, `visibility`, `wind_deg`) đang là `i64` — nếu OWM trả float thì đổi type/tolerant parse (residual layer-1-task-01)
+- [ ] Message 503 không lộ chi tiết upstream (URL, body, key): route trả message cố định, chi tiết chỉ log (đã redact key) — `routes.rs:129` đang dùng `error.to_string()` (spec-validator L2 F11)
 
 ## Verify
 - `cargo check -p weather-api --all-targets` (api_typecheck)
@@ -44,6 +46,7 @@ code: none · smoke live: **OQ#3** (đăng ký One Call 3.0 + quota Air Pollutio
 - `crates/api/src/weather/provider.rs`
 - `crates/api/src/weather/mod.rs`
 - `crates/api/tests/owm_provider.rs`
+- `crates/api/src/weather/routes.rs`
 
 ## Notes
 - Code + test không cần key; chỉ bước smoke live bị chặn bởi OQ#3.

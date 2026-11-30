@@ -43,6 +43,9 @@ R-42, R-43, R-47
 - `apps/mobile/src/ads/useInterstitialTriggers.ts`
 - `apps/mobile/src/ui/TapGate.tsx`
 - `apps/mobile/src/ads/interstitial.test.ts`
+- `apps/mobile/src/ui/PillButton.tsx`
+- `apps/mobile/src/ui/IconButton.tsx`
 
 ## Notes
-- (none)
+- (none)- **Residual L2 (F5):** `noInterstitial` mới khai báo trên PillButton/IconButton, chưa đọc/chưa truyền xuống — task này nối vào TapGate.
+
