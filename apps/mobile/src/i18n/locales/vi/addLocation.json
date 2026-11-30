@@ -5,5 +5,6 @@
   "countriesHeader": "QUỐC GIA",
   "addCity": "Thêm {{name}}",
   "noResults": "Không tìm thấy “{{query}}”. Thử tên khác hoặc chọn theo quốc gia.",
-  "loadFailed": "Không tải được danh sách."
+  "loadFailed": "Không tải được danh sách.",
+  "noCities": "Chưa có thành phố nào cho quốc gia này."
 }
