@@ -3,7 +3,7 @@
 > **File tự sinh — đừng sửa tay.** Nguồn: `.context/progress.json` (sự thật về trạng thái) + `tasks/weather-app/` + `docs/diagrams/layer-plan.md`.
 > Sinh lại: `node scripts/gen-progress.mjs`. Quy ước cập nhật tiến độ: xem `README.md` § Tiến độ.
 
-- **Task xong:** 24/71
+- **Task xong:** 27/71
 - **Layer đang mở:** 3 / 15 (layer 0–15)
 - Mỗi layer kết thúc bằng checkpoint duyệt; layer N+1 chỉ bắt đầu khi layer N xong + được duyệt.
 
@@ -14,7 +14,7 @@
 | 0 | Scaffold + contract · api skeleton · Expo app · API_SPEC.md (3) | ✅ xong |
 | 1 | Foundations · normalizer+fixture provider · cache · rate limit · geo · theme · settings+units · i18n en/vi · api client · TS types · CI (10) | ✅ xong |
 | 2 | /v1/weather + UI kit + data · route · primitives · feedback · controls · backdrop/glyph · weather store/offline · locations/GPS (8) | ✅ xong |
-| 3 | Screens · Home khối A/B1/B2/B3 · Chi tiết giờ · Chi tiết ngày · Vị trí · Thêm vị trí · Cài đặt · App shell+drawer (10) | 🔄 3/10 ← đang mở |
+| 3 | Screens · Home khối A/B1/B2/B3 · Chi tiết giờ · Chi tiết ngày · Vị trí · Thêm vị trí · Cài đặt · App shell+drawer (10) | 🔄 6/10 ← đang mở |
 | 4 | Home ráp + Onboarding + hướng dẫn demo + chống lạm dụng API (4) | ⏳ chưa làm |
 | 5 | Không chặn OQ · OWM provider thật (smoke: OQ#3) · i18n 7 ngôn ngữ ×3 · policy thuần ads/paywall/external · Postgres + stub (9) | ⏳ chưa làm |
 | 6 | Native monetization foundation (1) · OQ#1 | ⏳ chưa làm |
@@ -64,16 +64,16 @@
 | [layer-2/task-07](../tasks/weather-app/layer-2-task-07.md) | Weather store: tải theo vị trí + cache offline + chính sách tự làm mới | ✅ | STRICT PASS (round 2) | 2026-11-30 |
 | [layer-2/task-08](../tasks/weather-app/layer-2-task-08.md) | Locations store + GPS foreground + geo API client | ✅ | STRICT PASS (round 2) | 2026-11-30 |
 
-## Layer 3 — 🔄 3/10
+## Layer 3 — 🔄 6/10
 
 | Task | Nội dung | Trạng thái | Review | Ngày |
 |---|---|---|---|---|
 | [layer-3/task-01](../tasks/weather-app/layer-3-task-01.md) | Home khối A: HomeHeader, dòng mưa 60' + MinutelyChart, Hero hiện tại, AlertCard | ✅ | STRICT PASS (round 1) | 2026-11-30 |
 | [layer-3/task-02](../tasks/weather-app/layer-3-task-02.md) | Home khối B1: HourlyStrip + DailyList (link "Thêm") | ✅ | NORMAL PASS (round 1) | 2026-11-30 |
 | [layer-3/task-03](../tasks/weather-app/layer-3-task-03.md) | Home khối B2: AqiGauge + DetailList | ✅ | NORMAL PASS (round 1) | 2026-11-30 |
-| [layer-3/task-04](../tasks/weather-app/layer-3-task-04.md) | Home khối B3: SunMoonCard + WindCompass | ⏳ |  |  |
-| [layer-3/task-05](../tasks/weather-app/layer-3-task-05.md) | Màn Chi tiết theo giờ (S8) | ⏳ |  |  |
-| [layer-3/task-06](../tasks/weather-app/layer-3-task-06.md) | Màn Chi tiết theo ngày (S9) | ⏳ |  |  |
+| [layer-3/task-04](../tasks/weather-app/layer-3-task-04.md) | Home khối B3: SunMoonCard + WindCompass | ✅ | NORMAL PASS (round 2) | 2026-11-30 |
+| [layer-3/task-05](../tasks/weather-app/layer-3-task-05.md) | Màn Chi tiết theo giờ (S8) | ✅ | NORMAL PASS (round 1) | 2026-11-30 |
+| [layer-3/task-06](../tasks/weather-app/layer-3-task-06.md) | Màn Chi tiết theo ngày (S9) | ✅ | STRICT PASS (round 1) | 2026-11-30 |
 | [layer-3/task-07](../tasks/weather-app/layer-3-task-07.md) | Màn Vị trí (S4, S4a sửa/xoá/sắp xếp, S4b quyền GPS tắt, S11 chưa có vị trí) | ⏳ |  |  |
 | [layer-3/task-08](../tasks/weather-app/layer-3-task-08.md) | Màn Thêm vị trí (S5): tìm kiếm · Quốc gia → Thành phố | ⏳ |  |  |
 | [layer-3/task-09](../tasks/weather-app/layer-3-task-09.md) | Màn Cài đặt (S6, S6a) — phần demo: tự làm mới, ngôn ngữ, giao diện, đơn vị | ⏳ |  |  |
