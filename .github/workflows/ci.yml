@@ -16,6 +16,24 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
+  # Nhánh dev chia sẻ cho team (model khác) chỉ chứa code + tài liệu dự án.
+  # Fail nếu file workflow/template AI lọt vào (vd lỡ merge staging → dev).
+  no-template:
+    name: dev không chứa template AI
+    if: github.ref_name == 'dev' || github.base_ref == 'dev'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Kiểm tra file template
+        run: |
+          leaked=$(git ls-files | grep -E '^(\.claude/|\.agent/|CLAUDE\.md$|\.devops/|\.template-sync\.json$|\.worktrees/|spec/changes/|spec/test-scope/|\.context/(project-config|session-policy|runs/|review-reports/))' || true)
+          if [ -n "$leaked" ]; then
+            echo "::error::Template AI lọt vào dev — không merge staging trực tiếp vào dev (dùng sync-dev.sh export):"
+            echo "$leaked"
+            exit 1
+          fi
+          echo "OK: không có file template"
+
   api:
     name: api (fmt + clippy + check + test + docker)
     runs-on: ubuntu-latest
