@@ -25,6 +25,7 @@ Startup: billing connect + products (≤ 15 s) → reconcile → launch paywall 
 - [ ] Jest: VIP → không banner/interstitial ngay sau verify
 - [ ] Manual (Play license test account): mua / restore / cài lại / huỷ / pending pass (R-50 AC) — ghi bằng chứng
 
+- [ ] **G6 (spec-validator L3):** nối `onOpenChange` của mọi OptionSheet (S6 Cài đặt…) vào cờ `sheetOpen` của UI store (idempotent với StrictMode) để never-when R-44 nhận biết sheet đang mở — test
 ## Verify
 - `pnpm --dir apps/mobile typecheck` (web_typecheck)
 - `pnpm --dir apps/mobile lint` (web_lint)

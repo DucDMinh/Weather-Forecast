@@ -132,3 +132,73 @@
 - **Context:** Install id do client chọn → xoay id né rate limit; cache server + map rate limit không evict (reviewer L2-T01 MINOR-1, spec-validator L2 F4).
 - **Decision:** Thêm layer-4-task-04: trần theo IP + giới hạn kích thước cache/map; layer-5-task-01 phụ thuộc task này.
 - **Ref:** layer-4-task-04, layer-5-task-01, R-04
+
+### Decision 21: Jest dùng bản CommonJS của lucide-react-native thay vì transform ESM
+- **Date:** 2026-11-30 (reviewer L3-T01 chấp nhận, user duyệt wave 1)
+- **Context:** AC5 L3-T01 yêu cầu Jest render icon lucide thật; transform bản ESM (~5k file icon) làm suite cold cache 187 s thay vì ~25 s, phá AC6.
+- **Decision:** `jest.config.js` map `^lucide-react-native$` và `^lucide-react-native/icons/(.*)$` sang `dist/cjs` của package (+ `testTimeout: 15000` cho cold cache). Icon thật vẫn render, không cần `jest.mock`.
+- **Ref:** layer-3-task-01, apps/mobile/jest.config.js
+
+### Decision 22: Khối AQI — ngưỡng màu theo bảng OWM, ẩn khi aqi ngoài 1–5
+- **Date:** 2026-11-30 (reviewer L3-T03 chấp nhận, user duyệt wave 1)
+- **Context:** design-spec §4.17 không quy định ngưỡng màu từng chất; spec chỉ nói ẩn khi `air: null`.
+- **Decision:** Ngưỡng thanh chất theo bảng OWM Air Pollution (PM2.5 10/25/50/75; PM10 20/50/100/200; O₃ 60/100/140/180; NO₂ 40/70/150/200, cận dưới `>=`). Ẩn cả khối (kèm header) khi `air` null hoặc `aqi` thiếu/ngoài 1–5. Mức UV tính trên số đã làm tròn. Màu AQI mức 4–5 vẫn là ĐX chưa duyệt.
+- **Ref:** layer-3-task-03, design-spec §4.17, §8
+
+### Decision 23: La bàn gió và pha trăng
+- **Date:** 2026-11-30 (reviewer L3-T04 chấp nhận, user duyệt wave 2)
+- **Decision:** Kim la bàn bất đối xứng, đầu chỉ hướng gió THỔI TỪ (quy ước khí tượng, khớp "Hướng {deg}° · {tên}"). Tên pha trăng làm tròn về 1/8 gần nhất (`Math.round(phase*8) % 8`). Glyph trăng vẽ theo bán cầu Bắc. Ngoài giờ mọc–lặn ẩn chấm + cung đã đi, giữ cung nét đứt.
+- **Ref:** layer-3-task-04, decisions #15
+
+### Decision 24: Màn chi tiết theo ngày (S9) — tab đầu "Hôm nay", summary chỉ tiếng Anh
+- **Date:** 2026-11-30 (reviewer L3-T06 chấp nhận, user duyệt wave 2; tab 0 cần design xác nhận)
+- **Decision:** Tab 0 hiện "Hôm nay"/"Today" (khớp hàng đầu DailyList ở Home) thay vì thứ + ngày. `summary` của OWM chỉ hiện khi ngôn ngữ app đã resolve = en. DetailRow tách ra `src/ui/DetailRow.tsx` dùng chung Home + S9.
+- **Ref:** layer-3-task-06, design-spec S9
+
+### Decision 25: Màn Vị trí (S4) — sắp xếp bằng nút, xoá cache sau cửa sổ hoàn tác
+- **Date:** 2026-11-30 (reviewer L3-T07 chấp nhận, user duyệt wave 3)
+- **Decision:** Sắp xếp bằng nút Lên/Xuống (AC cho phép, dễ truy cập hơn kéo). Xoá vị trí chỉ dọn cache thời tiết khi lần xoá thành chính thức (hết 5 s / lần xoá khác / rời màn); Hoàn tác giữ cache. Nút xoá chưa dùng `status.danger` vì `IconButton` chưa có prop màu (lệch design-spec S4a, chờ task thêm prop).
+- **Ref:** layer-3-task-07, design-spec S4a
+
+### Decision 26: Cài đặt — nhãn tự làm mới, một nơi áp ngôn ngữ
+- **Date:** 2026-11-30 (reviewer L3-T09/T10 chấp nhận, user duyệt wave 3–4)
+- **Decision:** Hàng "Tự động làm mới" hiện nhãn lựa chọn ("1 giờ") thay vì "Mỗi giờ" của mockup (không thêm key). Ngôn ngữ chỉ được áp ở root (`useAppLanguage`, cả khi "Tự động" theo máy lúc AppState active); SettingsScreen chỉ gọi `setLanguage`.
+- **Ref:** layer-3-task-09, layer-3-task-10
+
+### Decision 27: Cổng khởi động ở `(drawer)/_layout`, xoá `app/index.tsx`
+- **Date:** 2026-11-30 (reviewer L3-T10 chấp nhận, user duyệt wave 4)
+- **Context:** `app/index.tsx` và `app/(drawer)/index.tsx` cùng resolve `/` → redirect về Home tự lặp.
+- **Decision:** Xoá `app/index.tsx`; gate `<Redirect>` (onboarding → add-location → Home) đặt ở `(drawer)/_layout.tsx`, chạy sau khi settings + locations store hydrate. Gate chỉ phủ `/` — deep link thẳng vào màn khác bỏ qua onboarding (residual). Header drawer "{vị trí} · {nhiệt độ}" hoãn sang layer-4-task-01; header mặc định 'Home' là tạm.
+- **Ref:** layer-3-task-10
+
+### Decision 28: Đọc storage lỗi → hydrate mặc định (residual m6 chấp nhận)
+- **Date:** 2026-11-30 (user chọn "ghi residual")
+- **Context:** zustand 5.1.0 không set `hasHydrated` khi đọc lỗi → màn trắng vĩnh viễn (reviewer L3-T10 M1).
+- **Decision:** `createSafeJSONStorage`: đọc lỗi (AsyncStorage reject / JSON hỏng) → `console.warn` + coi như không có dữ liệu. **Residual chấp nhận:** lỗi đọc thoáng qua → app mở mặc định, lần ghi đầu (GPS refresh lúc mở app) đè dữ liệu cũ → có thể mất danh sách vị trí. Xử lý sau nếu gặp thực tế.
+- **Ref:** layer-3-task-10, apps/mobile/src/storage/safeJsonStorage.ts
+
+### Decision 29: Helper định dạng dùng chung nằm ở `@/weather/format`
+- **Date:** 2026-11-30 (user yêu cầu tại checkpoint wave 2)
+- **Decision:** Helper thuần dùng ≥2 nơi (compassPoint, formatHourLabel, popPercent, locationWeekday, formatShortDate, uvLevel, formatWindSpeed, formatDegrees) đặt ở `src/weather/format.ts`; component dùng chung ở `src/ui/`. Helper chỉ 1 nơi dùng giữ tại component.
+- **Ref:** layer-3-task-11
+
+### Decision 30: Chưa có vị trí → Home hiện S11, không ép sang S5
+- **Date:** 2026-11-30 (user duyệt checkpoint Layer 3, Q1)
+- **Context:** Gate L3-T10 redirect `/add-location` khi chưa có vị trí; Back ở S5 gọi `replace('/')` → bị redirect lại S5 → kẹt, không vào được drawer/Cài đặt (spec-validator L3 G2).
+- **Decision:** Đúng design S11: khi chưa có vị trí, Home hiện trạng thái S11 (StateView + "CHỌN THÀNH PHỐ"), drawer/Cài đặt vẫn dùng được; gate không redirect sang add-location nữa.
+- **Ref:** layer-4-task-01, design-spec S11
+
+### Decision 31: Chạm hàng ngày ở Home mở S9 đúng ngày
+- **Date:** 2026-11-30 (user duyệt, Q2)
+- **Decision:** DailyRow bấm được → `/daily?day={index}`; S9 đã hỗ trợ tham số `day`.
+- **Ref:** layer-4-task-01, design-spec S9
+
+### Decision 32: Số thập phân theo locale làm sau demo
+- **Date:** 2026-11-30 (user duyệt, Q3)
+- **Decision:** Demo chấp nhận "4.2"; định dạng số theo ngôn ngữ app (vi "4,2") làm ở layer-5-task-02.
+- **Ref:** layer-5-task-02
+
+### Decision 33: Deep link bỏ qua onboarding — chấp nhận tạm
+- **Date:** 2026-11-30 (user duyệt, Q4)
+- **Decision:** Gate chỉ phủ `/`; chưa có deep link thật nên chấp nhận. Khi có deep link từ push (layer-13-task-04), mọi route phải qua gate.
+- **Ref:** layer-4-task-02, layer-13-task-04

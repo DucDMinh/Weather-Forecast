@@ -23,6 +23,7 @@ Dịch toàn bộ namespace demo (14 namespace) sang id, hi, zh từ bản en, �
 - [ ] Placeholder `{{…}}` giữ nguyên; chuỗi R-30 giữ dấu gạch dài; chữ हिन्दी lineHeight ≥ 1.35 (nếu hi trong nhóm) — kiểm trên 1 màn
 - [ ] Không dịch tên riêng/đơn vị (°C, hPa…)
 
+- [ ] **G8 (spec-validator L3), decision #32:** số thập phân theo locale ngôn ngữ app (vi "4,2 km", en "4.2 km") qua 1 helper trong `@/weather/format`/`units`, áp mọi chỗ hiển thị số thập phân (DetailList, RainNowcast, S8/S9, WindCompass…) — test en/vi
 ## Verify
 - `pnpm --dir apps/mobile typecheck` (web_typecheck)
 - `pnpm --dir apps/mobile lint` (web_lint)

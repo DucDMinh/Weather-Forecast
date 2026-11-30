@@ -28,6 +28,7 @@ Route `/onboarding` (S1, S1b, S1c + ProgressSteps): (1) Ngôn ngữ — mục đ
 - [ ] Mock region `US` → °F chọn sẵn; region khác → °C
 - [ ] Hoàn tất → `onboardingDone=true`; mở lại app vào thẳng Home (R-20 AC)
 
+- [ ] Ghi chú (spec-validator L3), decision #33: gate chỉ phủ `/`; deep link thẳng vào màn khác bỏ qua onboarding được CHẤP NHẬN tạm — KHÔNG chặn ở task này (chủ: layer-13-task-04).
 ## Verify
 - `pnpm --dir apps/mobile typecheck` (web_typecheck)
 - `pnpm --dir apps/mobile lint` (web_lint)

@@ -24,6 +24,7 @@ BannerHost dùng adsService + bannerPolicy: 1 banner ở root, collapse (cao 0, 
 - [ ] Jest: bàn phím mở → collapse, không unmount
 - [ ] Jest banner policy tích hợp (R-41 AC)
 
+- [ ] **G15 (spec-validator L3):** BannerHost cộng inset đáy (safe area) — nội dung/snackbar không bị banner hay thanh điều hướng che (design-spec §0.4) — test
 ## Verify
 - `pnpm --dir apps/mobile typecheck` (web_typecheck)
 - `pnpm --dir apps/mobile lint` (web_lint)

@@ -22,6 +22,7 @@ Cài @react-native-firebase/messaging; `push.ts`: xin quyền, lấy token, `PUT
 - [ ] Jest (mock): bật → quyền → token → PUT đúng payload; tắt → DELETE
 - [ ] Từ chối quyền → không PUT, trả trạng thái để UI hiện hàng "MỞ cài đặt"
 
+- [ ] **G7 (spec-validator L3), decision #33:** khi có deep link thật (mở từ push), mọi route đi qua cổng onboarding/hydrate (deep link không bỏ qua onboarding) — test
 ## Verify
 - `pnpm --dir apps/mobile install --frozen-lockfile` (install, vì task đổi package.json/lockfile)
 - `pnpm --dir apps/mobile typecheck` (web_typecheck)
