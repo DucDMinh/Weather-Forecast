@@ -1,0 +1,40 @@
+{
+  "openMenu": "Open menu",
+  "closeMenu": "Close menu",
+  "addLocation": "Add location",
+  "headerDateLine": "{{date}} · {{time}} · Updated {{updated}}",
+  "headerA11y": "{{name}}, location {{index}} of {{total}}",
+  "section": {
+    "hourly": "Hourly forecast",
+    "daily": "Daily forecast",
+    "airQuality": "Air quality",
+    "details": "Details",
+    "sunMoon": "Sun & Moon",
+    "windPressure": "Wind & Pressure"
+  },
+  "hero": {
+    "high": "↑ {{temp}}",
+    "low": "↓ {{temp}}",
+    "feelsLike": "Feels like {{temp}}",
+    "highLowA11y": "High {{high}}, low {{low}}"
+  },
+  "alerts": {
+    "period": "{{sender}} · {{start}} to {{end}}",
+    "moreAlerts": "+{{count}} more"
+  },
+  "offline": {
+    "banner": "Offline — updated {{time}}",
+    "title": "Showing the latest saved forecast.",
+    "body": "Connect to the internet to get the latest weather and alerts."
+  },
+  "noLocation": {
+    "title": "No location selected",
+    "body": "Location permission is off and you haven't saved any cities.",
+    "enableTitle": "Turn on location",
+    "enableBody": "Allow access while using the app to see the weather where you are.",
+    "enableCta": "Allow location access",
+    "pickTitle": "Or choose a city yourself",
+    "pickBody": "Browse countries and cities to add your first location.",
+    "pickCta": "CHOOSE A CITY"
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "title": "Dự báo theo giờ",
+  "cardHeader": "{{date}} · {{time}}",
+  "tabA11y": "{{time}}, {{temp}}, {{condition}}"
+}

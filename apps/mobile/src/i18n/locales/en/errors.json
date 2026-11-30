@@ -1,0 +1,22 @@
+{
+  "noSavedDataOverline": "NO SAVED DATA",
+  "connectionStatus": "Connection status",
+  "connectionOffline": "Not connected",
+  "savedLocationsHint": "You can still view your saved locations.",
+  "noConnection": {
+    "title": "No network connection",
+    "body": "Connect to the internet and try again."
+  },
+  "upstreamUnavailable": {
+    "title": "Couldn't load the forecast",
+    "body": "The weather service is temporarily unavailable. Try again in a few minutes."
+  },
+  "rateLimited": {
+    "title": "You're refreshing a bit fast",
+    "body": "Wait a moment and try again."
+  },
+  "generic": {
+    "title": "Couldn't load the forecast",
+    "body": "Something went wrong. Please try again."
+  }
+}

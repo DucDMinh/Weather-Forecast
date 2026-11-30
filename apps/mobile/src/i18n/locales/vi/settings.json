@@ -1,0 +1,66 @@
+{
+  "title": "Cài đặt",
+  "section": {
+    "basics": "CƠ BẢN",
+    "units": "ĐƠN VỊ",
+    "other": "KHÁC"
+  },
+  "notifications": {
+    "label": "Thông báo",
+    "subtitle": "Hiện thông báo trên thanh trạng thái",
+    "permissionDenied": "Bạn đã tắt quyền thông báo của app",
+    "dailySummary": "Tóm tắt hàng ngày",
+    "dailySummarySubtitle": "Bản tin sáng theo giờ bạn chọn",
+    "rainAlert": "Cảnh báo mưa",
+    "rainAlertSubtitle": "Mưa trong 1-2 giờ tới",
+    "severeAlert": "Cảnh báo nguy hiểm",
+    "severeAlertSubtitle": "Cảnh báo chính thức về thời tiết xấu"
+  },
+  "autoRefresh": {
+    "label": "Tự động làm mới",
+    "subtitle": "Chỉ khi app đang mở hoặc khi bạn quay lại",
+    "option": {
+      "off": "Tắt",
+      "30m": "30 phút",
+      "1h": "1 giờ",
+      "3h": "3 giờ",
+      "6h": "6 giờ",
+      "12h": "12 giờ",
+      "1d": "1 ngày"
+    }
+  },
+  "language": {
+    "label": "Ngôn ngữ",
+    "auto": "Tự động",
+    "autoSubtitle": "Tự động · theo ngôn ngữ máy ({{name}})"
+  },
+  "theme": {
+    "label": "Giao diện",
+    "system": "Theo hệ thống",
+    "light": "Sáng",
+    "dark": "Tối"
+  },
+  "unitRow": {
+    "temperature": "Nhiệt độ",
+    "timeFormat": "Định dạng giờ",
+    "dateFormat": "Định dạng ngày",
+    "precipitation": "Lượng mưa",
+    "windSpeed": "Tốc độ gió",
+    "pressure": "Áp suất",
+    "visibility": "Tầm nhìn"
+  },
+  "other": {
+    "removeAds": "Gỡ quảng cáo",
+    "removeAdsSubtitle": "Ủng hộ nhà phát triển",
+    "yourPlan": "Gói của bạn",
+    "restore": "Khôi phục giao dịch",
+    "restoreSubtitle": "Lấy lại gói bạn đã mua",
+    "restoreButton": "KHÔI PHỤC",
+    "restored": "Đã khôi phục gói",
+    "restoreNotFound": "Không tìm thấy gói đã mua",
+    "adPrivacy": "Lựa chọn quyền riêng tư quảng cáo",
+    "adPrivacySubtitle": "Chỉ có ở khu vực GDPR",
+    "legal": "Điều khoản & Quyền riêng tư",
+    "legalSubtitle": "Thông tin pháp lý"
+  }
+}

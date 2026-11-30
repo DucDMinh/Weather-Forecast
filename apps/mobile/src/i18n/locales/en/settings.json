@@ -1,0 +1,66 @@
+{
+  "title": "Settings",
+  "section": {
+    "basics": "BASICS",
+    "units": "UNITS",
+    "other": "OTHER"
+  },
+  "notifications": {
+    "label": "Notifications",
+    "subtitle": "Show notifications in the status bar",
+    "permissionDenied": "You turned off notifications for this app",
+    "dailySummary": "Daily summary",
+    "dailySummarySubtitle": "Morning briefing at the time you choose",
+    "rainAlert": "Rain alert",
+    "rainAlertSubtitle": "Rain in the next 1-2 hours",
+    "severeAlert": "Severe weather alert",
+    "severeAlertSubtitle": "Official warnings about bad weather"
+  },
+  "autoRefresh": {
+    "label": "Auto refresh",
+    "subtitle": "Only while the app is open or when you come back",
+    "option": {
+      "off": "Off",
+      "30m": "30 minutes",
+      "1h": "1 hour",
+      "3h": "3 hours",
+      "6h": "6 hours",
+      "12h": "12 hours",
+      "1d": "1 day"
+    }
+  },
+  "language": {
+    "label": "Language",
+    "auto": "Auto",
+    "autoSubtitle": "Auto · follows device language ({{name}})"
+  },
+  "theme": {
+    "label": "Appearance",
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark"
+  },
+  "unitRow": {
+    "temperature": "Temperature",
+    "timeFormat": "Time format",
+    "dateFormat": "Date format",
+    "precipitation": "Precipitation",
+    "windSpeed": "Wind speed",
+    "pressure": "Pressure",
+    "visibility": "Visibility"
+  },
+  "other": {
+    "removeAds": "Remove ads",
+    "removeAdsSubtitle": "Support the developer",
+    "yourPlan": "Your plan",
+    "restore": "Restore purchases",
+    "restoreSubtitle": "Get back a plan you already bought",
+    "restoreButton": "RESTORE",
+    "restored": "Plan restored",
+    "restoreNotFound": "No purchased plan found",
+    "adPrivacy": "Ad privacy choices",
+    "adPrivacySubtitle": "Only in GDPR regions",
+    "legal": "Terms & Privacy",
+    "legalSubtitle": "Legal information"
+  }
+}

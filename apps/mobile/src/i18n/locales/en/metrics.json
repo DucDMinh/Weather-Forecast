@@ -1,0 +1,55 @@
+{
+  "feelsLike": "Feels like",
+  "humidity": "Humidity",
+  "uvIndex": "UV index",
+  "uvValue": "{{index}} · {{level}}",
+  "uvLevel": {
+    "low": "Low",
+    "moderate": "Moderate",
+    "high": "High",
+    "veryHigh": "Very high",
+    "extreme": "Extreme"
+  },
+  "visibility": "Visibility",
+  "dewPoint": "Dew point",
+  "cloudCover": "Cloud cover",
+  "wind": "Wind",
+  "windSpeed": "Wind speed",
+  "windGust": "Wind gust",
+  "windDirection": "Wind direction",
+  "windDirectionValue": "{{degrees}}° · {{direction}}",
+  "windHeading": "Direction {{degrees}}° · {{direction}}",
+  "pressure": "Pressure",
+  "chanceOfRain": "Chance of rain",
+  "rain": "Rain",
+  "snow": "Snow",
+  "direction": {
+    "N": "North",
+    "NE": "Northeast",
+    "E": "East",
+    "SE": "Southeast",
+    "S": "South",
+    "SW": "Southwest",
+    "W": "West",
+    "NW": "Northwest"
+  },
+  "compass": {
+    "N": "N",
+    "E": "E",
+    "S": "S",
+    "W": "W"
+  },
+  "aqi": {
+    "title": "Air quality",
+    "outOf": "/ 5",
+    "level": {
+      "1": "Good",
+      "2": "Fair",
+      "3": "Moderate",
+      "4": "Poor",
+      "5": "Very poor"
+    },
+    "scaleNote": "µg/m³ · OWM scale 1-5",
+    "a11ySummary": "Air quality {{index}} out of 5, {{level}}"
+  }
+}

@@ -1,0 +1,46 @@
+# Task 01: BannerHost thật thay ruột BannerSlot
+
+## Layer
+8
+
+## Type
+build (initial)
+
+## Requirements
+R-41, R-47
+
+## OQ Gate
+**OQ#1**
+
+## Description
+BannerHost dùng adsService + bannerPolicy: 1 banner ở root, collapse (cao 0, `autoRefresh=false`) thay vì unmount ở paywall/consent/bàn phím/full-screen ad; chỉ chiếm chỗ sau `onAdLoaded` đầu tiên; unmount chỉ khi VIP/ads off.
+
+## Dependencies
+- layer-7-task-01 (adsService, adsStore)
+- layer-5-task-06 (bannerPolicy)
+
+## Acceptance Criteria
+- [ ] Jest: banner không làm nhảy layout trước `onAdLoaded`
+- [ ] Jest: bàn phím mở → collapse, không unmount
+- [ ] Jest banner policy tích hợp (R-41 AC)
+
+## Verify
+- `pnpm --dir apps/mobile typecheck` (web_typecheck)
+- `pnpm --dir apps/mobile lint` (web_lint)
+- `pnpm --dir apps/mobile test` (phần pnpm của test_command)
+- Sau merge layer: dispatcher chạy đủ `test_command` = `cargo test -p weather-api && pnpm --dir apps/mobile test`
+
+## DoD (Definition of Done)
+- [ ] Code written (chỉ trong scope)
+- [ ] Tests added + pass
+- [ ] Check commands pass (theo `.context/project-config.md` — xem mục Verify)
+- [ ] Reviewer độc lập PASS
+- [ ] committed
+
+## Files to Create/Modify
+- `apps/mobile/src/ads/BannerHost.tsx`
+- `apps/mobile/src/ui/BannerSlot.tsx`
+- `apps/mobile/src/ads/BannerHost.test.tsx`
+
+## Notes
+- (none)

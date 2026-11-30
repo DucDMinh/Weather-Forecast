@@ -1,0 +1,6 @@
+1581130	Hanoi	Hanoi	Ha Noi,Hanoi,Hà Nội	21.0245	105.84117	P	PPLC	VN		44				8053663		14	Asia/Bangkok	2024-01-01
+1566083	Ho Chi Minh City	Ho Chi Minh City	Saigon,Thanh pho Ho Chi Minh	10.82302	106.62965	P	PPLA	VN		20				8993082		10	Asia/Ho_Chi_Minh	2024-01-01
+1581298	Haiphong	Haiphong	Hai Phong,Hải Phòng	20.86481	106.68345	P	PPLA	VN		13				2103500		4	Asia/Bangkok	2024-01-01
+3448439	São Paulo	Sao Paulo	Sao Paulo,San Pablo	-23.5475	-46.63611	P	PPLA	BR		27				12400232	769	761	America/Sao_Paulo	2024-01-01
+2911298	Hamburg	Hamburg	Hambourg,Amburgo	53.55073	9.99302	P	PPLA	DE		04				1845229		6	Europe/Berlin	2024-01-01
+1850147	Tokyo	Tokyo	Tokio,Tōkyō	35.6895	139.69171	P	PPLC	JP		40				8336599		44	Asia/Tokyo	2024-01-01

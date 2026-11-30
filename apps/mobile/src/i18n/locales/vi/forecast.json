@@ -1,0 +1,16 @@
+{
+  "rainLine": {
+    "none": "Không có mưa trong 60 phút tới",
+    "startsAt": "Mưa bắt đầu khoảng {{time}}",
+    "stopsAt": "Đang mưa, tạnh khoảng {{time}}",
+    "continues": "Mưa tiếp tục trong 60 phút tới"
+  },
+  "minutely": {
+    "axisNow": "Bây giờ",
+    "axisMinutes": "+{{minutes}} phút",
+    "a11ySummary": "Mưa từ {{start}} đến {{end}}, mạnh nhất {{amount}}"
+  },
+  "hourlyColumnA11y": "{{time}}, {{temp}}, {{condition}}, khả năng mưa {{pop}}",
+  "dailyPrecip": "{{pop}} · {{amount}}",
+  "highLow": "{{high}} / {{low}}"
+}

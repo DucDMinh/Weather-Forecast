@@ -1,0 +1,42 @@
+# Rust
+/target
+/.claude/tooling/opencode-tools/target
+
+# GeoNames data (downloaded by crates/api/scripts/fetch-geonames.sh — decisions #3)
+/crates/api/data/
+**/*.rs.bk
+Cargo.lock.orig
+
+# Keep Cargo.lock for the binary workspace (reproducible tooling builds)
+# (not ignored on purpose)
+
+# Editor / OS
+.DS_Store
+*.swp
+.idea/
+.vscode/
+
+# Workflow runtime (per-project, not template-owned)
+/.context/runs/
+/.context/review-reports/
+
+# Claude Code — override cá nhân + worktree của dispatcher
+/.claude/settings.local.json
+/.worktrees/
+
+# Secrets — KHÔNG commit (playbook chứa key thật: AppLovin/Adjust/Play IDs)
+.env
+.env.*
+!.env.example
+/docs/MONETIZATION_PLAYBOOK.md
+google-services.json
+*.keystore
+*.jks
+play-service-account*.json
+
+# Expo / React Native (apps/mobile)
+node_modules/
+apps/mobile/.expo/
+apps/mobile/android/
+apps/mobile/ios/
+apps/mobile/dist/

@@ -1,0 +1,9 @@
+{
+  "title": "Add location",
+  "searchPlaceholder": "Search for a city",
+  "clearSearch": "Clear search",
+  "countriesHeader": "COUNTRIES",
+  "addCity": "Add {{name}}",
+  "noResults": "No results for “{{query}}”. Try another name or browse by country.",
+  "loadFailed": "Couldn't load the list."
+}

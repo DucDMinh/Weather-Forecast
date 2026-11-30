@@ -1,0 +1,23 @@
+# dependencies
+node_modules/
+
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# generated native folders (Continuous Native Generation)
+/android
+/ios
+.kotlin/
+
+# Metro
+.metro-health-check*
+
+# local env files (secrets) — only .env.example is committed
+.env
+.env*.local
+
+# typescript
+*.tsbuildinfo

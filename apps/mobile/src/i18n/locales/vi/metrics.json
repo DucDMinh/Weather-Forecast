@@ -1,0 +1,55 @@
+{
+  "feelsLike": "Cảm giác thực",
+  "humidity": "Độ ẩm",
+  "uvIndex": "Chỉ số UV",
+  "uvValue": "{{index}} · {{level}}",
+  "uvLevel": {
+    "low": "Thấp",
+    "moderate": "Trung bình",
+    "high": "Cao",
+    "veryHigh": "Rất cao",
+    "extreme": "Cực cao"
+  },
+  "visibility": "Tầm nhìn",
+  "dewPoint": "Điểm sương",
+  "cloudCover": "Mây che phủ",
+  "wind": "Gió",
+  "windSpeed": "Tốc độ gió",
+  "windGust": "Gió giật",
+  "windDirection": "Hướng gió",
+  "windDirectionValue": "{{degrees}}° · {{direction}}",
+  "windHeading": "Hướng {{degrees}}° · {{direction}}",
+  "pressure": "Áp suất",
+  "chanceOfRain": "Xác suất mưa",
+  "rain": "Lượng mưa",
+  "snow": "Tuyết",
+  "direction": {
+    "N": "Bắc",
+    "NE": "Đông Bắc",
+    "E": "Đông",
+    "SE": "Đông Nam",
+    "S": "Nam",
+    "SW": "Tây Nam",
+    "W": "Tây",
+    "NW": "Tây Bắc"
+  },
+  "compass": {
+    "N": "B",
+    "E": "Đ",
+    "S": "N",
+    "W": "T"
+  },
+  "aqi": {
+    "title": "Chất lượng không khí",
+    "outOf": "/ 5",
+    "level": {
+      "1": "Tốt",
+      "2": "Khá",
+      "3": "Trung bình",
+      "4": "Kém",
+      "5": "Rất kém"
+    },
+    "scaleNote": "µg/m³ · thang OWM 1-5",
+    "a11ySummary": "Chất lượng không khí {{index}} trên 5, {{level}}"
+  }
+}

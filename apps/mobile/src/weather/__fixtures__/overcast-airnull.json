@@ -1,0 +1,115 @@
+{
+  "lat": 51.51,
+  "lon": -0.13,
+  "timezone": "Europe/London",
+  "timezone_offset": 0,
+  "fetched_at": 1795950120,
+  "stale": true,
+  "current": {
+    "dt": 1795950000,
+    "sunrise": 1795938000,
+    "sunset": 1795967700,
+    "temp": 7.4,
+    "feels_like": 4.9,
+    "pressure": 1021,
+    "humidity": 91,
+    "dew_point": 6.0,
+    "uvi": 0.3,
+    "clouds": 100,
+    "visibility": 4200,
+    "wind_speed": 3.9,
+    "wind_deg": 250,
+    "wind_gust": 7.2,
+    "weather": [
+      { "id": 804, "main": "Clouds", "description": "overcast clouds", "icon": "04d" }
+    ]
+  },
+  "minutely": [],
+  "hourly": [
+    {
+      "dt": 1795950000,
+      "temp": 7.4,
+      "feels_like": 4.9,
+      "pressure": 1021,
+      "humidity": 91,
+      "dew_point": 6.0,
+      "uvi": 0.3,
+      "clouds": 100,
+      "visibility": 4200,
+      "wind_speed": 3.9,
+      "wind_deg": 250,
+      "wind_gust": 7.2,
+      "pop": 0.12,
+      "weather": [
+        { "id": 804, "main": "Clouds", "description": "overcast clouds", "icon": "04d" }
+      ]
+    },
+    {
+      "dt": 1795953600,
+      "temp": 7.9,
+      "feels_like": 5.6,
+      "pressure": 1021,
+      "humidity": 89,
+      "dew_point": 6.2,
+      "uvi": 0.4,
+      "clouds": 100,
+      "visibility": 3000,
+      "wind_speed": 3.5,
+      "wind_deg": 245,
+      "pop": 0.18,
+      "weather": [
+        { "id": 741, "main": "Fog", "description": "fog", "icon": "50d" }
+      ]
+    }
+  ],
+  "daily": [
+    {
+      "dt": 1795953600,
+      "sunrise": 1795938000,
+      "sunset": 1795967700,
+      "moonrise": 1795980600,
+      "moonset": 1795951800,
+      "moon_phase": 0.62,
+      "summary": "Expect a day of overcast clouds with fog in the morning",
+      "temp": { "morn": 5.2, "day": 8.1, "eve": 6.9, "night": 5.8, "min": 4.7, "max": 8.6 },
+      "feels_like": { "morn": 2.6, "day": 5.9, "eve": 4.4, "night": 3.1 },
+      "pressure": 1021,
+      "humidity": 90,
+      "dew_point": 5.9,
+      "wind_speed": 4.1,
+      "wind_deg": 248,
+      "wind_gust": 8.3,
+      "clouds": 100,
+      "pop": 0.2,
+      "uvi": 0.5,
+      "weather": [
+        { "id": 804, "main": "Clouds", "description": "overcast clouds", "icon": "04d" }
+      ]
+    },
+    {
+      "dt": 1796040000,
+      "sunrise": 1796024460,
+      "sunset": 1796054040,
+      "moonrise": 1796070600,
+      "moonset": 1796040600,
+      "moon_phase": 0.66,
+      "summary": "There will be partly cloudy today",
+      "temp": { "morn": 4.9, "day": 9.0, "eve": 7.2, "night": 5.5, "min": 4.3, "max": 9.4 },
+      "feels_like": { "morn": 2.1, "day": 7.0, "eve": 5.1, "night": 2.9 },
+      "pressure": 1023,
+      "humidity": 84,
+      "dew_point": 5.1,
+      "wind_speed": 3.6,
+      "wind_deg": 260,
+      "wind_gust": 7.0,
+      "clouds": 65,
+      "pop": 0.1,
+      "uvi": 0.7,
+      "weather": [
+        { "id": 803, "main": "Clouds", "description": "broken clouds", "icon": "04d" }
+      ]
+    }
+  ],
+  "alerts": [],
+  "air": null
+}
