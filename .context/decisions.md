@@ -202,3 +202,9 @@
 - **Date:** 2026-11-30 (user duyệt, Q4)
 - **Decision:** Gate chỉ phủ `/`; chưa có deep link thật nên chấp nhận. Khi có deep link từ push (layer-13-task-04), mọi route phải qua gate.
 - **Ref:** layer-4-task-02, layer-13-task-04
+
+### Decision 34: Hoãn card xem trước thời tiết ở Onboarding bước °C/°F (S1c)
+- **Date:** 2026-11-30 (user: "hoãn m1")
+- **Context:** design-spec S1c có card xem trước (tên vị trí, nhiệt độ, cảm giác thực); AC L4-T02 không yêu cầu; card cần gọi API thời tiết từ onboarding (reviewer L4-T02 m1).
+- **Decision:** Hoãn, chưa gán task. Key `onboarding:units.preview` giữ lại chưa dùng. Làm lại khi user mở change request.
+- **Ref:** layer-4-task-02, design-spec S1c

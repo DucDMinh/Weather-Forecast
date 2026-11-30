@@ -8,7 +8,11 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import i18n from '@/i18n';
+import { selectSelectedLocation, useLocationsStore } from '@/locations/store';
+import { useSettingsStore } from '@/settings/store';
 import { useTheme } from '@/theme/ThemeProvider';
+import { useWeatherStore, weatherKey } from '@/weather/store';
+import { convertTemperature } from '@/weather/units';
 
 export function DrawerContent({ navigation }: DrawerContentComponentProps) {
   const theme = useTheme();
@@ -32,6 +36,7 @@ export function DrawerContent({ navigation }: DrawerContentComponentProps) {
         {appName ? (
           <Text style={[theme.type.screenTitle, { color: theme.colors.text.primary }]}>{appName}</Text>
         ) : null}
+        <CurrentPlaceLine />
       </View>
       <View style={styles.list}>
         <DrawerItem
@@ -53,6 +58,31 @@ export function DrawerContent({ navigation }: DrawerContentComponentProps) {
         </Text>
       ) : null}
     </View>
+  );
+}
+
+// "{location being viewed} · {temperature} {description}" (design-spec S3); parts without data are
+// left out, and the line is hidden when there is no location at all (S11).
+function CurrentPlaceLine() {
+  const theme = useTheme();
+  const { t } = useTranslation(['drawer', 'common'], { i18n });
+  const location = useLocationsStore(selectSelectedLocation);
+  const current = useWeatherStore((state) =>
+    location ? state.entries[weatherKey(location)]?.cached?.data.current : undefined,
+  );
+  const temperatureUnit = useSettingsStore((state) => state.units.temperature);
+  if (location === null) return null;
+
+  const name = location.name ?? t('locations:currentLocation');
+  const temperature =
+    current?.temp === undefined
+      ? undefined
+      : t('units:degrees', { value: convertTemperature(current.temp, temperatureUnit) });
+  const weather = [temperature, current?.weather?.[0]?.description].filter((part) => part !== undefined).join(' ');
+  return (
+    <Text testID="drawer-current-place" style={[theme.type.label, { color: theme.colors.text.secondary }]}>
+      {weather ? `${name} · ${weather}` : name}
+    </Text>
   );
 }
 

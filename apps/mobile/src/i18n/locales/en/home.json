@@ -39,6 +39,9 @@
     "title": "Showing the latest saved forecast.",
     "body": "Connect to the internet to get the latest weather and alerts."
   },
+  "updateFailed": {
+    "banner": "Couldn't update — data from {{time}}"
+  },
   "noLocation": {
     "title": "No location selected",
     "body": "Location permission is off and you haven't saved any cities.",

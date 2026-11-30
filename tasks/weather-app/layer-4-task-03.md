@@ -25,6 +25,7 @@ Tài liệu chạy demo end-to-end trên máy dev: backend chế độ fixture (
 - [ ] `docs/DEMO.md`: checklist demo (onboarding, Home đủ khối + nền 4 biến thể qua các vị trí khác nhau, giờ/ngày, Vị trí thêm/xoá/sắp xếp, Cài đặt đơn vị/ngôn ngữ/giao diện, offline có cache, tự làm mới) + danh sách **cái gì hoãn** (OWM thật, 7 ngôn ngữ, ads, billing, thông báo)
 
 - [ ] Checklist demo có mục để user DUYỆT các lệch design (G13 (spec-validator L3)): tab đầu S9 "Hôm nay" (decision #24), nhãn tự làm mới "1 giờ" (decision #26), màu AQI mức 4–5 (ĐX, decision #22), nút xoá S4a chưa đỏ (decision #25). Duyệt xong → cập nhật design-spec cho khớp (như decision #18).
+- [ ] Hướng dẫn ghi 2 cách chạy app: **Expo Go** (`expo start --go`, nhanh, chỉ tới trước Layer 8 khi chưa có SDK native ads/Firebase/Adjust/Billing; app Expo Go phải hỗ trợ SDK 58; `EXPO_PUBLIC_API_URL` = IP LAN) và **dev build** (`pnpm --dir apps/mobile android`; emulator dùng `http://10.0.2.2:8080`). Sửa câu "không dùng Expo Go" trong README cho đúng (user hỏi 2026-11-30).
 ## Verify
 - skip, docs-only (không có code để verify); reviewer đối chiếu nội dung với spec/design-spec
 

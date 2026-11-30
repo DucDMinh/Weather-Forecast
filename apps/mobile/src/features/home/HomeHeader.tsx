@@ -20,8 +20,10 @@ type HomeHeaderProps = {
   // Unix seconds for the date/time shown; passed in (not read from the clock) so rendering stays pure.
   nowSeconds: number;
   // `fetched_at` of the payload: for stale data this is the data time, not the request time (S2).
-  updatedAtSeconds: number;
-  timezoneOffsetSeconds: number;
+  // Both undefined while there is no payload yet (S2a skeleton, S10b): the location's time zone is
+  // unknown then, so the date line is hidden rather than shown in the device's zone.
+  updatedAtSeconds?: number;
+  timezoneOffsetSeconds?: number;
   timeFormat: TimeFormat;
   dateFormat: DateFormat;
   onOpenMenu: () => void;
@@ -42,7 +44,11 @@ export function HomeHeader(props: HomeHeaderProps) {
   return (
     <View style={styles.row}>
       <IconButton icon={Menu} accessibilityLabel={t('home:openMenu')} onPress={props.onOpenMenu} onWeather />
-      <View accessible accessibilityLabel={`${nameLabel}, ${dateLine}`} style={styles.center}>
+      <View
+        accessible
+        accessibilityLabel={dateLine === undefined ? nameLabel : `${nameLabel}, ${dateLine}`}
+        style={styles.center}
+      >
         <View style={styles.titleRow}>
           {props.isGps ? (
             <MapPin testID="home-header-gps-pin" size={icon.inline} color={colors.onWeather.link} />
@@ -51,7 +57,9 @@ export function HomeHeader(props: HomeHeaderProps) {
             {props.locationName}
           </Text>
         </View>
-        <Text style={[type.caption, { color: colors.onWeather.secondary }]}>{dateLine}</Text>
+        {dateLine === undefined ? null : (
+          <Text style={[type.caption, { color: colors.onWeather.secondary }]}>{dateLine}</Text>
+        )}
         {props.pageCount >= 2 ? <PageDots index={props.pageIndex} count={props.pageCount} /> : null}
       </View>
       <IconButton
@@ -66,9 +74,10 @@ export function HomeHeader(props: HomeHeaderProps) {
 }
 
 // "{weekday}, {date} · {time} · Updated {HH:MM}", every part in the location's time zone (R-21).
-function useHeaderDateLine(props: HomeHeaderProps): string {
+function useHeaderDateLine(props: HomeHeaderProps): string | undefined {
   const { t } = useTranslation();
   const { nowSeconds, updatedAtSeconds, timezoneOffsetSeconds: offset, timeFormat, dateFormat } = props;
+  if (updatedAtSeconds === undefined || offset === undefined) return undefined;
   const weekdayIndex = new Date((nowSeconds + offset) * 1000).getUTCDay();
   const day = t('home:headerDay', {
     weekday: t(`home:weekday.${WEEKDAY_KEYS[weekdayIndex]}`),

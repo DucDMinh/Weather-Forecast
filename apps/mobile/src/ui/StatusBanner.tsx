@@ -3,13 +3,17 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { useTheme } from '@/theme/ThemeProvider';
 
+// `offline` = no network; `updateFailed` = server error (429/5xx) while cached data is shown (decision #16).
+export type StatusBannerKind = 'offline' | 'updateFailed';
+
 type StatusBannerProps = {
   // Time of the cached data, already formatted with the user's 12h/24h setting (e.g. "10:24").
   updatedTime: string;
+  kind?: StatusBannerKind;
 };
 
-// Offline banner shown above cached content (R-30, design-spec §4.20).
-export function StatusBanner({ updatedTime }: StatusBannerProps) {
+// Banner shown above cached content when a refresh failed (R-30, design-spec §4.20).
+export function StatusBanner({ updatedTime, kind = 'offline' }: StatusBannerProps) {
   const { t } = useTranslation();
   const { colors, radius, type } = useTheme();
 
@@ -26,7 +30,7 @@ export function StatusBanner({ updatedTime }: StatusBannerProps) {
         style={[styles.dot, { backgroundColor: colors.status.warning }]}
       />
       <Text style={[type.label, styles.text, { color: colors.status.warning }]}>
-        {t('home:offline.banner', { time: updatedTime })}
+        {t(`home:${kind}.banner`, { time: updatedTime })}
       </Text>
     </View>
   );

@@ -6,12 +6,17 @@ import * as Location from 'expo-location';
 import { useEffect } from 'react';
 import { AppState, Pressable, Text, View, type AppStateStatus } from 'react-native';
 
+import { ApiError, apiRequest } from '@/api/client';
 import i18n, { apiLang } from '@/i18n';
 import { DEFAULT_PERSISTED_SETTINGS, SETTINGS_STORAGE_KEY, useSettingsStore } from '@/settings/store';
 import { LOCATIONS_STORAGE_KEY, useLocationsStore, type SavedLocation } from '@/locations/store';
 import { ScreenHeader } from '@/ui/ScreenHeader';
+import rainJson from '@/weather/__fixtures__/rain.json';
+import { useWeatherStore } from '@/weather/store';
 
+import HomeRoute from '../../app/(drawer)/index';
 import DrawerLayout from '../../app/(drawer)/_layout';
+import AddLocationRoute from '../../app/add-location';
 import RootLayout from '../../app/_layout';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
@@ -34,6 +39,9 @@ jest.mock('expo-location', () => ({
   getCurrentPositionAsync: jest.fn(),
   reverseGeocodeAsync: jest.fn(),
 }));
+
+// Only the HTTP call is faked: weather answers with a fixture, anything else (geo lists) is offline.
+jest.mock('@/api/client', () => ({ ...jest.requireActual('@/api/client'), apiRequest: jest.fn() }));
 
 const HANOI: SavedLocation = { id: '21.03,105.85', name: 'Hanoi', country: 'VN', lat: 21.03, lon: 105.85 };
 
@@ -65,14 +73,15 @@ function MountLangProbe() {
 }
 
 // Real root + drawer layouts; leaf screens are stubs so the test covers only the shell.
-function renderApp(initialUrl = '/') {
+// `realScreens` swaps in the real Home and add-location routes (G1/G2 flows).
+function renderApp(initialUrl = '/', realScreens = false) {
   return renderRouter(
     {
       _layout: RootLayout,
       '(drawer)/_layout': DrawerLayout,
-      '(drawer)/index': HomeStub,
+      '(drawer)/index': realScreens ? HomeRoute : HomeStub,
       onboarding: leaf('Onboarding screen'),
-      'add-location': leaf('Add location screen'),
+      'add-location': realScreens ? AddLocationRoute : leaf('Add location screen'),
       locations: leaf('Locations screen'),
       probe: MountLangProbe,
       settings: () => <ScreenHeader title="Settings" onBack={() => {}} />,
@@ -102,6 +111,11 @@ beforeEach(async () => {
     return { remove };
   });
   jest.mocked(Location.getForegroundPermissionsAsync).mockClear();
+  jest.mocked(apiRequest).mockImplementation(async (path: string) => {
+    if (path === '/v1/weather') return rainJson;
+    throw new ApiError({ kind: 'offline' });
+  });
+  useWeatherStore.setState({ entries: {} });
   jest.mocked(Location.requestForegroundPermissionsAsync).mockClear();
   mockDeviceLocale = 'en-US';
   useSettingsStore.setState({ ...DEFAULT_PERSISTED_SETTINGS, onboardingDone: true });
@@ -121,10 +135,23 @@ describe('startup gate (R-20/R-22)', () => {
     expect(screen.getByText('Onboarding screen')).toBeTruthy();
   });
 
-  it('sends an onboarded user without any location to add-location', async () => {
+  it('keeps an onboarded user without any location on Home (S11), drawer still usable (decision #30)', async () => {
     useLocationsStore.setState({ saved: [] });
-    const app = await renderApp();
+    const app = await renderApp('/', true);
+    expect(app.getPathname()).toBe('/');
+    expect(screen.getByText('No location selected')).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('Open menu'));
+    await fireEvent.press(screen.getByTestId('drawer-item-settings'));
+    expect(app.getPathname()).toBe('/settings');
+  });
+
+  it('Back from add-location with no location returns to Home S11 without looping', async () => {
+    useLocationsStore.setState({ saved: [] });
+    const app = await renderApp('/add-location', true);
     expect(app.getPathname()).toBe('/add-location');
+    await fireEvent.press(screen.getByLabelText('Back'));
+    expect(app.getPathname()).toBe('/');
+    expect(screen.getByText('No location selected')).toBeTruthy();
   });
 
   it('opens Home when onboarding is done and a location exists', async () => {
@@ -208,6 +235,14 @@ describe('drawer menu (R-25, Phase 1)', () => {
     await fireEvent.press(screen.getByTestId(itemTestID));
     expect(app.getPathname()).toBe(pathname);
     expect(screen.getByText(screenText)).toBeTruthy();
+  });
+
+  it('the Home header ☰ opens the drawer, whose header shows "{location} · {temp} {description}" (G1)', async () => {
+    await renderApp('/', true);
+    // No navigator header bar on Home: the only "Hanoi" title comes from HomeHeader.
+    expect(screen.queryByText('Home')).toBeNull();
+    await fireEvent.press(screen.getByLabelText('Open menu'));
+    expect(screen.getByTestId('drawer-current-place')).toHaveTextContent('Hanoi · 26° mưa vừa');
   });
 
   it('shows only the Phase 1 items (Locations, Settings)', async () => {

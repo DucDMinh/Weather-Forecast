@@ -31,7 +31,7 @@ type DeletedLocation = { location: SavedLocation; index: number };
 
 // The prompt/Settings decision uses this call's own result, never the store: an older overlapping
 // refresh may have written a different state (residual R2-2).
-async function enableGps(): Promise<void> {
+export async function enableGps(): Promise<void> {
   const result = await refreshGpsLocation();
   if (result.status === 'denied' && !result.canAskAgain) {
     try {

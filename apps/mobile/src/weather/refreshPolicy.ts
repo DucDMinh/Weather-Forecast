@@ -16,7 +16,8 @@ export const AUTO_REFRESH_INTERVAL_MS: Record<Exclude<AutoRefresh, 'off'>, numbe
   '1d': 24 * HOUR_MS,
 };
 
-// `fetchedAtMs` = client time of the last successful load (null = never loaded).
+// `fetchedAtMs` = when the data was fetched from the provider, i.e. the server `fetched_at` in ms
+// (decision #17), so stale copies count their real age (null = never loaded).
 // Boundary: data exactly one interval old is due (`age >= interval`).
 export function shouldRefresh(fetchedAtMs: number | null, interval: AutoRefresh, nowMs: number): boolean {
   if (interval === 'off') {
