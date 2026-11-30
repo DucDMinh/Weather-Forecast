@@ -8,9 +8,9 @@ import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import i18n, { applyLanguageSetting, getDeviceLanguage } from '@/i18n';
+import i18n, { getDeviceLanguage } from '@/i18n';
 import { LANGUAGE_NAMES } from '@/i18n/languages';
-import type { LanguageSetting, UnitSettings } from '@/settings/schema';
+import type { UnitSettings } from '@/settings/schema';
 import { useSettingsStore } from '@/settings/store';
 import { useTheme } from '@/theme/ThemeProvider';
 import { Card } from '@/ui/Card';
@@ -140,11 +140,6 @@ function LanguageRow() {
   const { t } = useTranslation('settings', { i18n });
   const language = useSettingsStore((state) => state.language);
   const setLanguage = useSettingsStore((state) => state.setLanguage);
-  // Persist the choice and switch i18n right away (no restart); every useTranslation re-renders.
-  const selectLanguage = (value: LanguageSetting) => {
-    setLanguage(value);
-    applyLanguageSetting(value);
-  };
   return (
     <OptionSettingRow
       label={t('language.label')}
@@ -152,7 +147,8 @@ function LanguageRow() {
       valueLabel={languageValueLabel(language, t)}
       options={languageOptions(t)}
       selected={language}
-      onSelect={selectLanguage}
+      // The root layout applies the stored language to i18n at once (no restart, R-23).
+      onSelect={setLanguage}
       tall
       testID="settings-language"
     />

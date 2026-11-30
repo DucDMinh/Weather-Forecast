@@ -57,3 +57,9 @@ none
 ## Notes
 - Re-load thời tiết khi ngôn ngữ đổi do weather store xử lý (key lang); PUT /v1/push lại ở Phase 5.
 - **Residual từ layer-0-task-02:** `app/index.tsx` và `app/(drawer)/index.tsx` cùng resolve `/` — cold start mở `app/index.tsx` (màn boot tạm). Startup gate phải biến `app/index.tsx` thành `<Redirect>` (onboarding vs Home) hoặc đổi tên route. Test drawer trong Jest cần reanimated mock/jest setup (`useSharedValue is not a function`).
+
+### Deviation / Deferred (builder, sau review round 1)
+- **m1 — Deferred → layer-4-task-01:** header drawer chưa có dòng "{vị trí đang xem} · {nhiệt độ} {mô tả}" (design-spec S3 mục 1) vì cần weather store + `format.ts` (L3-T11 đang refactor). Hiện chỉ có icon app + tên app + footer phiên bản.
+- **m2 — Tạm thời:** `app/(drawer)/_layout.tsx` giữ header mặc định của Drawer với title `'Home'` (tiếng Anh, chưa i18n) — đây là đường mở drawer duy nhất (đã tắt vuốt). L4 HomeHeader phải đặt `headerShown: false` cho `index` và tự vẽ nút ☰ mở drawer.
+- **m5 — Deviation:** `app/index.tsx` đã xoá (trùng URL `/` với `app/(drawer)/index.tsx`, redirect về Home sẽ lặp). Startup gate đặt ở `app/(drawer)/_layout.tsx` nên chỉ phủ `/` — deep link thẳng vào route khác (vd `/settings`) bỏ qua onboarding (residual). `/onboarding` vẫn là placeholder tới L4-T02.
+- **M1 (đã sửa):** hydrate lỗi (AsyncStorage reject / JSON hỏng) trước đây làm zustand không bao giờ báo hydrated → root trắng vĩnh viễn. Hai store dùng `src/storage/safeJsonStorage.ts`: đọc lỗi → `console.warn` + coi như chưa lưu gì → hydrate với mặc định.

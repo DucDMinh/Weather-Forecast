@@ -1,8 +1,9 @@
 // Persisted user settings (R-23). Field types and defaults come from schema.ts so
 // screens, onboarding and formatters all agree on the same option lists.
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
-import { createJSONStorage, persist } from 'zustand/middleware';
+import { persist } from 'zustand/middleware';
+
+import { createSafeJSONStorage } from '@/storage/safeJsonStorage';
 
 import {
   DEFAULT_SETTINGS,
@@ -46,7 +47,7 @@ export const useSettingsStore = create<SettingsState>()(
     }),
     {
       name: SETTINGS_STORAGE_KEY,
-      storage: createJSONStorage(() => AsyncStorage),
+      storage: createSafeJSONStorage(),
       // Only data is persisted; actions are recreated on every launch.
       partialize: (state): PersistedSettings => ({
         language: state.language,
