@@ -10,17 +10,9 @@ import { useSettingsStore } from '@/settings/store';
 import { useTheme } from '@/theme/ThemeProvider';
 import { Card } from '@/ui/Card';
 import { SectionHeader } from '@/ui/SectionHeader';
+import { compassPoint } from '@/weather/format';
 import type { Current } from '@/weather/types';
 import { convertPressure, convertWindSpeed, roundForDisplay } from '@/weather/units';
-
-export type WindDirectionKey = 'N' | 'NE' | 'E' | 'SE' | 'S' | 'SW' | 'W' | 'NW';
-const WIND_DIRECTIONS: readonly WindDirectionKey[] = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
-
-/** 8-point compass name for a meteorological bearing (degrees the wind blows from). */
-export function windDirectionKey(degrees: number): WindDirectionKey {
-  const normalized = ((degrees % 360) + 360) % 360;
-  return WIND_DIRECTIONS[Math.round(normalized / 45) % 8] ?? 'N';
-}
 
 type WindSpeedText = { value: string; unit?: string };
 
@@ -122,7 +114,7 @@ function buildWindReadings(current: Current, units: UnitSettings, t: TFunction):
         ? undefined
         : t('metrics:windHeading', {
             degrees: roundForDisplay(degrees, 0),
-            direction: t(`metrics:direction.${windDirectionKey(degrees)}`),
+            direction: t(`metrics:direction.${compassPoint(degrees)}`),
           }),
     gust: gust === undefined ? undefined : joinSpeed(windSpeedText(gust, units.windSpeed, t)),
     pressure:

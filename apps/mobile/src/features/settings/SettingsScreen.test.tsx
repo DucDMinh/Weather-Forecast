@@ -2,7 +2,8 @@ import { StyleSheet } from 'react-native';
 import { fireEvent, render, screen, within } from '@testing-library/react-native';
 
 import i18n from '@/i18n';
-import { DEFAULT_SETTINGS, type UnitSettings } from '@/settings/schema';
+import { useAppLanguage } from '@/navigation/appLifecycle';
+import { DEFAULT_SETTINGS, type LanguageSetting, type UnitSettings } from '@/settings/schema';
 import { useSettingsStore } from '@/settings/store';
 import { ThemeProvider } from '@/theme/ThemeProvider';
 import { themes } from '@/theme/tokens';
@@ -16,8 +17,10 @@ jest.mock('expo-router', () => ({ useRouter: () => ({ back: jest.fn() }) }));
 jest.mock('expo-localization', () => ({ getLocales: () => [{ languageTag: 'en-US' }] }));
 jest.mock('expo-constants', () => ({ __esModule: true, default: { expoConfig: { version: '1.2.3' } } }));
 
-// Mirrors the app root: ThemeProvider reads Appearance from the settings store.
+// Mirrors the app root: ThemeProvider reads Appearance from the settings store and
+// useAppLanguage applies the stored language to i18n.
 function ThemedSettings() {
+  useAppLanguage();
   const mode = useSettingsStore((state) => state.theme);
   return (
     <ThemeProvider mode={mode}>
@@ -133,8 +136,8 @@ describe('SettingsScreen basics', () => {
 });
 
 describe('SettingsScreen demo scope', () => {
-  it.each(['en', 'vi'])('hides notification, billing and legal rows (%s)', async (lang) => {
-    await i18n.changeLanguage(lang);
+  it.each<LanguageSetting>(['en', 'vi'])('hides notification, billing and legal rows (%s)', async (lang) => {
+    useSettingsStore.setState({ language: lang });
     await renderScreen();
     const hiddenKeys = [
       'section.other',

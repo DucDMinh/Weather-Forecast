@@ -1,9 +1,10 @@
 // Locations (R-22): the "current location (GPS)" entry plus the user's saved list,
 // which location is being viewed, and the last GPS fix (kept for push in Phase 5).
 // Home pages are ordered GPS first, then saved locations in list order.
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
-import { createJSONStorage, persist } from 'zustand/middleware';
+import { persist } from 'zustand/middleware';
+
+import { createSafeJSONStorage } from '@/storage/safeJsonStorage';
 
 export const LOCATIONS_STORAGE_KEY = 'weather-locations';
 export const GPS_LOCATION_ID = 'gps';
@@ -75,7 +76,7 @@ export const useLocationsStore = create<LocationsState>()(
     }),
     {
       name: LOCATIONS_STORAGE_KEY,
-      storage: createJSONStorage(() => AsyncStorage),
+      storage: createSafeJSONStorage(),
       partialize: (state): PersistedLocations => ({
         saved: state.saved,
         selectedId: state.selectedId,

@@ -1,0 +1,88 @@
+// S3 drawer menu (R-25), Phase 1 scope: Locations + Settings only. Remove ads (Phase 4) and
+// Rate / Share (Phase 3) are hidden, not disabled (design-spec S3); their phases add the items.
+import Constants from 'expo-constants';
+import { useRouter, type Href } from 'expo-router';
+import type { DrawerContentComponentProps } from 'expo-router/drawer';
+import { CloudSun, MapPin, Settings, type LucideIcon } from 'lucide-react-native';
+import { useTranslation } from 'react-i18next';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+
+import i18n from '@/i18n';
+import { useTheme } from '@/theme/ThemeProvider';
+
+export function DrawerContent({ navigation }: DrawerContentComponentProps) {
+  const theme = useTheme();
+  const router = useRouter();
+  const { t } = useTranslation(['drawer', 'common'], { i18n });
+  const appName = Constants.expoConfig?.name;
+  const version = Constants.expoConfig?.version;
+
+  // Close first, then navigate (design-spec S3), so the drawer is not left open under the pushed screen.
+  const openRoute = (href: Href) => {
+    navigation.closeDrawer();
+    router.push(href);
+  };
+
+  return (
+    <View style={styles.root} accessibilityViewIsModal testID="drawer-content">
+      <View style={[styles.header, { borderBottomColor: theme.colors.border.divider }]}>
+        <View style={[styles.appIcon, { backgroundColor: theme.colors.bg.raised }]}>
+          <CloudSun size={34} color={theme.colors.glyph.sun} />
+        </View>
+        {appName ? (
+          <Text style={[theme.type.screenTitle, { color: theme.colors.text.primary }]}>{appName}</Text>
+        ) : null}
+      </View>
+      <View style={styles.list}>
+        <DrawerItem
+          icon={MapPin}
+          label={t('drawer:locations')}
+          onPress={() => openRoute('/locations')}
+          testID="drawer-item-locations"
+        />
+        <DrawerItem
+          icon={Settings}
+          label={t('drawer:settings')}
+          onPress={() => openRoute('/settings')}
+          testID="drawer-item-settings"
+        />
+      </View>
+      {version ? (
+        <Text style={[theme.type.caption, styles.footer, { color: theme.colors.text.tertiary }]}>
+          {t('common:version', { version })}
+        </Text>
+      ) : null}
+    </View>
+  );
+}
+
+type DrawerItemProps = { icon: LucideIcon; label: string; onPress: () => void; testID: string };
+
+// design-spec §4.29: min 56, padding 12, gap 18, radius 16, icon 22 + bodyL; pressed → bg.raised.
+function DrawerItem({ icon: Icon, label, onPress, testID }: DrawerItemProps) {
+  const theme = useTheme();
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      testID={testID}
+      style={({ pressed }) => [
+        styles.item,
+        { borderRadius: theme.radius.tile, backgroundColor: pressed ? theme.colors.bg.raised : 'transparent' },
+      ]}
+    >
+      <Icon size={22} color={theme.colors.accent.sky} />
+      <Text style={[theme.type.bodyL, { color: theme.colors.text.primary }]}>{label}</Text>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1 },
+  header: { paddingTop: 48, paddingHorizontal: 24, paddingBottom: 24, gap: 14, borderBottomWidth: 1 },
+  appIcon: { width: 56, height: 56, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  list: { flex: 1, padding: 12 },
+  item: { minHeight: 56, paddingHorizontal: 12, gap: 18, flexDirection: 'row', alignItems: 'center' },
+  footer: { paddingVertical: 20, paddingHorizontal: 24 },
+});

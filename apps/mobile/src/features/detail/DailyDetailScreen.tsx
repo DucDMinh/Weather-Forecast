@@ -5,9 +5,6 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { formatShortDate, locationWeekday } from '@/features/home/DailyList';
-import { uvLevel } from '@/features/home/DetailList';
-import { popPercent } from '@/features/home/HourlyStrip';
 import type { UnitSettings } from '@/settings/schema';
 import { useSettingsStore } from '@/settings/store';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -18,12 +15,12 @@ import { Tabs, type TabItem } from '@/ui/Tabs';
 import { WeatherBackdrop } from '@/ui/WeatherBackdrop';
 import { WeatherGlyph } from '@/ui/WeatherGlyph';
 import { backdropFor } from '@/weather/backdrop';
+import { compassPoint, formatShortDate, formatWindSpeed, locationWeekday, popPercent, uvLevel } from '@/weather/format';
 import type { Daily } from '@/weather/types';
 import {
   convertPrecipitation,
   convertPressure,
   convertTemperature,
-  convertWindSpeed,
   roundForDisplay,
 } from '@/weather/units';
 
@@ -31,22 +28,6 @@ import {
 const DAY_CARD_GLYPH_SIZE = 56;
 // S9 day card stack gap; between space.sm (8) and space.md (12) in the token scale.
 const DAY_CARD_GAP = 10;
-
-const COMPASS_POINTS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'] as const;
-export type CompassPoint = (typeof COMPASS_POINTS)[number];
-
-// 8-point compass, each point covering 45° centred on it (338°-22° = N); OWM degrees are meteorological "from".
-export function compassPoint(degrees: number): CompassPoint {
-  const normalized = ((degrees % 360) + 360) % 360;
-  return COMPASS_POINTS[Math.round(normalized / 45) % COMPASS_POINTS.length];
-}
-
-// Beaufort shows "Force n" instead of a number + unit (design-spec §4.19).
-function windSpeedText(metersPerSecond: number, units: UnitSettings, t: TFunction): string {
-  const speed = convertWindSpeed(metersPerSecond, units.windSpeed);
-  if (units.windSpeed === 'beaufort') return t('units:beaufortForce', { level: speed });
-  return `${speed} ${t(`units:windSpeed.${units.windSpeed}`)}`;
-}
 
 function temperatureRows(day: Daily, units: UnitSettings, t: TFunction): DetailRowData[] {
   const degrees = (celsius: number) => t('units:degrees', { value: convertTemperature(celsius, units.temperature) });
@@ -79,7 +60,7 @@ function precipitationRows(day: Daily, units: UnitSettings, t: TFunction): Detai
 // Wind without a direction still shows its speed; a direction without a speed has nothing to show.
 function windRow(day: Daily, units: UnitSettings, t: TFunction): DetailRowData[] {
   if (day.wind_speed === undefined) return [];
-  const speed = windSpeedText(day.wind_speed, units, t);
+  const speed = formatWindSpeed(day.wind_speed, units, t);
   const value =
     day.wind_deg === undefined
       ? speed
@@ -97,7 +78,7 @@ function atmosphereRows(day: Daily, units: UnitSettings, t: TFunction): DetailRo
   }
   rows.push(...windRow(day, units, t));
   if (day.wind_gust !== undefined) {
-    rows.push({ id: 'windGust', label: t('metrics:windGust'), value: windSpeedText(day.wind_gust, units, t) });
+    rows.push({ id: 'windGust', label: t('metrics:windGust'), value: formatWindSpeed(day.wind_gust, units, t) });
   }
   if (day.pressure !== undefined) {
     const value = `${convertPressure(day.pressure, units.pressure)} ${t(`units:pressure.${units.pressure}`)}`;
