@@ -4,6 +4,16 @@
   "addLocation": "Thêm vị trí",
   "headerDateLine": "{{date}} · {{time}} · Cập nhật lúc {{updated}}",
   "headerA11y": "{{name}}, vị trí {{index}} trên {{total}}",
+  "headerDay": "{{weekday}}, {{date}}",
+  "weekday": {
+    "sun": "CN",
+    "mon": "T2",
+    "tue": "T3",
+    "wed": "T4",
+    "thu": "T5",
+    "fri": "T6",
+    "sat": "T7"
+  },
   "section": {
     "hourly": "Dự báo theo giờ",
     "daily": "Dự báo theo ngày",
@@ -18,9 +28,11 @@
     "feelsLike": "Cảm giác thực {{temp}}",
     "highLowA11y": "Cao nhất {{high}}, thấp nhất {{low}}"
   },
+  "rainRate": "{{value}} {{unit}}/giờ",
   "alerts": {
     "period": "{{sender}} · {{start}} đến {{end}}",
-    "moreAlerts": "+{{count}} cảnh báo khác"
+    "moreAlerts": "+{{count}} cảnh báo khác",
+    "timeRange": "{{start}} đến {{end}}"
   },
   "offline": {
     "banner": "Ngoại tuyến — cập nhật lúc {{time}}",
