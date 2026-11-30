@@ -4,29 +4,28 @@
 > Sinh lại: `node scripts/gen-progress.mjs`. Quy ước cập nhật tiến độ: xem `README.md` § Tiến độ.
 
 - **Task xong:** 34/73
-- **Layer đang mở:** 4 / 15 (layer 0–15)
+- **Layer đang mở:** 4 / 14 (layer 0–14)
 - Mỗi layer kết thúc bằng checkpoint duyệt; layer N+1 chỉ bắt đầu khi layer N xong + được duyệt.
 
 ## Tổng quan layer
 
 | Layer | Nội dung | Trạng thái |
 |---|---|---|
-| 0 | Scaffold + contract · api skeleton · Expo app · API_SPEC.md (3) | ✅ xong |
-| 1 | Foundations · normalizer+fixture provider · cache · rate limit · geo · theme · settings+units · i18n en/vi · api client · TS types · CI (10) | ✅ xong |
-| 2 | /v1/weather + UI kit + data · route · primitives · feedback · controls · backdrop/glyph · weather store/offline · locations/GPS (8) | ✅ xong |
-| 3 | Screens · Home khối A/B1/B2/B3 · Chi tiết giờ · Chi tiết ngày · Vị trí · Thêm vị trí · Cài đặt · App shell+drawer (10) | ✅ xong |
-| 4 | Home ráp + Onboarding + hướng dẫn demo + chống lạm dụng API (4) | 🔄 2/5 ← đang mở |
-| 5 | Không chặn OQ · OWM provider thật (smoke: OQ#3) · i18n 7 ngôn ngữ ×3 · policy thuần ads/paywall/external · Postgres + stub (9) | ⏳ chưa làm |
-| 6 | Native monetization foundation (1) · OQ#1 | ⏳ chưa làm |
-| 7 | ads-service+consent · analytics · Đánh giá/Chia sẻ (3) · OQ#1 | ⏳ chưa làm |
-| 8 | BannerHost · interstitial+TapGate · revenue (3) · OQ#1 | ⏳ chưa làm |
-| 9 | Startup step 1 + nối ads + test thiết bị (1) · OQ#1 | ⏳ chưa làm |
-| 10 | Billing DB · billing SDK · Paywall · VIP store (4) · OQ#8 OQ#9 | ⏳ chưa làm |
-| 11 | /v1/me · /v1/billing/verify · purchase/restore/reconcile (3) · OQ#8 OQ#9 | ⏳ chưa làm |
-| 12 | Gói của bạn + Cài đặt KHÁC · startup 2-3 + paywall triggers (2) · OQ#8 OQ#9 | ⏳ chưa làm |
-| 13 | /v1/push · select · FCM · push client · UI thông báo (5) · OQ#7 | ⏳ chưa làm |
-| 14 | Cron · startup 4 + push sync (2) · OQ#7 | ⏳ chưa làm |
-| 15 | Release: R-70 audit · AAB · store listing (3) · OQ#1 #2 #3 #6 | ⏳ chưa làm |
+| 0 |  | ✅ xong |
+| 1 |  | ✅ xong |
+| 2 |  | ✅ xong |
+| 3 |  | ✅ xong |
+| 4 |  | 🔄 2/5 ← đang mở |
+| 5 |  | ⏳ chưa làm |
+| 6 |  | ⏳ chưa làm |
+| 7 |  | ⏳ chưa làm |
+| 8 |  | ⏳ chưa làm |
+| 9 |  | ⏳ chưa làm |
+| 10 |  | ⏳ chưa làm |
+| 11 |  | ⏳ chưa làm |
+| 12 |  | ⏳ chưa làm |
+| 13 |  | ⏳ chưa làm |
+| 14 |  | ⏳ chưa làm |
 
 ## Layer 0 — ✅ xong
 
@@ -95,88 +94,83 @@
 | Task | Nội dung | Trạng thái | Review | Ngày |
 |---|---|---|---|---|
 | [layer-5/task-01](../tasks/weather-app/layer-5-task-01.md) | OWM provider thật (One Call 3.0 + Air Pollution song song, timeout 8 s) | ⏳ |  |  |
-| [layer-5/task-02](../tasks/weather-app/layer-5-task-02.md) | i18n: dịch đủ id, hi, zh (mọi namespace demo) | ⏳ |  |  |
-| [layer-5/task-03](../tasks/weather-app/layer-5-task-03.md) | i18n: dịch đủ ru, ja (mọi namespace demo) | ⏳ |  |  |
-| [layer-5/task-04](../tasks/weather-app/layer-5-task-04.md) | i18n: dịch đủ pt, es (mọi namespace demo) | ⏳ |  |  |
-| [layer-5/task-05](../tasks/weather-app/layer-5-task-05.md) | Interstitial policy + ads-user tap-gate policy (logic thuần) | ⏳ |  |  |
-| [layer-5/task-06](../tasks/weather-app/layer-5-task-06.md) | Banner policy (logic thuần) | ⏳ |  |  |
-| [layer-5/task-07](../tasks/weather-app/layer-5-task-07.md) | Paywall triggers never-when (logic thuần) | ⏳ |  |  |
-| [layer-5/task-08](../tasks/weather-app/layer-5-task-08.md) | External-activity tracker | ⏳ |  |  |
-| [layer-5/task-09](../tasks/weather-app/layer-5-task-09.md) | Postgres foundation (sqlx) + migration `installs` + stub module Phase 4/5 | ⏳ |  |  |
+| [layer-5/task-02](../tasks/weather-app/layer-5-task-02.md) | G8: số thập phân theo locale ngôn ngữ app (vi "4,2 km", en "4.2 km") | ⏳ |  |  |
+| [layer-5/task-03](../tasks/weather-app/layer-5-task-03.md) | i18n: dịch đủ pt, es (mọi namespace demo) | ⏳ |  |  |
+| [layer-5/task-04](../tasks/weather-app/layer-5-task-04.md) | i18n: dịch đủ id, hi, zh (mọi namespace demo) | ⏳ |  |  |
+| [layer-5/task-05](../tasks/weather-app/layer-5-task-05.md) | i18n: dịch đủ ru, ja (mọi namespace demo) | ⏳ |  |  |
 
 ## Layer 6 — ⏳ chưa làm
 
 | Task | Nội dung | Trạng thái | Review | Ngày |
 |---|---|---|---|---|
-| [layer-6/task-01](../tasks/weather-app/layer-6-task-01.md) | Nền tảng native monetization: package ID thật, MAX, Adjust, Firebase (Analytics, Crashlytics), In-App Review | ⏳ |  |  |
+| [layer-6/task-01](../tasks/weather-app/layer-6-task-01.md) | Postgres foundation (sqlx) + migration `installs` + stub module Phase 4/5 | ⏳ |  |  |
+| [layer-6/task-02](../tasks/weather-app/layer-6-task-02.md) | Paywall triggers never-when (logic thuần) | ⏳ |  |  |
+| [layer-6/task-03](../tasks/weather-app/layer-6-task-03.md) | Interstitial policy + ads-user tap-gate policy (logic thuần) | ⏳ |  |  |
+| [layer-6/task-04](../tasks/weather-app/layer-6-task-04.md) | Banner policy (logic thuần) | ⏳ |  |  |
+| [layer-6/task-05](../tasks/weather-app/layer-6-task-05.md) | External-activity tracker | ⏳ |  |  |
 
 ## Layer 7 — ⏳ chưa làm
 
 | Task | Nội dung | Trạng thái | Review | Ngày |
 |---|---|---|---|---|
-| [layer-7/task-01](../tasks/weather-app/layer-7-task-01.md) | ads-service (file DUY NHẤT import MAX) + consent UMP + Adjust sau consent | ⏳ |  |  |
-| [layer-7/task-02](../tasks/weather-app/layer-7-task-02.md) | Analytics wrapper: Firebase events + Adjust events/revenue + Crashlytics | ⏳ |  |  |
-| [layer-7/task-03](../tasks/weather-app/layer-7-task-03.md) | Menu ngăn kéo: Đánh giá (In-App Review) + Chia sẻ (share sheet) | ⏳ |  |  |
+| [layer-7/task-01](../tasks/weather-app/layer-7-task-01.md) | Migration billing (`play_subscriptions`, `billing_events`) + repo installs + `GET /v1/me` | ⏳ |  |  |
+| [layer-7/task-02](../tasks/weather-app/layer-7-task-02.md) | VIP store (cache local `/v1/me`, trạng thái unknown) + client `/v1/me` | ⏳ |  |  |
+| [layer-7/task-03](../tasks/weather-app/layer-7-task-03.md) | Nền tảng native: package ID thật, MAX, Adjust, Firebase (Analytics, Crashlytics, Messaging), In-App Review, Play Billing lib, notifications lib | ⏳ |  |  |
 
 ## Layer 8 — ⏳ chưa làm
 
 | Task | Nội dung | Trạng thái | Review | Ngày |
 |---|---|---|---|---|
-| [layer-8/task-01](../tasks/weather-app/layer-8-task-01.md) | BannerHost thật thay ruột BannerSlot | ⏳ |  |  |
-| [layer-8/task-02](../tasks/weather-app/layer-8-task-02.md) | Interstitial runner `maybeShowThen` + trigger hooks + TapGate | ⏳ |  |  |
-| [layer-8/task-03](../tasks/weather-app/layer-8-task-03.md) | Revenue: impression revenue → Firebase + Adjust | ⏳ |  |  |
+| [layer-8/task-01](../tasks/weather-app/layer-8-task-01.md) | Play Developer API client + `POST /v1/billing/verify` (idempotent) | ⏳ |  |  |
+| [layer-8/task-02](../tasks/weather-app/layer-8-task-02.md) | App billing: SDK wrapper (file DUY NHẤT import SDK billing) — connect + products | ⏳ |  |  |
+| [layer-8/task-03](../tasks/weather-app/layer-8-task-03.md) | ads-service (file DUY NHẤT import MAX) + consent UMP + Adjust sau consent | ⏳ |  |  |
+| [layer-8/task-04](../tasks/weather-app/layer-8-task-04.md) | Analytics wrapper: Firebase events + Adjust events/revenue + Crashlytics | ⏳ |  |  |
+| [layer-8/task-05](../tasks/weather-app/layer-8-task-05.md) | Menu ngăn kéo: Đánh giá (In-App Review) + Chia sẻ (share sheet) | ⏳ |  |  |
 
 ## Layer 9 — ⏳ chưa làm
 
 | Task | Nội dung | Trạng thái | Review | Ngày |
 |---|---|---|---|---|
-| [layer-9/task-01](../tasks/weather-app/layer-9-task-01.md) | Startup sequence step 1 + nối ads vào root/navigation + kiểm thiết bị thật | ⏳ |  |  |
+| [layer-9/task-01](../tasks/weather-app/layer-9-task-01.md) | App billing lifecycle: purchase → verify → finish, restore, reconcile | ⏳ |  |  |
+| [layer-9/task-02](../tasks/weather-app/layer-9-task-02.md) | Màn Paywall (S7) + copy 9 ngôn ngữ không chứa "unlimited"/"no ads" | ⏳ |  |  |
+| [layer-9/task-03](../tasks/weather-app/layer-9-task-03.md) | BannerHost thật thay ruột BannerSlot | ⏳ |  |  |
+| [layer-9/task-04](../tasks/weather-app/layer-9-task-04.md) | Interstitial runner `maybeShowThen` + trigger hooks + TapGate | ⏳ |  |  |
+| [layer-9/task-05](../tasks/weather-app/layer-9-task-05.md) | Revenue: impression revenue → Firebase + Adjust | ⏳ |  |  |
 
 ## Layer 10 — ⏳ chưa làm
 
 | Task | Nội dung | Trạng thái | Review | Ngày |
 |---|---|---|---|---|
-| [layer-10/task-01](../tasks/weather-app/layer-10-task-01.md) | Migration billing (`play_subscriptions`, `billing_events`) + repo installs | ⏳ |  |  |
-| [layer-10/task-02](../tasks/weather-app/layer-10-task-02.md) | App billing: SDK wrapper (file DUY NHẤT import SDK billing) — connect + products | ⏳ |  |  |
-| [layer-10/task-03](../tasks/weather-app/layer-10-task-03.md) | Màn Paywall (S7) + copy 9 ngôn ngữ không chứa "unlimited"/"no ads" | ⏳ |  |  |
-| [layer-10/task-04](../tasks/weather-app/layer-10-task-04.md) | VIP store (cache local `/v1/me`, trạng thái unknown) + client `/v1/me` | ⏳ |  |  |
+| [layer-10/task-01](../tasks/weather-app/layer-10-task-01.md) | Cài đặt KHÁC + "Gói của bạn" (S12) + mục drawer Gỡ quảng cáo | ⏳ |  |  |
+| [layer-10/task-02](../tasks/weather-app/layer-10-task-02.md) | Startup sequence step 1 + nối ads vào root/navigation + kiểm thiết bị thật | ⏳ |  |  |
 
 ## Layer 11 — ⏳ chưa làm
 
 | Task | Nội dung | Trạng thái | Review | Ngày |
 |---|---|---|---|---|
-| [layer-11/task-01](../tasks/weather-app/layer-11-task-01.md) | `GET /v1/me` | ⏳ |  |  |
-| [layer-11/task-02](../tasks/weather-app/layer-11-task-02.md) | Play Developer API client + `POST /v1/billing/verify` (idempotent) | ⏳ |  |  |
-| [layer-11/task-03](../tasks/weather-app/layer-11-task-03.md) | App billing lifecycle: purchase → verify → finish, restore, reconcile | ⏳ |  |  |
+| [layer-11/task-01](../tasks/weather-app/layer-11-task-01.md) | Startup step 2–3 + paywall auto triggers + VIP tắt ads + test license tester | ⏳ |  |  |
+| [layer-11/task-02](../tasks/weather-app/layer-11-task-02.md) | App push client: quyền thông báo + FCM token + API push | ⏳ |  |  |
+| [layer-11/task-03](../tasks/weather-app/layer-11-task-03.md) | FCM HTTP v1 sender (service account) | ⏳ |  |  |
 
 ## Layer 12 — ⏳ chưa làm
 
 | Task | Nội dung | Trạng thái | Review | Ngày |
 |---|---|---|---|---|
-| [layer-12/task-01](../tasks/weather-app/layer-12-task-01.md) | Cài đặt KHÁC + "Gói của bạn" (S12) + mục drawer Gỡ quảng cáo | ⏳ |  |  |
-| [layer-12/task-02](../tasks/weather-app/layer-12-task-02.md) | Startup step 2–3 + paywall auto triggers + VIP tắt ads + test license tester | ⏳ |  |  |
+| [layer-12/task-01](../tasks/weather-app/layer-12-task-01.md) | Migration `push_subscriptions` + `PUT/DELETE /v1/push` | ⏳ |  |  |
+| [layer-12/task-02](../tasks/weather-app/layer-12-task-02.md) | Logic chọn thiết bị gửi (thuần): tóm tắt theo timezone, chống trùng mưa/alert | ⏳ |  |  |
+| [layer-12/task-03](../tasks/weather-app/layer-12-task-03.md) | Cài đặt: nhóm Thông báo (S6) + field settings thông báo | ⏳ |  |  |
 
 ## Layer 13 — ⏳ chưa làm
 
 | Task | Nội dung | Trạng thái | Review | Ngày |
 |---|---|---|---|---|
-| [layer-13/task-01](../tasks/weather-app/layer-13-task-01.md) | Migration `push_subscriptions` + `PUT/DELETE /v1/push` | ⏳ |  |  |
-| [layer-13/task-02](../tasks/weather-app/layer-13-task-02.md) | Logic chọn thiết bị gửi (thuần): tóm tắt theo timezone, chống trùng mưa/alert | ⏳ |  |  |
-| [layer-13/task-03](../tasks/weather-app/layer-13-task-03.md) | FCM HTTP v1 sender (service account) | ⏳ |  |  |
-| [layer-13/task-04](../tasks/weather-app/layer-13-task-04.md) | App push client: quyền thông báo + FCM token + API push | ⏳ |  |  |
-| [layer-13/task-05](../tasks/weather-app/layer-13-task-05.md) | Cài đặt: nhóm Thông báo (S6) + field settings thông báo | ⏳ |  |  |
+| [layer-13/task-01](../tasks/weather-app/layer-13-task-01.md) | Cron backend: 15' cảnh báo mưa + alerts, theo phút cho tóm tắt (dùng chung cache weather) | ⏳ |  |  |
+| [layer-13/task-02](../tasks/weather-app/layer-13-task-02.md) | App: startup step 4 + đồng bộ đăng ký push khi đổi vị trí/ngôn ngữ/cài đặt | ⏳ |  |  |
 
 ## Layer 14 — ⏳ chưa làm
 
 | Task | Nội dung | Trạng thái | Review | Ngày |
 |---|---|---|---|---|
-| [layer-14/task-01](../tasks/weather-app/layer-14-task-01.md) | Cron backend: 15' cảnh báo mưa + alerts, theo phút cho tóm tắt (dùng chung cache weather) | ⏳ |  |  |
-| [layer-14/task-02](../tasks/weather-app/layer-14-task-02.md) | App: startup step 4 + đồng bộ đăng ký push khi đổi vị trí/ngôn ngữ/cài đặt | ⏳ |  |  |
-
-## Layer 15 — ⏳ chưa làm
-
-| Task | Nội dung | Trạng thái | Review | Ngày |
-|---|---|---|---|---|
-| [layer-15/task-01](../tasks/weather-app/layer-15-task-01.md) | Bảo mật & quyền riêng tư: audit key/secret + nội dung Privacy Policy | ⏳ |  |  |
-| [layer-15/task-02](../tasks/weather-app/layer-15-task-02.md) | Cấu hình release: AAB ký upload key, Adjust production, gỡ test device | ⏳ |  |  |
-| [layer-15/task-03](../tasks/weather-app/layer-15-task-03.md) | Store listing 9 ngôn ngữ | ⏳ |  |  |
+| [layer-14/task-01](../tasks/weather-app/layer-14-task-01.md) | Bảo mật & quyền riêng tư: audit key/secret + nội dung Privacy Policy | ⏳ |  |  |
+| [layer-14/task-02](../tasks/weather-app/layer-14-task-02.md) | Store listing 9 ngôn ngữ | ⏳ |  |  |
+| [layer-14/task-03](../tasks/weather-app/layer-14-task-03.md) | Cấu hình release: AAB ký upload key, Adjust production, gỡ test device | ⏳ |  |  |
