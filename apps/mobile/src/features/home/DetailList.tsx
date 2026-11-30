@@ -1,14 +1,14 @@
 // Home block 8 "Details" (R-21, design-spec S2 + §4.7): SectionHeader + list card of DetailRows.
 // A field missing from the payload hides its row (never "--"); values follow the Settings units (R-23).
-import { Cloud, Droplets, Eye, Sun, Thermometer, type LucideIcon } from 'lucide-react-native';
+import { Cloud, Droplets, Eye, Sun, Thermometer } from 'lucide-react-native';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, Text, View } from 'react-native';
+import { View } from 'react-native';
 
 import type { UnitSettings } from '@/settings/schema';
 import { useSettingsStore } from '@/settings/store';
-import { useTheme } from '@/theme/ThemeProvider';
 import { Card } from '@/ui/Card';
+import { DetailRow, type DetailRowData } from '@/ui/DetailRow';
 import { SectionHeader } from '@/ui/SectionHeader';
 import type { Current } from '@/weather/types';
 import { convertTemperature, convertVisibility, roundForDisplay } from '@/weather/units';
@@ -24,31 +24,6 @@ export function uvLevel(uvi: number): UvLevel {
   if (index <= 7) return 'high';
   if (index <= 10) return 'veryHigh';
   return 'extreme';
-}
-
-type DetailRowData = { id: string; Icon: LucideIcon; label: string; value: string };
-
-function DetailRow({ Icon, label, value, showDivider }: DetailRowData & { showDivider: boolean }) {
-  const theme = useTheme();
-  return (
-    <View
-      accessible
-      accessibilityLabel={`${label}, ${value}`}
-      style={[
-        styles.row,
-        { minHeight: theme.layout.rowMinHeight.detail, gap: theme.space.md },
-        showDivider && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: theme.colors.border.divider },
-      ]}
-    >
-      <View importantForAccessibility="no" accessibilityElementsHidden style={[styles.iconSlot, { width: theme.icon.md }]}>
-        <Icon size={theme.icon.md} color={theme.colors.text.secondary} strokeWidth={theme.icon.strokeWidth} />
-      </View>
-      <Text numberOfLines={2} style={[theme.type.body, styles.label, { color: theme.colors.text.secondaryStrong }]}>
-        {label}
-      </Text>
-      <Text style={[theme.type.bodyL, styles.value, { color: theme.colors.text.primary }]}>{value}</Text>
-    </View>
-  );
 }
 
 // Fixed order (design-spec S2 block 8); a field absent from the payload contributes no row.
@@ -97,11 +72,3 @@ export function DetailList({ current }: DetailListProps) {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center' },
-  iconSlot: { alignItems: 'center' },
-  label: { flex: 1 },
-  // Value never shrinks; long translated labels wrap to 2 lines instead (design-spec §0.8).
-  value: { flexShrink: 0, fontWeight: '500' },
-});
