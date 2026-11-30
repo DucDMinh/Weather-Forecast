@@ -1,14 +1,13 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Stack } from 'expo-router';
 
-// Placeholder route; the owning task replaces this screen.
-export default function HourlyScreen() {
+import { HourlyDetailScreen } from '@/features/detail/HourlyDetailScreen';
+
+// S8 draws its own ScreenHeader on the weather gradient, so the Stack header is hidden.
+export default function HourlyRoute() {
   return (
-    <View style={styles.container}>
-      <Text>Hourly</Text>
-    </View>
+    <>
+      <Stack.Screen options={{ headerShown: false }} />
+      <HourlyDetailScreen />
+    </>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-});
