@@ -32,6 +32,12 @@ Ráp Home: pager ngang (mỗi vị trí 1 trang, GPS trước), mỗi trang Scro
 - [ ] useAutoRefresh (fake timers + mock AppState): dữ liệu cũ hơn chu kỳ → tải lại khi active; "Tắt" → không tự tải
 - [ ] Vuốt đổi trang → vị trí chọn cập nhật; TalkBack "{tên}, vị trí i trên n"
 
+- [ ] **G1 (spec-validator L3):** header drawer có dòng "{vị trí đang xem} · {nhiệt độ} {mô tả}" (design-spec S3, a11y S3); tắt header mặc định 'Home' của Drawer (`headerShown:false`) và nút ☰ của HomeHeader mở drawer — test
+- [ ] **G2 (spec-validator L3), decision #30:** chưa có vị trí (GPS từ chối + không lưu thành phố) → cổng KHÔNG redirect sang `/add-location` nữa; Home hiện trạng thái S11 (StateView "Cho phép vị trí" + "CHỌN THÀNH PHỐ"), vẫn mở được drawer/Cài đặt; Back ở S5 về Home S11, không vòng lặp — test
+- [ ] **G3 (spec-validator L3), decision #31:** chạm một hàng ở DailyList → `/daily?day={index}`, S9 chọn sẵn ngày đó; hàng DailyRow là 1 phần tử a11y đọc thành 1 câu (role button) — test
+- [ ] **G4 (spec-validator L3):** đổi ngôn ngữ (R-23) → tải lại thời tiết với `lang` mới cho vị trí đang xem (Home gọi `load` khi ngôn ngữ áp dụng đổi) — test
+- [ ] **G5 (spec-validator L3):** S10/S10b đủ theo design-spec: copy theo mã lỗi (offline / 429 / 5xx / không cache), card "Trạng thái kết nối" + link sang S4, card "Thử lại" của S10 — test từng nhánh
+- Task lớn (thêm G1–G5 sau checkpoint L3) — nếu builder chạm giới hạn lượt, resume chứ không tách giữa chừng.
 ## Verify
 - `pnpm --dir apps/mobile typecheck` (web_typecheck)
 - `pnpm --dir apps/mobile lint` (web_lint)
@@ -58,6 +64,11 @@ Ráp Home: pager ngang (mỗi vị trí 1 trang, GPS trước), mỗi trang Scro
 - `apps/mobile/src/weather/store.test.ts`
 - `apps/mobile/src/weather/refreshPolicy.test.ts`
 
+- `apps/mobile/app/(drawer)/_layout.tsx` (G1 header, G2 gate)
+- `apps/mobile/src/navigation/DrawerContent.tsx` (G1)
+- `apps/mobile/src/navigation/shell.test.tsx` (G1, G2)
+- `apps/mobile/src/features/home/DailyList.tsx` + `forecast.test.tsx` (G3)
+- `apps/mobile/app/add-location.tsx` (G2: Back khi không có màn trước)
 ## Notes
 - **Residual L2:** caller phải gọi `load()` lại sau khi đổi ngôn ngữ (store không tự subscribe); `onOpenChange` của OptionSheet có thể emit lặp trong StrictMode → store cờ sheet phải idempotent.
 - Trigger interstitial khi đổi vị trí do logic R-42 (Phase 3) quyết — Home chỉ phát sự kiện, demo không gọi gì.

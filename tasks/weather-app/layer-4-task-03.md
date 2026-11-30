@@ -24,6 +24,7 @@ Tài liệu chạy demo end-to-end trên máy dev: backend chế độ fixture (
 - [ ] README app: cài, `.env.local` từ `.env.example`, `expo run:android`, lưu ý cleartext HTTP cho dev (nếu cần) chỉ ở dev build
 - [ ] `docs/DEMO.md`: checklist demo (onboarding, Home đủ khối + nền 4 biến thể qua các vị trí khác nhau, giờ/ngày, Vị trí thêm/xoá/sắp xếp, Cài đặt đơn vị/ngôn ngữ/giao diện, offline có cache, tự làm mới) + danh sách **cái gì hoãn** (OWM thật, 7 ngôn ngữ, ads, billing, thông báo)
 
+- [ ] Checklist demo có mục để user DUYỆT các lệch design (G13 (spec-validator L3)): tab đầu S9 "Hôm nay" (decision #24), nhãn tự làm mới "1 giờ" (decision #26), màu AQI mức 4–5 (ĐX, decision #22), nút xoá S4a chưa đỏ (decision #25). Duyệt xong → cập nhật design-spec cho khớp (như decision #18).
 ## Verify
 - skip, docs-only (không có code để verify); reviewer đối chiếu nội dung với spec/design-spec
 
