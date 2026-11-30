@@ -93,8 +93,13 @@ cmd_export() {
     } > "$msg"
     commit=$(git commit-tree "$tree" ${parent:+-p "$parent"} -F "$msg"); rm -f "$msg"
     git update-ref "refs/heads/$DEV" "$commit"
-    git merge -q -s ours --no-edit -m "chore(sync): ghi nhận export $DEV @${commit:0:7}" "$commit"
     echo "✔ $DEV → ${commit:0:7} ($(git ls-tree -r --name-only "$tree" | wc -l | tr -d ' ') file)"
+  fi
+  # Ghi nhận tip dev vào staging (tree giữ nguyên) để lần import sau merge 3-way đúng base.
+  local tip; tip=$(rev "refs/heads/$DEV")
+  if [ -n "$tip" ] && ! git merge-base --is-ancestor "$tip" HEAD; then
+    git merge -q -s ours --allow-unrelated-histories --no-edit \
+      -m "chore(sync): ghi nhận export $DEV @${tip:0:7}" "$tip"
   fi
   if [ "$push" = 1 ]; then git push "$REMOTE" "refs/heads/$DEV:refs/heads/$DEV"; else echo "• --no-push: chưa push $DEV"; fi
 }
