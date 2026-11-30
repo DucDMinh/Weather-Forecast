@@ -13,5 +13,7 @@
   "addLocation": "Add location",
   "deleteLocation": "Delete {{name}}",
   "deleted": "Deleted {{name}}",
-  "reorderLocation": "Reorder {{name}}"
+  "reorderLocation": "Reorder {{name}}",
+  "moveUp": "Move {{name}} up",
+  "moveDown": "Move {{name}} down"
 }

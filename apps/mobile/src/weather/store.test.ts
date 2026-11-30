@@ -345,3 +345,34 @@ describe('weather store concurrent loads', () => {
     expect(useWeatherStore.getState().entries[SAIGON_KEY]).toMatchObject({ status: 'ready', errorCode: null });
   });
 });
+
+describe('weather store forget', () => {
+  it('removes the entry and its persisted cache by weatherKey (not the locations id)', async () => {
+    const { useWeatherStore, apiRequestMock, WEATHER_STORAGE_KEY } = loadFreshModules();
+    apiRequestMock.mockResolvedValue(rain);
+    // locationKey gives "-0.00,0.00" here while weatherKey gives "0.00,0.00" (F9).
+    const nearZero = { lat: -0.001, lon: 0.004 };
+    await useWeatherStore.getState().load(nearZero);
+    await useWeatherStore.getState().load(SAIGON);
+
+    useWeatherStore.getState().forget(nearZero);
+
+    expect(useWeatherStore.getState().entries['0.00,0.00']).toBeUndefined();
+    expect(Object.keys(storedCache(WEATHER_STORAGE_KEY))).toEqual([SAIGON_KEY]);
+  });
+
+  it('a load still in flight when the location is forgotten does not bring the entry back', async () => {
+    const { useWeatherStore, apiRequestMock } = loadFreshModules();
+    let resolveRequest: (data: WeatherResponse) => void = () => {};
+    apiRequestMock.mockReturnValue(new Promise((resolve) => (resolveRequest = resolve)));
+    const loading = useWeatherStore.getState().load(SAIGON);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(useWeatherStore.getState().entries[SAIGON_KEY]?.status).toBe('loading');
+
+    useWeatherStore.getState().forget(SAIGON);
+    resolveRequest(rain);
+    await loading;
+
+    expect(useWeatherStore.getState().entries[SAIGON_KEY]).toBeUndefined();
+  });
+});

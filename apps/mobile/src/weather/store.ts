@@ -46,6 +46,9 @@ export type LoadOptions = {
 type WeatherState = {
   entries: Record<string, WeatherEntry>;
   load: (location: WeatherLocation, options?: LoadOptions) => Promise<void>;
+  // Drops the entry (and its persisted cache) of a location the user deleted. Keyed by
+  // weatherKey, not the locations store id: the two round differently ("-0.00" vs "0.00").
+  forget: (location: WeatherLocation) => void;
 };
 
 type PersistedWeather = {
@@ -119,6 +122,16 @@ export const useWeatherStore = create<WeatherState>()(
             inFlightLoads.delete(key);
           }
         }
+      },
+      forget: (location) => {
+        const key = weatherKey(location);
+        // A request still running for this key must not write the entry back when it finishes.
+        latestRequestIds.delete(key);
+        inFlightLoads.delete(key);
+        set((state) => {
+          const { [key]: _removed, ...entries } = state.entries;
+          return { entries };
+        });
       },
     }),
     {
