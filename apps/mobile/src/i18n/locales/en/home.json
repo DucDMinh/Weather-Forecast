@@ -4,6 +4,16 @@
   "addLocation": "Add location",
   "headerDateLine": "{{date}} · {{time}} · Updated {{updated}}",
   "headerA11y": "{{name}}, location {{index}} of {{total}}",
+  "headerDay": "{{weekday}}, {{date}}",
+  "weekday": {
+    "sun": "Sun",
+    "mon": "Mon",
+    "tue": "Tue",
+    "wed": "Wed",
+    "thu": "Thu",
+    "fri": "Fri",
+    "sat": "Sat"
+  },
   "section": {
     "hourly": "Hourly forecast",
     "daily": "Daily forecast",
@@ -18,9 +28,11 @@
     "feelsLike": "Feels like {{temp}}",
     "highLowA11y": "High {{high}}, low {{low}}"
   },
+  "rainRate": "{{value}} {{unit}}/h",
   "alerts": {
     "period": "{{sender}} · {{start}} to {{end}}",
-    "moreAlerts": "+{{count}} more"
+    "moreAlerts": "+{{count}} more",
+    "timeRange": "{{start}} to {{end}}"
   },
   "offline": {
     "banner": "Offline — updated {{time}}",
