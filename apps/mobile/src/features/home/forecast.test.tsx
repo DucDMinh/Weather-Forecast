@@ -140,4 +140,18 @@ describe('DailyList', () => {
     fireEvent.press(screen.getByRole('link'));
     expect(mockPush).toHaveBeenCalledWith('/daily');
   });
+
+  it('tapping a day opens S9 on that day (decision #31)', async () => {
+    await renderDark(<DailyList daily={daily8} timezoneOffset={fixture.timezone_offset} />);
+    await fireEvent.press(screen.getAllByTestId('daily-row')[2]);
+    expect(mockPush).toHaveBeenCalledWith('/daily?day=2');
+  });
+
+  it('each row is one TalkBack button read as a single sentence', async () => {
+    await renderDark(<DailyList daily={daily8} timezoneOffset={fixture.timezone_offset} />);
+    const rows = screen.getAllByTestId('daily-row');
+    expect(rows[0]).toHaveProp('accessibilityRole', 'button');
+    expect(rows[0]).toHaveProp('accessibilityLabel', `Hôm nay, 29/11, ${fixture.daily[0].weather?.[0]?.description}, 100% · 18.6 mm, 30° / 10°`);
+    expect(screen.getAllByRole('button')).toHaveLength(8);
+  });
 });

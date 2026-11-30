@@ -226,7 +226,8 @@ describe('weather store refresh decision', () => {
   it('skips the API when cached data is fresh, same language, and not forced', async () => {
     const { useWeatherStore, apiRequestMock, useSettingsStore } = loadFreshModules();
     useSettingsStore.getState().setAutoRefresh('1h');
-    apiRequestMock.mockResolvedValue(rain);
+    // Server fetched the data right when the app received it.
+    apiRequestMock.mockResolvedValue({ ...rain, fetched_at: START_MS / 1000 });
     await useWeatherStore.getState().load(SAIGON);
 
     nowMs = START_MS + HOUR_MS - 1;
@@ -236,6 +237,29 @@ describe('weather store refresh decision', () => {
     nowMs = START_MS + HOUR_MS;
     await useWeatherStore.getState().load(SAIGON);
     expect(apiRequestMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('measures data age from the server fetched_at, so a stale payload is retried early (R-31, decision #17)', async () => {
+    const { useWeatherStore, apiRequestMock, useSettingsStore } = loadFreshModules();
+    useSettingsStore.getState().setAutoRefresh('1h');
+    // Server served a 2 h old copy (upstream down): received now, but already older than the 1 h cycle.
+    apiRequestMock.mockResolvedValue({ ...rain, stale: true, fetched_at: (START_MS - 2 * HOUR_MS) / 1000 });
+    await useWeatherStore.getState().load(SAIGON);
+
+    nowMs = START_MS + 1;
+    await useWeatherStore.getState().load(SAIGON);
+    expect(apiRequestMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not retry a stale payload when auto-refresh is off', async () => {
+    const { useWeatherStore, apiRequestMock, useSettingsStore } = loadFreshModules();
+    useSettingsStore.getState().setAutoRefresh('off');
+    apiRequestMock.mockResolvedValue({ ...rain, stale: true, fetched_at: (START_MS - 2 * HOUR_MS) / 1000 });
+    await useWeatherStore.getState().load(SAIGON);
+
+    nowMs = START_MS + 1;
+    await useWeatherStore.getState().load(SAIGON);
+    expect(apiRequestMock).toHaveBeenCalledTimes(1);
   });
 
   it('force always calls the API, even with auto-refresh off', async () => {

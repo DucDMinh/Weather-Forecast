@@ -23,7 +23,8 @@ export type CachedWeather = {
   data: WeatherResponse;
   // `lang` the payload was requested with; a different app language means reload.
   lang: SupportedLang;
-  // Client clock (ms) of the successful response; drives auto-refresh (R-31).
+  // Client clock (ms) of the successful response. Auto-refresh (R-31) does NOT use it: data age
+  // is measured from the server `data.fetched_at` (decision #17), see needsFetch().
   fetchedAtMs: number;
 };
 
@@ -152,7 +153,9 @@ function needsFetch(cached: CachedWeather | null, lang: SupportedLang): boolean 
   if (cached === null || cached.lang !== lang) {
     return true;
   }
-  return shouldRefresh(cached.fetchedAtMs, useSettingsStore.getState().autoRefresh, Date.now());
+  // Server data time, not receive time: a `stale: true` copy is already old when it arrives, so it
+  // is retried as soon as it is past the cycle instead of a full cycle after receipt (decision #17).
+  return shouldRefresh(cached.data.fetched_at * 1000, useSettingsStore.getState().autoRefresh, Date.now());
 }
 
 async function requestWeather(

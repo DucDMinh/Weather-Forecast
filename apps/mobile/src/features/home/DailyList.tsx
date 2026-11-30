@@ -2,7 +2,7 @@
 import { useRouter } from 'expo-router';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useSettingsStore } from '@/settings/store';
 import type { DateFormat, UnitSettings } from '@/settings/schema';
@@ -35,6 +35,10 @@ function dailyPrecipText(day: Daily, units: UnitSettings, t: TFunction): string 
   return pop ?? amount;
 }
 
+function dayName(day: Daily, isToday: boolean, timezoneOffset: number, t: TFunction): string {
+  return isToday ? t('common:today') : t(`forecast:weekdayShort.${locationWeekday(day.dt, timezoneOffset)}`);
+}
+
 type DayLabelProps = { day: Daily; isToday: boolean; timezoneOffset: number; dateFormat: DateFormat };
 
 function DayLabel({ day, isToday, timezoneOffset, dateFormat }: DayLabelProps) {
@@ -46,7 +50,7 @@ function DayLabel({ day, isToday, timezoneOffset, dateFormat }: DayLabelProps) {
         numberOfLines={1}
         style={[theme.type.label, { color: isToday ? theme.colors.accent.sky : theme.colors.text.primary }]}
       >
-        {isToday ? t('common:today') : t(`forecast:weekdayShort.${locationWeekday(day.dt, timezoneOffset)}`)}
+        {dayName(day, isToday, timezoneOffset, t)}
       </Text>
       <Text style={[theme.type.caption, { color: theme.colors.text.secondary }]}>
         {formatShortDate(day.dt, timezoneOffset, dateFormat)}
@@ -61,9 +65,10 @@ type DailyRowProps = {
   isLast: boolean;
   timezoneOffset: number;
   units: UnitSettings;
+  onPress: () => void;
 };
 
-function DailyRow({ day, isToday, isLast, timezoneOffset, units }: DailyRowProps) {
+function DailyRow({ day, isToday, isLast, timezoneOffset, units, onPress }: DailyRowProps) {
   const theme = useTheme();
   const { t } = useTranslation();
   const condition = day.weather?.[0];
@@ -71,14 +76,31 @@ function DailyRow({ day, isToday, isLast, timezoneOffset, units }: DailyRowProps
   const min = day.temp?.min;
   const degrees = (celsius: number) => t('units:degrees', { value: convertTemperature(celsius, units.temperature) });
   const precipText = dailyPrecipText(day, units, t);
+  const highLowText =
+    max === undefined || min === undefined ? undefined : t('forecast:highLow', { high: degrees(max), low: degrees(min) });
+  // TalkBack reads the whole row as one sentence (design-spec §0.6); absent parts are skipped.
+  const rowLabel = [
+    dayName(day, isToday, timezoneOffset, t),
+    formatShortDate(day.dt, timezoneOffset, units.dateFormat),
+    condition?.description,
+    precipText,
+    highLowText,
+  ]
+    .filter((part): part is string => part !== undefined)
+    .join(', ');
 
   return (
-    <View
+    // Opens S9 on this day (decision #31).
+    <Pressable
       testID="daily-row"
-      style={[
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={rowLabel}
+      style={({ pressed }) => [
         styles.row,
         { minHeight: theme.layout.rowMinHeight.daily, gap: theme.space.md },
         !isLast && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: theme.colors.border.divider },
+        pressed && { backgroundColor: theme.colors.bg.raised },
       ]}
     >
       <DayLabel day={day} isToday={isToday} timezoneOffset={timezoneOffset} dateFormat={units.dateFormat} />
@@ -96,17 +118,17 @@ function DailyRow({ day, isToday, isLast, timezoneOffset, units }: DailyRowProps
           </View>
         )}
       </View>
-      {max === undefined || min === undefined ? null : (
+      {highLowText === undefined ? null : (
         <Text
           style={[
             theme.type.bodyL,
             { fontWeight: '500', fontFamily: theme.type.label.fontFamily, color: theme.colors.text.primary },
           ]}
         >
-          {t('forecast:highLow', { high: degrees(max), low: degrees(min) })}
+          {highLowText}
         </Text>
       )}
-    </View>
+    </Pressable>
   );
 }
 
@@ -132,6 +154,7 @@ export function DailyList({ daily, timezoneOffset }: DailyListProps) {
             isLast={index === daily.length - 1}
             timezoneOffset={timezoneOffset}
             units={units}
+            onPress={() => router.push(`/daily?day=${index}`)}
           />
         ))}
       </Card>

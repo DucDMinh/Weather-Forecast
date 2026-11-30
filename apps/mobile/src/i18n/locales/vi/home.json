@@ -39,6 +39,9 @@
     "title": "Đang hiện dự báo đã lưu gần nhất.",
     "body": "Kết nối internet để nhận thời tiết và cảnh báo mới nhất."
   },
+  "updateFailed": {
+    "banner": "Không thể cập nhật — dữ liệu lúc {{time}}"
+  },
   "noLocation": {
     "title": "Chưa chọn vị trí",
     "body": "Quyền vị trí đang tắt và bạn chưa lưu thành phố nào.",

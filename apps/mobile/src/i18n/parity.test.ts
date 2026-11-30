@@ -86,12 +86,13 @@ describe('R-30 offline banner copy (OQ-D8)', () => {
     );
   });
 
-  // Design-spec §0.10: no other UI copy may use an em/en dash.
-  it.each(completeLangs)('%s: only the offline banner contains a long dash', (lang) => {
+  // Design-spec §0.10: no other UI copy may use an em/en dash. The R-30 server-error banner keeps
+  // the dash too: decision #16 fixed its copy as a sibling of the offline banner.
+  it.each(completeLangs)('%s: only the two R-30 banners contain a long dash', (lang) => {
     const dashed = Object.values(LOCALE_BUNDLES[lang].resources)
       .flatMap((tree) => flattenStrings(tree ?? {}))
       .filter((text) => /[—–]/.test(text));
-    const banner = i18n.t('home:offline.banner', { lng: lang });
-    expect(dashed).toEqual([banner]);
+    const banners = [i18n.t('home:offline.banner', { lng: lang }), i18n.t('home:updateFailed.banner', { lng: lang })];
+    expect(dashed).toEqual(banners);
   });
 });
