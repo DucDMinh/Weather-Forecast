@@ -29,6 +29,14 @@ reqwest.workspace = true
 tracing.workspace = true
 tracing-subscriber.workspace = true
 deunicode.workspace = true
+sqlx = { version = "0.9", default-features = false, features = ["postgres", "runtime-tokio", "tls-rustls-ring-webpki", "uuid", "time"] }
+# Shared by the install, Play billing, and FCM tasks in later layers.
+base64 = "0.22"
+hmac = "0.13"
+sha2 = "0.11"
+time = { version = "0.3", features = ["serde"] }
+uuid = { version = "1", features = ["serde"] }
+yup-oauth2 = "12"
 
 [dev-dependencies]
 tower.workspace = true

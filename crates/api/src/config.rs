@@ -3,6 +3,7 @@
 //! | Env var                  | Required | Default   |
 //! |--------------------------|----------|-----------|
 //! | `GEONAMES_PATH`          | yes      | —         |
+//! | `DATABASE_URL`           | no       | — (secret, Postgres disabled when absent or blank) |
 //! | `WEATHER_PROVIDER`       | no       | `fixture` (`fixture` \| `owm`) |
 //! | `OWM_API_KEY`            | yes if `owm` | — (secret, never logged) |
 //! | `WEATHER_CACHE_TTL_SECS` | no       | `600`     |
@@ -48,6 +49,22 @@ impl fmt::Debug for OwmApiKey {
     }
 }
 
+/// Postgres connection URL. It may contain credentials, so its debug form is redacted.
+#[derive(Clone)]
+pub struct DatabaseUrl(String);
+
+impl DatabaseUrl {
+    pub(crate) fn expose(&self) -> &str {
+        &self.0
+    }
+}
+
+impl fmt::Debug for DatabaseUrl {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("DatabaseUrl(<redacted>)")
+    }
+}
+
 /// Which upstream serves weather data. `Fixture` lets the demo run without an OWM key.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum WeatherProviderKind {
@@ -65,6 +82,7 @@ pub struct Config {
     /// Present whenever `weather_provider` is `Owm` (checked in `from_lookup`).
     pub owm_api_key: Option<OwmApiKey>,
     pub geonames_path: PathBuf,
+    pub database_url: Option<DatabaseUrl>,
 }
 
 #[derive(Debug, PartialEq, Eq, thiserror::Error)]
@@ -92,6 +110,10 @@ impl Config {
             .filter(|value| !value.trim().is_empty())
             .map(PathBuf::from)
             .ok_or(ConfigError::Missing("GEONAMES_PATH"))?;
+        let database_url = lookup("DATABASE_URL")
+            .map(|value| value.trim().to_owned())
+            .filter(|value| !value.is_empty())
+            .map(DatabaseUrl);
 
         let weather_provider = match lookup("WEATHER_PROVIDER").as_deref() {
             None | Some("fixture") => WeatherProviderKind::Fixture,
@@ -135,6 +157,7 @@ impl Config {
             weather_provider,
             owm_api_key,
             geonames_path,
+            database_url,
         })
     }
 }

@@ -278,3 +278,8 @@
 - **Date:** 2026-12-01 (user, checkpoint L5, spec-validator L5 = GAPS không HIGH)
 - **Decision:** M1 cập nhật `docs/DEMO.md` cho Layer 5 trước khi nghiệm thu (chế độ owm, 9 ngôn ngữ, G8, màn 360dp). Tạo task follow-up: layer-6-task-06 (L6-A3, hardening storage trước release), layer-6-task-08 (L6-B4, parity khoá đủ 9 ngôn ngữ). M2 hi lineHeight toàn app (design-spec §0.8): **không** tạo task lúc này — giữ residual, chưa gán. Không làm spec delta pt-BR/es-ES (decision #43/#44 là đủ). Không thêm quy tắc riêng cho code import từ PR ngoài pipeline (xử lý từng lần như lane B L5). Sau nghiệm thu DEMO (không chuỗi nào bị cắt trên màn hẹp): bỏ task rút gọn chuỗi dài 360dp (layer-6-task-07 đã tạo rồi xoá). Card trăng ẩn ô khi trăng không mọc trong ngày → change request backlog CR-001 (MODIFY, xử lý qua `/change`).
 - **Ref:** `.context/review-reports/build-weather-app-layer-5-spec-validation.md`, layer-6-task-06/08, `docs/DEMO.md`, `spec/changes/2026-12-01-moon-no-rise-display.md`
+
+### Decision 47: Giữ chặn ghi sau khi hết lượt thử đọc storage
+- **Date:** 2026-12-01 (user duyệt cho layer-6/task-06)
+- **Decision:** Sau lần đọc đầu, thử đọc lại tối đa ba lần cho mỗi khóa gặp lỗi I/O liên tiếp trong phiên. Nếu hết lượt mà vẫn lỗi, tiếp tục chặn cả ghi lẫn xóa khóa đó để giữ dữ liệu trên đĩa. Phiên mới thử đọc lại từ đầu. Nếu một lần đọc lại thành công, đặt lại số lượt và xử lý hồi phục theo decision #45.
+- **Ref:** layer-6-task-06, R-30, R-31, decision #45
