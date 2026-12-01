@@ -12,6 +12,7 @@ Chỉ ghi tên + mặc định. Secret (`OWM_API_KEY`, …) chỉ đặt qua env
 | `GEONAMES_PATH` | có | — | Đường dẫn file GeoNames `cities15000.txt` |
 | `WEATHER_PROVIDER` | không | `fixture` | `fixture` \| `owm` |
 | `OWM_API_KEY` | có khi `WEATHER_PROVIDER=owm` | — | Secret, chỉ qua env; thiếu/rỗng → lỗi khởi động. Không bao giờ được log |
+| `DATABASE_URL` | không | — | Secret kết nối Postgres. Thiếu/rỗng → chạy không có DB. Có giá trị → kết nối trước khi phục vụ request, mặc định xác minh TLS và tên máy chủ |
 | `WEATHER_CACHE_TTL_SECS` | không | `600` | TTL cache thời tiết (giây) |
 | `BIND_ADDR` | không | `0.0.0.0` | IP lắng nghe |
 | `PORT` | không | `8080` | Cổng |
@@ -20,7 +21,7 @@ Chỉ ghi tên + mặc định. Secret (`OWM_API_KEY`, …) chỉ đặt qua env
 
 Nguồn sự thật: `src/config.rs`.
 
-Dự kiến (chưa đọc trong code hiện tại): `DATABASE_URL` (Postgres, Layer 5), các biến billing/FCM — danh sách đầy đủ ở `SPECIFICATIONS.md` R-70.
+Các biến billing/FCM dùng ở các layer sau. Danh sách đầy đủ ở `SPECIFICATIONS.md` R-70.
 
 > `WEATHER_PROVIDER=owm` gọi One Call 3.0 + Air Pollution thật (timeout 8 s mỗi call, song song). Demo vẫn dùng `fixture` để chạy không cần key.
 
@@ -52,6 +53,16 @@ curl "http://localhost:8080/v1/geo/search?q=Hanoi"
 ```
 
 Provider `fixture` trả dữ liệu mẫu (chữ tiếng Anh, bỏ qua `lang`), chọn 1 trong 4 kịch bản theo toạ độ — xem `docs/DEMO.md` §2 "Dữ liệu fixture".
+
+## Postgres và migration
+
+Khi cần bật Postgres, thiết lập `DATABASE_URL` cho database riêng rồi chạy migration từ gốc repo trước khi chạy server. Với database local chỉ lắng nghe trên loopback và không có TLS, thêm `?sslmode=disable` vào URL. Với database từ xa, dùng `?sslmode=verify-full` để cả CLI lẫn server xác minh TLS.
+
+```sh
+sqlx migrate run --source crates/api/migrations
+```
+
+Đặt `TEST_DATABASE_URL` trỏ tới database test đã migration để chạy kiểm tra tích hợp Postgres cùng `cargo test -p weather-api`. CI cấp một dịch vụ Postgres riêng và áp dụng migration trước bước test.
 
 ## Docker
 
