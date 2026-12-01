@@ -5,16 +5,25 @@
 //! | `GEONAMES_PATH`          | yes      | —         |
 //! | `WEATHER_PROVIDER`       | no       | `fixture` (`fixture` \| `owm`) |
 //! | `WEATHER_CACHE_TTL_SECS` | no       | `600`     |
+//! | `WEATHER_CACHE_MAX_ENTRIES` | no    | `5000` (>= 1) |
+//! | `RATE_LIMIT_IP_PER_MIN`  | no       | `300` (>= 1)  |
 //! | `BIND_ADDR`              | no       | `0.0.0.0` |
 //! | `PORT`                   | no       | `8080`    |
 
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
+use std::num::{NonZeroU32, NonZeroUsize};
 use std::path::PathBuf;
 use std::time::Duration;
 
 const DEFAULT_CACHE_TTL_SECS: u64 = 600;
 const DEFAULT_BIND_IP: IpAddr = IpAddr::V4(Ipv4Addr::UNSPECIFIED);
 const DEFAULT_PORT: u16 = 8080;
+/// Max weather cache entries (cache keys are ~1.1 km cells x lang, so a coordinate sweep
+/// would otherwise grow memory without bound).
+pub const DEFAULT_WEATHER_CACHE_MAX_ENTRIES: NonZeroUsize = NonZeroUsize::new(5_000).unwrap();
+/// Requests per minute from one source IP across all install ids. 5x the per-install limit
+/// so several users behind one carrier NAT IP are not throttled.
+pub const DEFAULT_RATE_LIMIT_IP_PER_MIN: NonZeroU32 = NonZeroU32::new(300).unwrap();
 
 /// Which upstream serves weather data. `Fixture` lets the demo run without an OWM key.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -27,6 +36,8 @@ pub enum WeatherProviderKind {
 pub struct Config {
     pub bind_addr: SocketAddr,
     pub cache_ttl: Duration,
+    pub cache_max_entries: NonZeroUsize,
+    pub rate_limit_ip_per_min: NonZeroU32,
     pub weather_provider: WeatherProviderKind,
     pub geonames_path: PathBuf,
 }
@@ -69,12 +80,26 @@ impl Config {
             DEFAULT_CACHE_TTL_SECS,
             "non-negative integer (seconds)",
         )?;
+        let cache_max_entries = parse_or(
+            "WEATHER_CACHE_MAX_ENTRIES",
+            &lookup,
+            DEFAULT_WEATHER_CACHE_MAX_ENTRIES,
+            "positive integer",
+        )?;
+        let rate_limit_ip_per_min = parse_or(
+            "RATE_LIMIT_IP_PER_MIN",
+            &lookup,
+            DEFAULT_RATE_LIMIT_IP_PER_MIN,
+            "positive integer",
+        )?;
         let bind_ip = parse_or("BIND_ADDR", &lookup, DEFAULT_BIND_IP, "IP address")?;
         let port = parse_or("PORT", &lookup, DEFAULT_PORT, "port number 0-65535")?;
 
         Ok(Config {
             bind_addr: SocketAddr::new(bind_ip, port),
             cache_ttl: Duration::from_secs(cache_ttl_secs),
+            cache_max_entries,
+            rate_limit_ip_per_min,
             weather_provider,
             geonames_path,
         })
@@ -121,6 +146,8 @@ mod tests {
     fn defaults_apply_when_only_required_var_is_set() {
         let config = config_from(&[("GEONAMES_PATH", "data/cities15000.txt")]).unwrap();
         assert_eq!(config.cache_ttl, Duration::from_secs(600));
+        assert_eq!(config.cache_max_entries.get(), 5_000);
+        assert_eq!(config.rate_limit_ip_per_min.get(), 300);
         assert_eq!(config.weather_provider, WeatherProviderKind::Fixture);
         assert_eq!(config.geonames_path, PathBuf::from("data/cities15000.txt"));
         assert_eq!(config.bind_addr, "0.0.0.0:8080".parse().unwrap());
@@ -132,12 +159,16 @@ mod tests {
             ("GEONAMES_PATH", "/geo.txt"),
             ("WEATHER_PROVIDER", "owm"),
             ("WEATHER_CACHE_TTL_SECS", "60"),
+            ("WEATHER_CACHE_MAX_ENTRIES", "10"),
+            ("RATE_LIMIT_IP_PER_MIN", "120"),
             ("BIND_ADDR", "127.0.0.1"),
             ("PORT", "3000"),
         ])
         .unwrap();
         assert_eq!(config.weather_provider, WeatherProviderKind::Owm);
         assert_eq!(config.cache_ttl, Duration::from_secs(60));
+        assert_eq!(config.cache_max_entries.get(), 10);
+        assert_eq!(config.rate_limit_ip_per_min.get(), 120);
         assert_eq!(config.bind_addr, "127.0.0.1:3000".parse().unwrap());
     }
 
@@ -168,6 +199,10 @@ mod tests {
         for (var, value) in [
             ("WEATHER_CACHE_TTL_SECS", "ten"),
             ("WEATHER_CACHE_TTL_SECS", "-1"),
+            ("WEATHER_CACHE_MAX_ENTRIES", "0"),
+            ("WEATHER_CACHE_MAX_ENTRIES", "many"),
+            ("RATE_LIMIT_IP_PER_MIN", "0"),
+            ("RATE_LIMIT_IP_PER_MIN", "-5"),
             ("PORT", "70000"),
             ("BIND_ADDR", "not-an-ip"),
         ] {

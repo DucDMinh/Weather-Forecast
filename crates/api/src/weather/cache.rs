@@ -6,14 +6,16 @@
 //! - Concurrent requests for the same key trigger one upstream fetch (single-flight) to protect
 //!   the OWM quota. Callers that queued behind a fetch reuse its outcome, success or failure.
 //!
-//! Entries are never evicted: stale fallback needs old data to stay available.
+//! - At most `WEATHER_CACHE_MAX_ENTRIES` keys ([`Config::cache_max_entries`]). When full, keys
+//!   not requested within TTL go first, then the least recently used; see `make_room`.
 
 use std::collections::HashMap;
+use std::num::NonZeroUsize;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
-use crate::config::Config;
+use crate::config::{Config, DEFAULT_WEATHER_CACHE_MAX_ENTRIES};
 
 /// Cache key: coordinates stored as integer hundredths of a degree so rounding is exact
 /// (and `-0.0`/`0.0` collapse to the same key).
@@ -63,7 +65,14 @@ pub struct Cached<T> {
 /// Generic over payload `T` and fetch error `E`; both are cloned to share one fetch's outcome.
 pub struct WeatherCache<T, E> {
     ttl: Duration,
-    slots: Mutex<HashMap<CacheKey, Arc<Slot<T, E>>>>,
+    max_entries: usize,
+    slots: Mutex<HashMap<CacheKey, TrackedSlot<T, E>>>,
+}
+
+struct TrackedSlot<T, E> {
+    slot: Arc<Slot<T, E>>,
+    /// Time of the latest lookup for this key; drives eviction in `make_room`.
+    last_used: Instant,
 }
 
 struct Slot<T, E> {
@@ -88,12 +97,18 @@ impl<T: Clone, E: Clone> WeatherCache<T, E> {
     pub fn new(ttl: Duration) -> Self {
         Self {
             ttl,
+            max_entries: DEFAULT_WEATHER_CACHE_MAX_ENTRIES.get(),
             slots: Mutex::new(HashMap::new()),
         }
     }
 
+    pub fn with_max_entries(mut self, max_entries: NonZeroUsize) -> Self {
+        self.max_entries = max_entries.get();
+        self
+    }
+
     pub fn from_config(config: &Config) -> Self {
-        Self::new(config.cache_ttl)
+        Self::new(config.cache_ttl).with_max_entries(config.cache_max_entries)
     }
 
     /// Returns the cached value for `key` if within TTL; otherwise calls `fetch` (at most one
@@ -125,17 +140,57 @@ impl<T: Clone, E: Clone> WeatherCache<T, E> {
     // Sync on purpose: the std map lock must never be held across an `.await` (keeps the
     // `get_or_fetch` future `Send` for axum handlers).
     fn slot(&self, key: CacheKey) -> Arc<Slot<T, E>> {
+        let now = Instant::now();
         let mut slots = self.slots.lock().unwrap_or_else(PoisonError::into_inner);
-        let slot = slots.entry(key).or_insert_with(|| {
-            Arc::new(Slot {
-                completed_fetches: AtomicU64::new(0),
-                state: tokio::sync::Mutex::new(SlotState {
-                    entry: None,
-                    last_error: None,
-                }),
-            })
+        if let Some(tracked) = slots.get_mut(&key) {
+            tracked.last_used = now;
+            return Arc::clone(&tracked.slot);
+        }
+        if slots.len() >= self.max_entries {
+            self.make_room(&mut slots, now);
+        }
+        let slot = Arc::new(Slot {
+            completed_fetches: AtomicU64::new(0),
+            state: tokio::sync::Mutex::new(SlotState {
+                entry: None,
+                last_error: None,
+            }),
         });
-        Arc::clone(slot)
+        let tracked = TrackedSlot {
+            slot: Arc::clone(&slot),
+            last_used: now,
+        };
+        slots.insert(key, tracked);
+        slot
+    }
+
+    /// Frees space in a full map before a new key is inserted.
+    ///
+    /// "Expired" here means *not requested within TTL*, not "data older than TTL": a hot key
+    /// whose upstream keeps failing holds old data, yet it is exactly the entry the stale
+    /// fallback must keep. So every idle key unused for a TTL is dropped, then (if still full)
+    /// the least recently used idle key. A slot still referenced outside the map has a fetch
+    /// in flight or queued; it is never evicted, otherwise a new caller would start a second
+    /// fetch for the same key. If every slot is busy the map briefly exceeds the cap by at
+    /// most the number of in-flight fetches.
+    fn make_room(&self, slots: &mut HashMap<CacheKey, TrackedSlot<T, E>>, now: Instant) {
+        let idle = |tracked: &TrackedSlot<T, E>| Arc::strong_count(&tracked.slot) == 1;
+        slots.retain(|_, tracked| {
+            !(idle(tracked) && now.duration_since(tracked.last_used) >= self.ttl)
+        });
+        // Loop (not a single removal) so a map pushed over the cap while fetches were in
+        // flight shrinks back once those slots go idle.
+        while slots.len() >= self.max_entries {
+            let least_recently_used = slots
+                .iter()
+                .filter(|(_, tracked)| idle(tracked))
+                .min_by_key(|(_, tracked)| tracked.last_used)
+                .map(|(key, _)| key.clone());
+            let Some(key) = least_recently_used else {
+                return;
+            };
+            slots.remove(&key);
+        }
     }
 }
 
@@ -219,8 +274,8 @@ mod tests {
     /// Fake clock: backdates every entry past TTL instead of sleeping.
     fn expire_all(cache: &TestCache) {
         let slots = cache.slots.lock().unwrap();
-        for slot in slots.values() {
-            let mut state = slot.state.try_lock().expect("no fetch in flight");
+        for tracked in slots.values() {
+            let mut state = tracked.slot.state.try_lock().expect("no fetch in flight");
             if let Some(entry) = state.entry.as_mut() {
                 entry.fetched_at = Instant::now()
                     .checked_sub(cache.ttl + Duration::from_secs(1))
@@ -254,12 +309,12 @@ mod tests {
         let custom = Config::from_lookup(|name| match name {
             "GEONAMES_PATH" => Some("g".into()),
             "WEATHER_CACHE_TTL_SECS" => Some("42".into()),
+            "WEATHER_CACHE_MAX_ENTRIES" => Some("7".into()),
             _ => None,
         });
-        assert_eq!(
-            TestCache::from_config(&custom.unwrap()).ttl,
-            Duration::from_secs(42)
-        );
+        let custom = TestCache::from_config(&custom.unwrap());
+        assert_eq!(custom.ttl, Duration::from_secs(42));
+        assert_eq!(custom.max_entries, 7);
     }
 
     #[tokio::test]
@@ -386,6 +441,143 @@ mod tests {
             .get_or_fetch(hanoi(), || upstream(&calls, Err("quota")))
             .await;
         assert_eq!(result, Err("quota"));
+    }
+
+    fn capped(max_entries: usize) -> TestCache {
+        TestCache::new(TTL).with_max_entries(NonZeroUsize::new(max_entries).unwrap())
+    }
+
+    fn city(n: u32) -> CacheKey {
+        CacheKey::new(f64::from(n), 0.0, "en")
+    }
+
+    fn is_cached(cache: &TestCache, key: &CacheKey) -> bool {
+        cache.slots.lock().unwrap().contains_key(key)
+    }
+
+    fn cached_keys(cache: &TestCache) -> usize {
+        cache.slots.lock().unwrap().len()
+    }
+
+    /// Fake clock: marks `key` as last requested more than one TTL ago.
+    fn backdate_use(cache: &TestCache, key: &CacheKey) {
+        let mut slots = cache.slots.lock().unwrap();
+        slots.get_mut(key).expect("key cached").last_used = Instant::now()
+            .checked_sub(cache.ttl + Duration::from_secs(1))
+            .expect("monotonic clock older than TTL");
+    }
+
+    #[tokio::test]
+    async fn full_cache_drops_every_key_unused_within_ttl_first() {
+        let cache = capped(3);
+        let calls = AtomicUsize::new(0);
+        for n in 1..=3 {
+            cache
+                .get_or_fetch(city(n), || upstream(&calls, Ok(n)))
+                .await
+                .unwrap();
+        }
+        backdate_use(&cache, &city(1));
+        backdate_use(&cache, &city(2));
+
+        cache
+            .get_or_fetch(city(4), || upstream(&calls, Ok(4)))
+            .await
+            .unwrap();
+        assert_eq!(cached_keys(&cache), 2);
+        assert!(is_cached(&cache, &city(3)) && is_cached(&cache, &city(4)));
+    }
+
+    #[tokio::test]
+    async fn full_cache_evicts_least_recently_used_when_nothing_expired() {
+        let cache = capped(2);
+        let calls = AtomicUsize::new(0);
+        for n in 1..=2 {
+            cache
+                .get_or_fetch(city(n), || upstream(&calls, Ok(n)))
+                .await
+                .unwrap();
+        }
+        // Cache hit refreshes city 1, leaving city 2 as least recently used.
+        cache
+            .get_or_fetch(city(1), || upstream(&calls, Ok(9)))
+            .await
+            .unwrap();
+
+        cache
+            .get_or_fetch(city(3), || upstream(&calls, Ok(3)))
+            .await
+            .unwrap();
+        assert_eq!(cached_keys(&cache), 2);
+        assert!(is_cached(&cache, &city(1)) && !is_cached(&cache, &city(2)));
+    }
+
+    #[tokio::test]
+    async fn hot_key_served_stale_survives_eviction_and_stays_stale_servable() {
+        let cache = capped(2);
+        let calls = AtomicUsize::new(0);
+        cache
+            .get_or_fetch(city(1), || upstream(&calls, Ok(1)))
+            .await
+            .unwrap();
+        expire_all(&cache);
+        cache
+            .get_or_fetch(city(2), || upstream(&calls, Ok(2)))
+            .await
+            .unwrap();
+        let stale = Ok(Cached {
+            value: 1,
+            stale: true,
+        });
+        let failed = cache
+            .get_or_fetch(city(1), || upstream(&calls, Err("down")))
+            .await;
+        assert_eq!(failed, stale);
+
+        cache
+            .get_or_fetch(city(3), || upstream(&calls, Ok(3)))
+            .await
+            .unwrap();
+        let failed_again = cache
+            .get_or_fetch(city(1), || upstream(&calls, Err("down")))
+            .await;
+        assert_eq!(failed_again, stale);
+    }
+
+    #[tokio::test]
+    async fn key_with_fetch_in_flight_is_not_evicted() {
+        let cache = capped(1);
+        // Channels (not sleeps) pin the interleaving: city 2 is inserted strictly while the
+        // city 1 fetch is in flight, and city 1 completes only afterwards.
+        let (started_tx, started_rx) = tokio::sync::oneshot::channel();
+        let (release_tx, release_rx) = tokio::sync::oneshot::channel();
+        let (first, second) = tokio::join!(
+            cache.get_or_fetch(city(1), || async move {
+                started_tx.send(()).unwrap();
+                release_rx.await.unwrap();
+                Ok(1)
+            }),
+            async {
+                started_rx.await.unwrap();
+                let second = cache.get_or_fetch(city(2), || async { Ok(2) }).await;
+                release_tx.send(()).unwrap();
+                second
+            },
+        );
+        assert_eq!((first.unwrap().value, second.unwrap().value), (1, 2));
+        assert!(is_cached(&cache, &city(1)));
+        assert_eq!(
+            cached_keys(&cache),
+            2,
+            "over cap while city 1 was in flight"
+        );
+
+        // Once idle again, the next insert shrinks the map back to the cap.
+        cache
+            .get_or_fetch(city(3), || async { Ok(3) })
+            .await
+            .unwrap();
+        assert_eq!(cached_keys(&cache), 1);
     }
 
     #[test]

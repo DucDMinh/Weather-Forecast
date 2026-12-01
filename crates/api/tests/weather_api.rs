@@ -1,22 +1,21 @@
-//! `GET /v1/weather` (R-02, R-03, R-04, R-10) through real Axum routers: a scripted mock
-//! provider for cache/stale/error paths, and the full `app()` (fixture provider) for the
-//! rate-limit scope and the payload contract.
+//! `GET /v1/weather` (R-02, R-03, R-10) through real Axum routers: a scripted mock provider
+//! for cache/stale/error paths, and the full `app()` (fixture provider) for the payload
+//! contract. Rate-limit behaviour of the route (R-04) lives in `weather_ratelimit.rs`.
 
 use std::collections::VecDeque;
-use std::net::SocketAddr;
+use std::num::NonZeroUsize;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use axum::Router;
 use axum::body::Body;
-use axum::extract::ConnectInfo;
 use axum::http::{Request, StatusCode, header};
 use http_body_util::BodyExt;
 use serde_json::Value;
 use tower::ServiceExt;
 use weather_api::config::Config;
-use weather_api::ratelimit::{INSTALL_ID_HEADER, RateLimiter};
+use weather_api::ratelimit::RateLimiter;
 use weather_api::weather::provider::{
     FixtureProvider, ProviderError, ProviderFuture, WeatherProvider, unix_now,
 };
@@ -97,6 +96,7 @@ fn weather_app(
         routes::router(WeatherDeps {
             provider,
             cache_ttl,
+            cache_max_entries: NonZeroUsize::new(100).unwrap(),
             upstream_timeout: FAST_TIMEOUT,
             limiter,
         }),
@@ -114,20 +114,6 @@ fn full_app() -> Router {
 
 fn get(uri: &str) -> Request<Body> {
     Request::get(uri).body(Body::empty()).unwrap()
-}
-
-fn get_with_install(uri: &str, install_id: &str) -> Request<Body> {
-    Request::get(uri)
-        .header(INSTALL_ID_HEADER, install_id)
-        .body(Body::empty())
-        .unwrap()
-}
-
-fn get_from_ip(uri: &str, ip: &str) -> Request<Body> {
-    let mut req = get(uri);
-    let addr: SocketAddr = format!("{ip}:5000").parse().unwrap();
-    req.extensions_mut().insert(ConnectInfo(addr));
-    req
 }
 
 /// Sends on a clone of `app`, so all requests of one test share the same limiter and cache.
@@ -305,45 +291,6 @@ async fn slow_provider_hits_timeout_as_upstream_unavailable() {
         "upstream_unavailable",
     )
     .await;
-}
-
-#[tokio::test]
-async fn missing_install_id_is_limited_per_source_ip() {
-    let provider = ScriptedProvider::healthy();
-    let app = weather_app(&provider, TTL, RateLimiter::new(1, Duration::from_secs(60)));
-
-    let (first, _) = send(&app, get_from_ip(HANOI, "10.0.0.1")).await;
-    let (second, body) = send(&app, get_from_ip(HANOI, "10.0.0.1")).await;
-    let (other_ip, _) = send(&app, get_from_ip(HANOI, "10.0.0.2")).await;
-
-    assert_eq!(first, StatusCode::OK);
-    assert_eq!(second, StatusCode::TOO_MANY_REQUESTS);
-    assert_eq!(body["error"]["code"], "rate_limited");
-    assert_eq!(other_ip, StatusCode::OK, "another IP has its own bucket");
-}
-
-#[tokio::test]
-async fn only_weather_is_rate_limited_in_full_app() {
-    let app = full_app();
-
-    for n in 1..=60 {
-        let (status, body) = send(&app, get_with_install(HANOI, "install-x")).await;
-        assert_eq!(status, StatusCode::OK, "request {n}: {body}");
-    }
-    let (status, body) = send(&app, get_with_install(HANOI, "install-x")).await;
-    assert_eq!(status, StatusCode::TOO_MANY_REQUESTS);
-    assert_eq!(body["error"]["code"], "rate_limited");
-
-    let (other_install, _) = send(&app, get_with_install(HANOI, "install-y")).await;
-    assert_eq!(other_install, StatusCode::OK);
-
-    // Same exhausted install id: health and geo stay open.
-    for _ in 0..65 {
-        let (health, _) = send(&app, get_with_install("/healthz", "install-x")).await;
-        assert_eq!(health, StatusCode::OK);
-        let (geo, _) = send(&app, get_with_install("/v1/geo/countries", "install-x")).await;
-        assert_eq!(geo, StatusCode::OK);
-    }
 }
 
 #[tokio::test]
