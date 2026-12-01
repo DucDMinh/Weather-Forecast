@@ -1,0 +1,34 @@
+{
+  "temperature": {
+    "C": "°C",
+    "F": "°F"
+  },
+  "timeFormat": {
+    "12h": "12 小时制",
+    "24h": "24 小时制"
+  },
+  "precipitation": {
+    "mm": "mm",
+    "in": "in"
+  },
+  "windSpeed": {
+    "km/h": "km/h",
+    "m/s": "m/s",
+    "mph": "mph",
+    "knots": "knots",
+    "beaufort": "Beaufort"
+  },
+  "beaufortForce": "{{level}} 级",
+  "pressure": {
+    "hPa": "hPa",
+    "mbar": "mbar",
+    "inHg": "inHg",
+    "mmHg": "mmHg"
+  },
+  "visibility": {
+    "km": "km",
+    "mi": "mi"
+  },
+  "percent": "{{value}}%",
+  "degrees": "{{value}}°"
+}

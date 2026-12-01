@@ -1,0 +1,9 @@
+{
+  "locations": "地点",
+  "removeAds": "移除广告",
+  "yourPlan": "你的套餐",
+  "settings": "设置",
+  "rateApp": "给应用评分",
+  "share": "分享",
+  "currentSummary": "{{location}} · {{temp}} {{condition}}"
+}

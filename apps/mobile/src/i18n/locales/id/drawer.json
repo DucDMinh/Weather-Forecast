@@ -1,0 +1,9 @@
+{
+  "locations": "Lokasi",
+  "removeAds": "Hapus iklan",
+  "yourPlan": "Paket Anda",
+  "settings": "Setelan",
+  "rateApp": "Beri rating",
+  "share": "Bagikan",
+  "currentSummary": "{{location}} · {{temp}} {{condition}}"
+}

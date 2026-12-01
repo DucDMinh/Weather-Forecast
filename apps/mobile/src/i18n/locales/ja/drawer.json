@@ -1,0 +1,9 @@
+{
+  "locations": "場所",
+  "removeAds": "広告を非表示にする",
+  "yourPlan": "現在のプラン",
+  "settings": "設定",
+  "rateApp": "アプリを評価",
+  "share": "共有",
+  "currentSummary": "{{location}} · {{temp}} {{condition}}"
+}

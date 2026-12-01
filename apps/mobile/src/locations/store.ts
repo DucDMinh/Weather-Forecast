@@ -1,10 +1,7 @@
 // Locations (R-22): the "current location (GPS)" entry plus the user's saved list,
 // which location is being viewed, and the last GPS fix (kept for push in Phase 5).
 // Home pages are ordered GPS first, then saved locations in list order.
-import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
-
-import { createSafeJSONStorage } from '@/storage/safeJsonStorage';
+import { createSafelyPersistedStore } from '@/storage/safeJsonStorage';
 
 export const LOCATIONS_STORAGE_KEY = 'weather-locations';
 export const GPS_LOCATION_ID = 'gps';
@@ -53,37 +50,34 @@ export function locationKey(lat: number, lon: number): string {
   return `${lat.toFixed(2)},${lon.toFixed(2)}`;
 }
 
-export const useLocationsStore = create<LocationsState>()(
-  persist(
-    (set, get) => ({
-      saved: [],
-      selectedId: null,
-      lastGps: null,
-      gpsDenied: false,
-      addLocation: (location) => {
-        const id = locationKey(location.lat, location.lon);
-        if (get().saved.some((existing) => existing.id === id)) {
-          return false;
-        }
-        set((state) => ({ saved: [...state.saved, { ...location, id }] }));
-        return true;
-      },
-      removeLocation: (id) => set((state) => ({ saved: state.saved.filter((location) => location.id !== id) })),
-      moveLocation: (fromIndex, toIndex) => set((state) => ({ saved: moveItem(state.saved, fromIndex, toIndex) })),
-      selectLocation: (selectedId) => set({ selectedId }),
-      setGpsFix: (lastGps) => set({ lastGps }),
-      setGpsDenied: (gpsDenied) => set({ gpsDenied }),
-    }),
-    {
-      name: LOCATIONS_STORAGE_KEY,
-      storage: createSafeJSONStorage(),
-      partialize: (state): PersistedLocations => ({
-        saved: state.saved,
-        selectedId: state.selectedId,
-        lastGps: state.lastGps,
-      }),
+export const useLocationsStore = createSafelyPersistedStore<LocationsState>()(
+  (set, get) => ({
+    saved: [],
+    selectedId: null,
+    lastGps: null,
+    gpsDenied: false,
+    addLocation: (location) => {
+      const id = locationKey(location.lat, location.lon);
+      if (get().saved.some((existing) => existing.id === id)) {
+        return false;
+      }
+      set((state) => ({ saved: [...state.saved, { ...location, id }] }));
+      return true;
     },
-  ),
+    removeLocation: (id) => set((state) => ({ saved: state.saved.filter((location) => location.id !== id) })),
+    moveLocation: (fromIndex, toIndex) => set((state) => ({ saved: moveItem(state.saved, fromIndex, toIndex) })),
+    selectLocation: (selectedId) => set({ selectedId }),
+    setGpsFix: (lastGps) => set({ lastGps }),
+    setGpsDenied: (gpsDenied) => set({ gpsDenied }),
+  }),
+  {
+    name: LOCATIONS_STORAGE_KEY,
+    partialize: (state): PersistedLocations => ({
+      saved: state.saved,
+      selectedId: state.selectedId,
+      lastGps: state.lastGps,
+    }),
+  },
 );
 
 function moveItem<T>(items: T[], fromIndex: number, toIndex: number): T[] {

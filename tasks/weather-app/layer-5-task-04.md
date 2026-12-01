@@ -91,6 +91,10 @@ Dịch toàn bộ namespace demo (14 namespace) sang id, hi, zh từ bản en, �
 - `apps/mobile/src/i18n/locales/zh/errors.json`
 - `apps/mobile/src/i18n/languages.ts` (bổ sung replan 2026-11-30)
 - `apps/mobile/src/i18n/parity.test.ts` (bổ sung replan 2026-11-30)
+- `apps/mobile/src/features/onboarding/OnboardingScreen.tsx`
+- `apps/mobile/src/features/onboarding/OnboardingScreen.test.tsx`
+- `apps/mobile/src/features/onboarding/ProgressSteps.tsx`
+- `apps/mobile/src/ui/PillButton.tsx` (kiểu chữ nút Tiếp tục trên màn chọn ngôn ngữ)
 
 ## Notes
 - Bản dịch máy cần người bản ngữ soát trước Release (Layer 14) — ghi residual risk.

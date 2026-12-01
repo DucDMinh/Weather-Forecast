@@ -1,9 +1,6 @@
 // Persisted user settings (R-23). Field types and defaults come from schema.ts so
 // screens, onboarding and formatters all agree on the same option lists.
-import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
-
-import { createSafeJSONStorage } from '@/storage/safeJsonStorage';
+import { createSafelyPersistedStore } from '@/storage/safeJsonStorage';
 
 import {
   DEFAULT_SETTINGS,
@@ -35,33 +32,30 @@ export const DEFAULT_PERSISTED_SETTINGS: PersistedSettings = {
   onboardingDone: false,
 };
 
-export const useSettingsStore = create<SettingsState>()(
-  persist(
-    (set) => ({
-      ...DEFAULT_PERSISTED_SETTINGS,
-      setLanguage: (language) => set({ language }),
-      setTheme: (theme) => set({ theme }),
-      setAutoRefresh: (autoRefresh) => set({ autoRefresh }),
-      setUnit: (key, value) => set((state) => ({ units: { ...state.units, [key]: value } })),
-      setOnboardingDone: (onboardingDone) => set({ onboardingDone }),
+export const useSettingsStore = createSafelyPersistedStore<SettingsState>()(
+  (set) => ({
+    ...DEFAULT_PERSISTED_SETTINGS,
+    setLanguage: (language) => set({ language }),
+    setTheme: (theme) => set({ theme }),
+    setAutoRefresh: (autoRefresh) => set({ autoRefresh }),
+    setUnit: (key, value) => set((state) => ({ units: { ...state.units, [key]: value } })),
+    setOnboardingDone: (onboardingDone) => set({ onboardingDone }),
+  }),
+  {
+    name: SETTINGS_STORAGE_KEY,
+    // Only data is persisted; actions are recreated on every launch.
+    partialize: (state): PersistedSettings => ({
+      language: state.language,
+      theme: state.theme,
+      autoRefresh: state.autoRefresh,
+      units: state.units,
+      onboardingDone: state.onboardingDone,
     }),
-    {
-      name: SETTINGS_STORAGE_KEY,
-      storage: createSafeJSONStorage(),
-      // Only data is persisted; actions are recreated on every launch.
-      partialize: (state): PersistedSettings => ({
-        language: state.language,
-        theme: state.theme,
-        autoRefresh: state.autoRefresh,
-        units: state.units,
-        onboardingDone: state.onboardingDone,
-      }),
-      // Deep-merge `units` so a unit added in a later release keeps its default
-      // instead of being dropped by zustand's shallow merge of the stored object.
-      merge: (persisted, current) => {
-        const stored = (persisted ?? {}) as Partial<PersistedSettings>;
-        return { ...current, ...stored, units: { ...current.units, ...stored.units } };
-      },
+    // Deep-merge `units` so a unit added in a later release keeps its default
+    // instead of being dropped by zustand's shallow merge of the stored object.
+    merge: (persisted, current) => {
+      const stored = (persisted ?? {}) as Partial<PersistedSettings>;
+      return { ...current, ...stored, units: { ...current.units, ...stored.units } };
     },
-  ),
+  },
 );

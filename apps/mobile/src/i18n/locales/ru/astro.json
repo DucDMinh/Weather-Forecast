@@ -1,0 +1,17 @@
+{
+  "sunrise": "Восход солнца",
+  "sunset": "Закат",
+  "moonrise": "Восход Луны",
+  "moonset": "Заход Луны",
+  "noSunToday": "Сегодня нет восхода или заката",
+  "moonPhase": {
+    "newMoon": "Новолуние",
+    "waxingCrescent": "Растущий серп",
+    "firstQuarter": "Первая четверть",
+    "waxingGibbous": "Растущая Луна",
+    "fullMoon": "Полнолуние",
+    "waningGibbous": "Убывающая Луна",
+    "lastQuarter": "Последняя четверть",
+    "waningCrescent": "Убывающий серп"
+  }
+}

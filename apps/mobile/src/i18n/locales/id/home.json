@@ -1,0 +1,55 @@
+{
+  "openMenu": "Buka menu",
+  "closeMenu": "Tutup menu",
+  "addLocation": "Tambah lokasi",
+  "headerDateLine": "{{date}} · {{time}} · Diperbarui pukul {{updated}}",
+  "headerA11y": "{{name}}, lokasi ke-{{index}} dari {{total}}",
+  "headerDay": "{{weekday}}, {{date}}",
+  "weekday": {
+    "sun": "Min",
+    "mon": "Sen",
+    "tue": "Sel",
+    "wed": "Rab",
+    "thu": "Kam",
+    "fri": "Jum",
+    "sat": "Sab"
+  },
+  "section": {
+    "hourly": "Prakiraan per jam",
+    "daily": "Prakiraan harian",
+    "airQuality": "Kualitas udara",
+    "details": "Rincian",
+    "sunMoon": "Matahari dan bulan",
+    "windPressure": "Angin dan tekanan"
+  },
+  "hero": {
+    "high": "↑ {{temp}}",
+    "low": "↓ {{temp}}",
+    "feelsLike": "Terasa {{temp}}",
+    "highLowA11y": "Tertinggi {{high}}, terendah {{low}}"
+  },
+  "rainRate": "{{value}} {{unit}}/h",
+  "alerts": {
+    "period": "{{sender}} · {{start}} hingga {{end}}",
+    "moreAlerts": "+{{count}} peringatan lain",
+    "timeRange": "{{start}} hingga {{end}}"
+  },
+  "offline": {
+    "banner": "Offline — diperbarui pukul {{time}}",
+    "title": "Menampilkan prakiraan terakhir yang tersimpan.",
+    "body": "Sambungkan ke internet untuk mendapatkan info cuaca dan peringatan terbaru."
+  },
+  "updateFailed": {
+    "banner": "Gagal memperbarui — data dari pukul {{time}}"
+  },
+  "noLocation": {
+    "title": "Belum ada lokasi yang dipilih",
+    "body": "Izin lokasi nonaktif dan Anda belum menyimpan kota.",
+    "enableTitle": "Aktifkan akses lokasi",
+    "enableBody": "Izinkan akses saat menggunakan aplikasi untuk melihat cuaca di lokasi Anda.",
+    "enableCta": "Izinkan akses lokasi",
+    "pickTitle": "Atau pilih kota sendiri",
+    "pickBody": "Telusuri negara dan kota untuk menambahkan lokasi pertama Anda.",
+    "pickCta": "PILIH KOTA"
+  }
+}

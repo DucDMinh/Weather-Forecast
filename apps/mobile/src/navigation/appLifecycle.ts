@@ -7,6 +7,7 @@ import { applyLanguageSetting } from '@/i18n';
 import { refreshGpsLocation } from '@/locations/gps';
 import { useLocationsStore } from '@/locations/store';
 import { useSettingsStore } from '@/settings/store';
+import { useWeatherStore } from '@/weather/store';
 
 const PERSISTED_STORES = [useSettingsStore, useLocationsStore] as const;
 
@@ -44,6 +45,17 @@ function refreshGpsWithoutPrompt(): void {
   void refreshGpsLocation({ askPermission: false });
 }
 
+function retryStorageAndRefreshGps(): void {
+  void useSettingsStore.retryStorageRead();
+  void useWeatherStore.retryStorageRead();
+  const locationsRecovery = useLocationsStore.retryStorageRead();
+  if (locationsRecovery) {
+    void locationsRecovery.then(refreshGpsWithoutPrompt);
+  } else {
+    refreshGpsWithoutPrompt();
+  }
+}
+
 // The single place that applies the language setting (R-23): on every change from Settings or
 // onboarding, and again on foreground so `auto` follows a device language changed meanwhile.
 export function useAppLanguage(): void {
@@ -61,5 +73,5 @@ export function useAppLanguage(): void {
 // persisted `lastGps` would overwrite the fresh fix when the locations store rehydrates.
 export function useGpsRefreshOnForeground(): void {
   useEffect(refreshGpsWithoutPrompt, []);
-  useOnAppActive(refreshGpsWithoutPrompt);
+  useOnAppActive(retryStorageAndRefreshGps);
 }

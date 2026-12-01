@@ -1,0 +1,9 @@
+{
+  "title": "Прогноз по дням",
+  "highLow": "{{high}} / {{low}}",
+  "feelsLikeDay": "Ощущается днём",
+  "morning": "Утро",
+  "afternoon": "День",
+  "evening": "Вечер",
+  "windValue": "{{speed}} · {{direction}}"
+}

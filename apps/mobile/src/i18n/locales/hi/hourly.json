@@ -1,0 +1,5 @@
+{
+  "title": "हर घंटे का पूर्वानुमान",
+  "cardHeader": "{{date}} · {{time}}",
+  "tabA11y": "{{time}}, {{temp}}, {{condition}}"
+}

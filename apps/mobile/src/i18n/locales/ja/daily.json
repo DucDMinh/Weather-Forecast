@@ -1,0 +1,9 @@
+{
+  "title": "日別予報",
+  "highLow": "{{high}} / {{low}}",
+  "feelsLikeDay": "体感温度（日中）",
+  "morning": "朝",
+  "afternoon": "午後",
+  "evening": "夕方",
+  "windValue": "{{speed}} · {{direction}}"
+}

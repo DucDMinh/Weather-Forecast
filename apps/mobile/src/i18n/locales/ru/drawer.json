@@ -1,0 +1,9 @@
+{
+  "locations": "Места",
+  "removeAds": "Убрать рекламу",
+  "yourPlan": "Ваш тариф",
+  "settings": "Настройки",
+  "rateApp": "Оценить приложение",
+  "share": "Поделиться",
+  "currentSummary": "{{location}} · {{temp}} {{condition}}"
+}

@@ -1,0 +1,25 @@
+{
+  "progress": "ステップ{{step}} / 3",
+  "continue": "次へ",
+  "language": {
+    "title": "言語を選択",
+    "subtitle": "言語は設定でいつでも変更できます。",
+    "auto": "自動（{{name}}）"
+  },
+  "location": {
+    "title": "今いる場所の天気をチェック",
+    "subtitle": "位置情報へのアクセスを許可すると、正確な予報と警報を受け取れます。",
+    "cardTitle": "現在地を使う",
+    "cardBody": "正確な位置情報はアプリを開いている間だけ使用します。バックグラウンドでの位置情報アクセスは求めません。",
+    "allow": "位置情報へのアクセスを許可",
+    "chooseManually": "自分で都市を選ぶ",
+    "foregroundOnlyTag": "アプリを開いている間のみ"
+  },
+  "units": {
+    "title": "天気予報に使う単位は？",
+    "subtitle": "使い慣れた単位を選択してください。",
+    "temperature": "気温",
+    "preview": "体感{{feelsLike}} · 湿度{{humidity}}",
+    "start": "はじめる"
+  }
+}

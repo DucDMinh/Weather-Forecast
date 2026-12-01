@@ -1,13 +1,9 @@
 // Weather data per location (R-30, R-31). The latest successful payload of every
 // location is persisted so the app can show it offline; request status is in-memory only.
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { create } from 'zustand';
-import { createJSONStorage, persist } from 'zustand/middleware';
-
 import { ApiError, apiRequest, type ApiErrorCode } from '@/api/client';
 import { apiLang } from '@/i18n';
 import { LOCATIONS_STORAGE_KEY, useLocationsStore } from '@/locations/store';
-import { lastReadFailed } from '@/storage/safeJsonStorage';
+import { createSafelyPersistedStore, lastReadFailed } from '@/storage/safeJsonStorage';
 import type { SupportedLang } from '@/settings/schema';
 import { useSettingsStore } from '@/settings/store';
 
@@ -70,49 +66,6 @@ function roundCoordinate(value: number): number {
   return Math.round(value * 100) / 100;
 }
 
-// Resolves once hydration finished OR failed: zustand only notifies
-// onFinishHydration on success, and load() must never hang on a storage error.
-let markHydrationSettled: () => void = () => {};
-const hydrationSettled = new Promise<void>((resolve) => {
-  markHydrationSettled = resolve;
-});
-
-// The user's autoRefresh choice must be loaded too, otherwise a cold start would
-// apply the default (1h) and fetch even when the user chose "off" (R-31).
-// settings/store.ts reads through safe storage, so a failed read hydrates with defaults
-// and onFinishHydration fires on a storage error too (decision #28). rehydrate() resolves
-// in both cases and supersedes the in-progress initial hydration; it is triggered at most once.
-let settingsHydration: Promise<void> | null = null;
-
-function waitForSettingsHydration(): Promise<void> {
-  if (useSettingsStore.persist.hasHydrated()) {
-    return Promise.resolve();
-  }
-  settingsHydration ??= Promise.resolve(useSettingsStore.persist.rehydrate());
-  return settingsHydration;
-}
-
-// locations/store.ts reads through safe storage, so onFinishHydration also fires after a failed read.
-function waitForLocationsHydration(): Promise<void> {
-  if (useLocationsStore.persist.hasHydrated()) {
-    return Promise.resolve();
-  }
-  return new Promise((resolve) => {
-    const unsubscribe = useLocationsStore.persist.onFinishHydration(() => {
-      unsubscribe();
-      resolve();
-    });
-  });
-}
-
-// Once per launch, after BOTH stores hydrated (before that the locations store still holds its
-// default `saved: []` and every entry would look orphaned): drop caches of locations that are gone,
-// e.g. the app was killed inside the 5 s undo window so the deletion never forgot its cache.
-// load() waits on this, so no request can race the cleanup.
-const cacheReady: Promise<void> = Promise.all([hydrationSettled, waitForLocationsHydration()]).then(
-  dropOrphanedEntries,
-);
-
 type SetWeather = (partial: (state: WeatherState) => Partial<WeatherState>) => void;
 type InFlightLoad = { lang: SupportedLang; promise: Promise<void> };
 
@@ -122,57 +75,64 @@ const inFlightLoads = new Map<string, InFlightLoad>();
 const latestRequestIds = new Map<string, number>();
 let requestCounter = 0;
 
-export const useWeatherStore = create<WeatherState>()(
-  persist(
-    (set, get) => ({
-      entries: {},
-      load: async (location, options = {}) => {
-        // Without this, a load on cold start would miss the stored cache (offline → error)
-        // and its fresh result would then be overwritten by the older hydrated state.
-        await Promise.all([cacheReady, waitForSettingsHydration()]);
-        const key = weatherKey(location);
-        const lang = apiLang();
-        const running = inFlightLoads.get(key);
-        if (!options.force && running?.lang === lang) {
-          return running.promise;
+export const useWeatherStore = createSafelyPersistedStore<WeatherState>()(
+  (set, get) => ({
+    entries: {},
+    load: async (location, options = {}) => {
+      // Yield before checking for retries so all foreground listeners have had a chance to run.
+      // Decide whether to fetch using the restored cache and auto-refresh setting (R-30, R-31).
+      await cacheReady;
+      await Promise.all([useWeatherStore.waitForHydration(), useSettingsStore.waitForHydration()]);
+      const key = weatherKey(location);
+      const lang = apiLang();
+      const running = inFlightLoads.get(key);
+      if (!options.force && running?.lang === lang) {
+        return running.promise;
+      }
+      if (!options.force && !needsFetch(get().entries[key]?.cached ?? null, lang)) {
+        return;
+      }
+      const promise = requestWeather(set, key, location, lang);
+      inFlightLoads.set(key, { lang, promise });
+      try {
+        await promise;
+      } finally {
+        if (inFlightLoads.get(key)?.promise === promise) {
+          inFlightLoads.delete(key);
         }
-        if (!options.force && !needsFetch(get().entries[key]?.cached ?? null, lang)) {
-          return;
-        }
-        const promise = requestWeather(set, key, location, lang);
-        inFlightLoads.set(key, { lang, promise });
-        try {
-          await promise;
-        } finally {
-          if (inFlightLoads.get(key)?.promise === promise) {
-            inFlightLoads.delete(key);
-          }
-        }
-      },
-      forget: (location) => {
-        const key = weatherKey(location);
-        // A request still running for this key must not write the entry back when it finishes.
-        latestRequestIds.delete(key);
-        inFlightLoads.delete(key);
-        set((state) => {
-          const { [key]: _removed, ...entries } = state.entries;
-          return { entries };
-        });
-      },
-    }),
-    {
-      name: WEATHER_STORAGE_KEY,
-      version: 1,
-      storage: createJSONStorage(() => AsyncStorage),
-      partialize: (state): PersistedWeather => ({ cache: capCache(collectCache(state.entries), inUseWeatherKeys()) }),
-      merge: (persisted, current) => ({
-        ...current,
-        entries: { ...entriesFromCache((persisted as PersistedWeather | undefined)?.cache), ...current.entries },
-      }),
-      onRehydrateStorage: () => () => markHydrationSettled(),
+      }
     },
-  ),
+    forget: (location) => {
+      const key = weatherKey(location);
+      // A request still running for this key must not write the entry back when it finishes.
+      latestRequestIds.delete(key);
+      inFlightLoads.delete(key);
+      set((state) => {
+        const { [key]: _removed, ...entries } = state.entries;
+        return { entries };
+      });
+    },
+  }),
+  {
+    name: WEATHER_STORAGE_KEY,
+    version: 1,
+    partialize: (state): PersistedWeather => {
+      const cache = collectCache(state.entries);
+      // Until saved locations are known, any cached location could be in use.
+      return { cache: lastReadFailed(LOCATIONS_STORAGE_KEY) ? cache : capCache(cache, inUseWeatherKeys()) };
+    },
+    merge: (persisted, current) => ({
+      ...current,
+      entries: mergeCache((persisted as PersistedWeather | undefined)?.cache, current.entries),
+    }),
+  },
 );
+
+// Drop orphaned entries once both startup reads settle, before requests use the cache.
+const cacheReady = Promise.all([
+  useWeatherStore.waitForHydration(),
+  useLocationsStore.waitForHydration(),
+]).then(dropOrphanedEntries);
 
 function needsFetch(cached: CachedWeather | null, lang: SupportedLang): boolean {
   if (cached === null || cached.lang !== lang) {
@@ -274,6 +234,25 @@ function entriesFromCache(cache: Record<string, CachedWeather> | undefined): Rec
   const entries: Record<string, WeatherEntry> = {};
   for (const [key, cached] of Object.entries(cache ?? {})) {
     entries[key] = { cached, status: 'ready', errorCode: null };
+  }
+  return entries;
+}
+
+function mergeCache(
+  cache: PersistedWeather['cache'] | undefined,
+  current: WeatherState['entries'],
+): WeatherState['entries'] {
+  const stored = entriesFromCache(cache);
+  if (!lastReadFailed(WEATHER_STORAGE_KEY)) return { ...stored, ...current };
+
+  const entries = { ...current, ...stored };
+  for (const [key, recovered] of Object.entries(stored)) {
+    const previous = current[key];
+    if (previous?.status === 'loading') {
+      entries[key] = { ...previous, cached: recovered.cached };
+    } else if (previous?.errorCode != null) {
+      entries[key] = { ...previous, cached: recovered.cached, status: previous.errorCode === 'offline' ? 'offline' : 'error' };
+    }
   }
   return entries;
 }

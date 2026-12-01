@@ -1,0 +1,5 @@
+{
+  "title": "Prakiraan per jam",
+  "cardHeader": "{{date}} · {{time}}",
+  "tabA11y": "{{time}}, {{temp}}, {{condition}}"
+}

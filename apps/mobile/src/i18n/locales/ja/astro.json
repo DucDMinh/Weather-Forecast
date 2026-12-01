@@ -1,0 +1,17 @@
+{
+  "sunrise": "日の出",
+  "sunset": "日の入り",
+  "moonrise": "月の出",
+  "moonset": "月の入り",
+  "noSunToday": "今日は日の出または日の入りがありません",
+  "moonPhase": {
+    "newMoon": "新月",
+    "waxingCrescent": "満ちていく細い月",
+    "firstQuarter": "上弦",
+    "waxingGibbous": "満月前の月",
+    "fullMoon": "満月",
+    "waningGibbous": "満月後の月",
+    "lastQuarter": "下弦",
+    "waningCrescent": "欠けていく細い月"
+  }
+}

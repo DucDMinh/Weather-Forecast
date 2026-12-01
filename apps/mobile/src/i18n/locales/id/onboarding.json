@@ -1,0 +1,25 @@
+{
+  "progress": "Langkah {{step}} dari 3",
+  "continue": "Lanjutkan",
+  "language": {
+    "title": "Pilih bahasa",
+    "subtitle": "Anda dapat mengubahnya kapan saja di Setelan.",
+    "auto": "Otomatis ({{name}})"
+  },
+  "location": {
+    "title": "Prakiraan cuaca untuk lokasi Anda",
+    "subtitle": "Izinkan akses lokasi untuk melihat cuaca yang akurat dan menerima peringatan tepat waktu.",
+    "cardTitle": "Gunakan lokasi saat ini",
+    "cardBody": "Lokasi persis Anda hanya digunakan saat aplikasi terbuka. Aplikasi tidak meminta akses lokasi di latar belakang.",
+    "allow": "Izinkan akses lokasi",
+    "chooseManually": "Saya akan memilih kota sendiri",
+    "foregroundOnlyTag": "HANYA SAAT APLIKASI TERBUKA"
+  },
+  "units": {
+    "title": "Bagaimana Anda biasa membaca prakiraan cuaca?",
+    "subtitle": "Pilih satuan yang biasa Anda gunakan.",
+    "temperature": "Suhu",
+    "preview": "Terasa {{feelsLike}} · Kelembapan {{humidity}}",
+    "start": "Mulai"
+  }
+}

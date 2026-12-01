@@ -1,0 +1,22 @@
+{
+  "noSavedDataOverline": "没有已保存的数据",
+  "connectionStatus": "连接状态",
+  "connectionOffline": "未连接",
+  "savedLocationsHint": "你仍可查看已保存的地点。",
+  "noConnection": {
+    "title": "无网络连接",
+    "body": "请连接网络后重试。"
+  },
+  "upstreamUnavailable": {
+    "title": "无法加载预报",
+    "body": "天气服务暂不可用。请几分钟后重试。"
+  },
+  "rateLimited": {
+    "title": "刷新过于频繁",
+    "body": "请稍后重试。"
+  },
+  "generic": {
+    "title": "无法加载预报",
+    "body": "出了点问题，请重试。"
+  }
+}

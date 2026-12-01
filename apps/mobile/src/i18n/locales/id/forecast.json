@@ -1,0 +1,30 @@
+{
+  "rainLine": {
+    "none": "Tidak ada hujan dalam 60 menit ke depan",
+    "startsAt": "Hujan mulai sekitar pukul {{time}}",
+    "stopsAt": "Hujan, reda sekitar pukul {{time}}",
+    "continues": "Hujan berlanjut selama 60 menit ke depan"
+  },
+  "minutely": {
+    "axisNow": "Sekarang",
+    "axisMinutes": "+{{minutes}} mnt",
+    "a11ySummary": "Hujan dari {{start}} hingga {{end}}, intensitas tertinggi {{amount}}"
+  },
+  "hourlyColumnA11y": "{{time}}, {{temp}}, {{condition}}, peluang hujan {{pop}}",
+  "dailyPrecip": "{{pop}} · {{amount}}",
+  "highLow": "{{high}} / {{low}}",
+  "period": {
+    "am": "AM",
+    "pm": "PM"
+  },
+  "weekdayShort": {
+    "0": "Min",
+    "1": "Sen",
+    "2": "Sel",
+    "3": "Rab",
+    "4": "Kam",
+    "5": "Jum",
+    "6": "Sab"
+  },
+  "popChance": "Peluang hujan {{pop}}"
+}

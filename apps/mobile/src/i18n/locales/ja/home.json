@@ -1,0 +1,55 @@
+{
+  "openMenu": "メニューを開く",
+  "closeMenu": "メニューを閉じる",
+  "addLocation": "場所を追加",
+  "headerDateLine": "{{date}} · {{time}} · {{updated}}に更新",
+  "headerA11y": "{{name}}、{{total}}件中{{index}}件目",
+  "headerDay": "{{date}}（{{weekday}}）",
+  "weekday": {
+    "sun": "日",
+    "mon": "月",
+    "tue": "火",
+    "wed": "水",
+    "thu": "木",
+    "fri": "金",
+    "sat": "土"
+  },
+  "section": {
+    "hourly": "時間別予報",
+    "daily": "日別予報",
+    "airQuality": "大気質",
+    "details": "詳細",
+    "sunMoon": "太陽と月",
+    "windPressure": "風と気圧"
+  },
+  "hero": {
+    "high": "↑ {{temp}}",
+    "low": "↓ {{temp}}",
+    "feelsLike": "体感{{temp}}",
+    "highLowA11y": "最高{{high}}、最低{{low}}"
+  },
+  "rainRate": "{{value}} {{unit}}/h",
+  "alerts": {
+    "period": "{{sender}} · {{start}}から{{end}}まで",
+    "moreAlerts": "ほか{{count}}件",
+    "timeRange": "{{start}}から{{end}}まで"
+  },
+  "offline": {
+    "banner": "オフライン — {{time}}に更新",
+    "title": "最後に保存した予報を表示しています。",
+    "body": "インターネットに接続すると、最新の天気と警報を確認できます。"
+  },
+  "updateFailed": {
+    "banner": "更新できませんでした — {{time}}時点のデータ"
+  },
+  "noLocation": {
+    "title": "場所が選択されていません",
+    "body": "位置情報へのアクセスがオフで、保存した都市もありません。",
+    "enableTitle": "位置情報をオンにする",
+    "enableBody": "アプリの使用中に位置情報へのアクセスを許可すると、今いる場所の天気を確認できます。",
+    "enableCta": "位置情報へのアクセスを許可",
+    "pickTitle": "または自分で都市を選択",
+    "pickBody": "国や都市を探して、最初の場所を追加しましょう。",
+    "pickCta": "都市を選択"
+  }
+}

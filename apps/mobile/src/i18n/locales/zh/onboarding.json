@@ -1,0 +1,25 @@
+{
+  "progress": "第 {{step}} 步，共 3 步",
+  "continue": "继续",
+  "language": {
+    "title": "选择语言",
+    "subtitle": "你可以随时在设置中更改语言。",
+    "auto": "自动（{{name}}）"
+  },
+  "location": {
+    "title": "查看你所在地点的天气",
+    "subtitle": "允许访问位置，即可获取准确的天气预报和及时预警。",
+    "cardTitle": "使用当前位置",
+    "cardBody": "仅在应用打开时使用你的精确位置。应用不会请求后台定位权限。",
+    "allow": "允许访问位置信息",
+    "chooseManually": "我自己选择城市",
+    "foregroundOnlyTag": "仅在应用打开时"
+  },
+  "units": {
+    "title": "你习惯使用哪些天气单位？",
+    "subtitle": "选择你常用的单位。",
+    "temperature": "温度",
+    "preview": "体感 {{feelsLike}} · 湿度 {{humidity}}",
+    "start": "开始使用"
+  }
+}
