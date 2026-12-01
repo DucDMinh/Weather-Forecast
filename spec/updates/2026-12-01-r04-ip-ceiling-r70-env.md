@@ -1,0 +1,11 @@
+# Spec Update — 2026-12-01 r04-ip-ceiling-r70-env
+**spec_version:** 1.1.3 → 1.1.4 (PATCH)
+**Trigger:** initial-build (spec delta giữa build — user duyệt tại checkpoint Layer 4, work item `start/weather-app`)
+**Requirements:**
+- SỬA: R-04 Rate limit — thêm trần theo IP nguồn: ngoài bucket theo `X-Install-Id` (~60 req/phút), mỗi IP bị giới hạn `RATE_LIMIT_IP_PER_MIN` (mặc định 300/phút) trên `/v1/weather`, tính chung mọi install id của IP đó; vượt → cùng 429 `rate_limited`; request bị từ chối không được tính; `/healthz` + `/v1/geo/*` không bị giới hạn. AC mới: 1 IP xoay nhiều install id vượt trần → 429, IP khác không ảnh hưởng. Ghi chú: IP lấy từ TCP peer; sau reverse proxy cần trusted proxy/XFF (layer-14-task-04).
+- SỬA: R-03 Weather cache & quota — thêm trần số key cache `WEATHER_CACHE_MAX_ENTRIES` (mặc định 5000); đầy → bỏ key không được hỏi trong 1 TTL trước, rồi LRU; key đang fetch không bị bỏ. Đặt ở R-03 (requirement về cache server) thay vì R-04.
+- SỬA: R-70 dòng "Env backend" — bổ sung `RATE_LIMIT_IP_PER_MIN` (mặc định `300`, > 0), `WEATHER_CACHE_MAX_ENTRIES` (mặc định `5000`, > 0).
+- Không thêm/xoá requirement; không đổi behavior app.
+**Lý do:** chống lạm dụng `/v1/weather` trước khi bật OWM thật (1 IP xoay install id vượt bucket theo install; cache server không giới hạn). Quyết định: `.context/decisions.md` #20 (trần IP + cap cache), #37 (mặc định 300/phút, 5000 entry), #39 (rủi ro reverse proxy/IPv6 → layer-14-task-04), #40 (user duyệt delta tại checkpoint L4). As-built: `docs/API_SPEC.md` §3.2/§3.3; code `crates/api/src/config.rs`, `crates/api/src/ratelimit.rs`, `crates/api/src/weather/cache.rs` (layer-4-task-04, commit `edb6b2f`).
+**Ảnh hưởng:** `crates/api` — limiter `/v1/weather`, cache thời tiết, đọc env lúc khởi động. Test: 1 IP nhiều install id vượt `RATE_LIMIT_IP_PER_MIN` → 429 `rate_limited`, IP khác vẫn 200; request bị 429 không làm đầy bucket; `/healthz` + `/v1/geo/*` không bị chặn; env mặc định 300/5000, env sai (0, không phải số) → lỗi cấu hình; cache đầy → key nguội bị bỏ trước, key nóng giữ lại; regression bucket theo install id (~60/phút) + stale/single-flight R-03.
+**Scope sinh:** `spec/test-scope/current.json` scopeVersion 1 (bản đầu, chưa có scope trước) — phạm vi R-03/R-04/R-70; scope đầy đủ của initial build vẫn sinh ở bước 5h sau layer cuối.

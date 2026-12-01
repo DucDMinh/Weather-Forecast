@@ -1,0 +1,55 @@
+{
+  "specVersion": "1.1.4",
+  "scopeVersion": 1,
+  "generatedAt": "2026-12-01T09:39:07+07:00",
+  "trigger": "initial-build",
+  "workItem": "start/weather-app",
+  "note": "Spec delta giữa initial build (checkpoint Layer 4, decision #40). Scope này chỉ phủ R-03/R-04/R-70 của layer-4-task-04; scope đầy đủ của initial build sinh ở bước 5h sau layer cuối.",
+  "specRefs": ["R-03", "R-04", "R-70"],
+  "changed": {
+    "files": [
+      "crates/api/src/config.rs",
+      "crates/api/src/ratelimit.rs",
+      "crates/api/src/weather/cache.rs",
+      "crates/api/src/weather/mod.rs",
+      "crates/api/src/weather/routes.rs",
+      "crates/api/tests/ratelimit.rs",
+      "crates/api/tests/weather_api.rs",
+      "crates/api/tests/weather_ratelimit.rs",
+      "docs/API_SPEC.md",
+      "SPECIFICATIONS.md"
+    ],
+    "modules": ["api.ratelimit", "api.weather.cache", "api.config"]
+  },
+  "impact": {
+    "direct": [
+      "api.ratelimit.ip_ceiling (/v1/weather, RATE_LIMIT_IP_PER_MIN)",
+      "api.weather.cache.max_entries (WEATHER_CACHE_MAX_ENTRIES, idle-then-LRU eviction)",
+      "api.config.env (RATE_LIMIT_IP_PER_MIN, WEATHER_CACHE_MAX_ENTRIES)"
+    ],
+    "dependents": [
+      "api.ratelimit.install_bucket (X-Install-Id ~60/phút)",
+      "api.weather.routes (GET /v1/weather)",
+      "mobile.weather.store (xử lý 429 rate_limited → banner lỗi server R-30)"
+    ],
+    "regression": [
+      "R-03 cache TTL + single-flight + stale:true khi upstream lỗi",
+      "R-04 bucket theo install id, install khác không ảnh hưởng",
+      "R-01 /healthz và R-05 /v1/geo/* không bị rate limit",
+      "R-70 khởi động backend với env mặc định"
+    ]
+  },
+  "acceptance": [
+    "1 IP gửi /v1/weather bằng nhiều X-Install-Id khác nhau vượt RATE_LIMIT_IP_PER_MIN trong 1 phút → 429 rate_limited",
+    "IP khác trong cùng phút vẫn nhận 200",
+    "Request bị 429 không được tính vào bucket (không kéo dài thời gian bị chặn)",
+    "/healthz và /v1/geo/* không bị rate limit dù IP đã vượt trần",
+    "Mặc định RATE_LIMIT_IP_PER_MIN=300, WEATHER_CACHE_MAX_ENTRIES=5000; giá trị 0 hoặc không phải số → lỗi cấu hình lúc khởi động",
+    "Cache đầy → thêm key mới vẫn phục vụ được; key không được hỏi trong 1 TTL bị bỏ trước, sau đó LRU; key đang fetch không bị bỏ",
+    "Bucket theo install id (~60/phút) vẫn hoạt động như cũ"
+  ],
+  "knownLimitations": [
+    "IP lấy từ TCP peer (ConnectInfo): sau reverse proxy mọi client chung 1 IP; trusted proxy/X-Forwarded-For + gom IPv6 /64 ở layer-14-task-04 (decision #39) — không test sau proxy ở scope này"
+  ],
+  "risk": "medium"
+}

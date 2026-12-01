@@ -1,6 +1,6 @@
 ---
-spec_version: 1.1.3
-updated_at: 2026-11-30
+spec_version: 1.1.4
+updated_at: 2026-12-01
 source: docs/specs/2026-11-28-weather-app-design.md (Approved 2026-11-28 · Amendment 2026-11-29 approved)
 status: greenfield — chưa có code app
 ---
@@ -51,10 +51,14 @@ Cache in-memory key = (lat, lon làm tròn 2 số lẻ ≈ 1,1 km, lang); TTL = 
 - AC: 2 request cùng toạ độ làm tròn + lang trong TTL → chỉ 1 lần gọi OWM.
 - OWM lỗi / hết quota → trả cache cũ kể cả quá TTL, kèm `stale: true`; không có cache → 503 `upstream_unavailable` hoặc `quota_exceeded`.
 - Timeout upstream 8 s.
+- Trần số key cache = `WEATHER_CACHE_MAX_ENTRIES` (mặc định 5000). Cache đầy mà cần thêm key mới → bỏ các key không được request trong 1 TTL trước, còn đầy thì bỏ key ít dùng gần nhất (LRU); key đang có fetch dở dang không bị bỏ. Nguồn: decision #20, #37.
 
 ### R-04 Rate limit
 Rate limit theo `X-Install-Id` trên `/v1/weather` (~60 req/phút). Nguồn: design §Error Handling.
+- **Trần theo IP nguồn:** ngoài bucket theo `X-Install-Id`, mỗi IP nguồn bị giới hạn `RATE_LIMIT_IP_PER_MIN` (mặc định 300 req/phút) trên `/v1/weather`, tính chung mọi install id của IP đó. Vượt → cùng 429 `rate_limited`. Request bị từ chối không được tính. `/healthz` và `/v1/geo/*` không bị rate limit. Nguồn: decision #20, #37.
 - AC: vượt ngưỡng → 429 `rate_limited` (R-10); request khác install không bị ảnh hưởng.
+- AC: 1 IP xoay nhiều install id vượt trần IP → 429 `rate_limited`; IP khác không bị ảnh hưởng.
+- Ghi chú triển khai: IP lấy từ TCP peer. Chạy sau reverse proxy / load balancer cần trusted proxy + `X-Forwarded-For` (layer-14-task-04, decision #39) — chưa làm tới khi chốt nơi deploy (OQ#2).
 
 ### R-05 Geo — quốc gia / thành phố / tìm kiếm
 Dữ liệu GeoNames `cities15000` nạp lúc khởi động (file data đi kèm image). Nguồn: design §Backend endpoints, §Approach.
@@ -250,7 +254,7 @@ Bật thông báo → xin quyền → lấy FCM token → `PUT /v1/push` (toạ 
 - Secret chỉ qua env / secret nơi deploy; `apps/mobile/.env.local`, `google-services.json`, `docs/MONETIZATION_PLAYBOOK.md` git-ignored.
 - Privacy Policy phải nêu FCM token + toạ độ làm tròn lưu server.
 - Env app: `APPLOVIN_SDK_KEY`, `EXPO_PUBLIC_MAX_ANDROID_BANNER_ID`, `EXPO_PUBLIC_MAX_ANDROID_INTERSTITIAL_ID`, `EXPO_PUBLIC_MAX_TEST_DEVICE_IDS`, `EXPO_PUBLIC_ADJUST_APP_TOKEN`, `EXPO_PUBLIC_ADJUST_PURCHASE_EVENT_TOKEN`, `EXPO_PUBLIC_ADJUST_ENVIRONMENT`, `EXPO_PUBLIC_SUB_WEEKLY_ID`, `EXPO_PUBLIC_SUB_YEARLY_ID`, `EXPO_PUBLIC_SUB_MONTHLY_ID`, `EXPO_PUBLIC_API_URL` (AdMob App ID qua config plugin).
-- Env backend: `DATABASE_URL`, `OWM_API_KEY`, `BILLING_REF_SECRET`, `GOOGLE_PLAY_PACKAGE`, `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON`, `FCM_PROJECT_ID`, `FCM_SERVICE_ACCOUNT_JSON`, `WEATHER_CACHE_TTL_SECS`, `GEONAMES_PATH` (bắt buộc — đường dẫn file GeoNames `cities15000`), `WEATHER_PROVIDER` (`fixture`|`owm`, mặc định `fixture`), `BIND_ADDR` (mặc định `0.0.0.0`), `PORT` (mặc định `8080`).
+- Env backend: `DATABASE_URL`, `OWM_API_KEY`, `BILLING_REF_SECRET`, `GOOGLE_PLAY_PACKAGE`, `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON`, `FCM_PROJECT_ID`, `FCM_SERVICE_ACCOUNT_JSON`, `WEATHER_CACHE_TTL_SECS`, `GEONAMES_PATH` (bắt buộc — đường dẫn file GeoNames `cities15000`), `WEATHER_PROVIDER` (`fixture`|`owm`, mặc định `fixture`), `BIND_ADDR` (mặc định `0.0.0.0`), `PORT` (mặc định `8080`), `RATE_LIMIT_IP_PER_MIN` (mặc định `300`, > 0 — R-04), `WEATHER_CACHE_MAX_ENTRIES` (mặc định `5000`, > 0 — R-03).
 Nguồn: design §Approach, §Env vars.
 
 ### R-71 Chất lượng & CI
