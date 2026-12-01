@@ -1,50 +1,97 @@
 {
-  "specVersion": "1.2.0",
-  "scopeVersion": 3,
-  "generatedAt": "2026-12-01T21:36:17+07:00",
-  "trigger": "bug-fix",
-  "workItem": "bug/hourly-now-label-360dp",
-  "note": "CR-007 bug-fix không đổi requirement (spec_version giữ 1.2.0, không có delta spec/updates/ hay dòng CHANGELOG vì SPECIFICATIONS.md không đổi). Sửa known issue của CR-002 ghi ở scope v2: nhãn 'Bây giờ' xuống 2 dòng ở ~360 dp làm cột now lệch dọc. Thay scope v2 (change/backlog-2026-12-01). Task: tasks/bug-hourly-now-label-360dp/phase-1-task-01.md. Review: .context/review-reports/bug-hourly-now-label-360dp-phase-1-task-01-round-1-review.md (NORMAL PASS). Quyết định: .context/decisions.md #51 (thay phần cột now của #50). Design: .context/design-spec.md §4.5.",
+  "specVersion": "1.3.0",
+  "scopeVersion": 4,
+  "generatedAt": "2026-12-01T22:05:00+07:00",
+  "trigger": "initial-build",
+  "workItem": "start/weather-app",
+  "note": "Initial build đang tiếp tục — Layer 7 lane A (layer-7-task-01 migration 0002_billing + installs repo + GET /v1/me + BILLING_REF_SECRET; layer-7-task-02 VIP store + client /v1/me). Spec delta giữa build: R-07 chốt OQ#8 (chuyển token sang install mới) + OQ#9 (re-query Play API, không RTDN), §9 mục 8/9 đã chốt — decision #52 (.context/decisions.md), delta spec/updates/2026-12-01-l7a-oq8-oq9.md. Hai hành vi R-07 này CHƯA build (layer-8-task-01) — không sinh test chạy được cho chúng ở scope này. Thay scope v3 (bug/hourly-now-label-360dp). Tasks: tasks/weather-app/layer-7-task-01.md, tasks/weather-app/layer-7-task-02.md. Review: .context/review-reports/build-weather-app-layer-7-task-01-round-1-review.md (STRICT PASS), .context/review-reports/build-weather-app-layer-7-task-02-round-2-review.md (STRICT PASS). Contract /v1/me as-built: docs/API_SPEC.md.",
   "specRefs": [
-    "R-21"
+    "R-06",
+    "R-07",
+    "R-11",
+    "R-44",
+    "R-45"
   ],
-  "specRefsChanged": [],
+  "specRefsChanged": [
+    "R-07"
+  ],
   "changed": {
     "files": [
+      "SPECIFICATIONS.md",
       ".context/decisions.md",
-      ".context/design-spec.md",
-      "apps/mobile/src/features/home/HourlyStrip.tsx",
-      "apps/mobile/src/features/home/forecast.test.tsx"
+      "docs/API_SPEC.md",
+      "Cargo.lock",
+      "crates/api/Cargo.toml",
+      "crates/api/README.md",
+      "crates/api/migrations/0002_billing.sql",
+      "crates/api/src/config.rs",
+      "crates/api/src/installs.rs",
+      "crates/api/src/lib.rs",
+      "crates/api/src/me.rs",
+      "crates/api/tests/common/mod.rs",
+      "crates/api/tests/common/schema.rs",
+      "crates/api/tests/db_migrate.rs",
+      "crates/api/tests/installs_repo.rs",
+      "crates/api/tests/me_api.rs",
+      "apps/mobile/src/api/me.ts",
+      "apps/mobile/src/api/me.test.ts",
+      "apps/mobile/src/premium/vipStore.ts",
+      "apps/mobile/src/premium/vipStore.test.ts"
     ],
     "modules": [
-      "mobile.home.hourlyStrip"
+      "api.migrations.billing",
+      "api.installs",
+      "api.me",
+      "api.config",
+      "mobile.api.me",
+      "mobile.premium.vipStore"
     ]
   },
   "impact": {
     "direct": [
-      "mobile.home.hourlyStrip.nowLabel (R-21, CR-007): nhãn cột 'Bây giờ' luôn 1 dòng; mọi nhãn now (kể cả có khoảng trắng như vi 'Bây giờ') đi qua fitNowFontSize(natural, available, base), co 1 bước theo bề rộng đo, base = theme.type.label.fontSize, sàn 9 sp",
-      "mobile.home.hourlyStrip.nowLabel safety net (CR-007, F3): bước -1 sp chỉ chạy sau khi đã đo xong (measured + availableWidth có giá trị), không co thừa ở lần layout đầu",
-      "mobile.home.hourlyStrip now column (CR-007): 12h có đúng 1 dòng buổi giữ chỗ (hour-period-spacer), 24h không có — chiều cao khối nhãn cột now khớp các cột giờ"
+      "api.migrations.billing (R-11): 0002_billing.sql tạo play_subscriptions(token PK, product_id, install_id FK installs, expires_at, will_renew NULL, acknowledged DEFAULT false, superseded_by NULL, last_verified_at DEFAULT now(), created_at, updated_at) + index install_id; billing_events(id, event_key UNIQUE, kind, purchase_token, install_id, created_at) — chỉ CREATE, không DROP/ALTER",
+      "api.installs (R-06): upsert install idempotent; billingRef = hex(HMAC-SHA256(BILLING_REF_SECRET, install_id)), ổn định cho cùng install, khác giữa install và giữa secret",
+      "api.me GET /v1/me (R-06): header X-Install-Id thiếu/sai UUID → 400 invalid_params; 200 { vip: { active, productId?, expiresAt? (unix giây), willRenew? }, billingRef } camelCase; install mới → upsert + vip.active=false, không có productId/expiresAt/willRenew; chọn subscription superseded_by IS NULL có expires_at lớn nhất; active = expires_at > now(); willRenew vắng khi chưa biết",
+      "api.me lỗi hạ tầng (R-06): không cấu hình DATABASE_URL hoặc lỗi DB → 503 upstream_unavailable (envelope R-10)",
+      "api.config (R-70/R-06): BILLING_REF_SECRET bắt buộc chỉ khi DATABASE_URL có giá trị; thiếu/rỗng khi có DB → lỗi khởi động nêu tên biến; không DB (demo fixture) vẫn chạy; Debug redact secret",
+      "mobile.api.me (R-06 client): fetchMe gọi GET /v1/me; 400/503/lỗi mạng/body 200 sai → ApiError; parse tolerant (null optional = vắng, bỏ field lạ — R-10)",
+      "mobile.premium.vipStore (R-45): trạng thái unknown lúc đầu; refresh thành công → vip | non-vip + billingRef; lỗi không bao giờ suy ra non-vip (giữ cache hoặc unknown); setVipFromVerify ghi VIP ngay rồi refetch /v1/me (kết quả refetch là chuẩn); /v1/me bắt đầu trước verify không ghi đè VIP; persist AsyncStorage key weather-vip + rehydrate có kiểm tra key; rehydrate muộn không ghi đè state đã ghi trong phiên",
+      "mobile.premium.vipStore selectors (R-45): selectAdsAllowed — unknown chỉ cho banner onboarding, vip chặn mọi placement kể cả banner onboarding, non-vip cho mọi placement; VIP cache có expiresAt đã qua → selectVipStatus trả unknown"
     ],
-    "dependents": [],
+    "dependents": [
+      "R-44 paywall never-when 'VIP/unknown' và R-45 ads gating: sẽ đọc selectVipStatus/selectAdsAllowed — CHƯA nối (ads modules + paywall ở Layer 8); không sinh test paywall/ads end-to-end ở scope này",
+      "R-07 POST /v1/billing/verify (layer-8-task-01): ghi play_subscriptions/billing_events vào schema 0002, chuyển token sang install mới (OQ#8), re-query Play API trong me.rs (OQ#9) — chưa build"
+    ],
     "regression": [
-      "Nhãn giờ dải 'Dự báo theo giờ' 12h vẫn 2 dòng (giờ / buổi, vd vi '4' / 'CH', ja '4時' / '午後', mốc lẻ '3:30') và 24h vẫn 1 dòng ('15:00'); nhãn giờ thường không bị co chữ",
-      "Các cột giờ khác (glyph, nhiệt độ, xác suất mưa) thẳng hàng với cột now, đúng 6 hour-block hiển thị",
-      "Ngôn ngữ khác: ru 'Сейчас', id 'Sekarang' vẫn fit 1 dòng như trước; en/ja/zh/hi/pt/es không đổi",
-      "A11y các cột dải giờ: TalkBack đọc nhãn now và giờ đầy đủ (formatTime, vd '4:00 SA') như trước"
+      "Backend khởi động: không DATABASE_URL + không BILLING_REF_SECRET vẫn chạy (WEATHER_PROVIDER=fixture); có DATABASE_URL thiếu BILLING_REF_SECRET → lỗi cấu hình rõ ràng; env cũ R-70 (GEONAMES_PATH, WEATHER_PROVIDER, BIND_ADDR, PORT, RATE_LIMIT_IP_PER_MIN, WEATHER_CACHE_MAX_ENTRIES) không đổi",
+      "Route cũ không đổi: /healthz, /v1/weather (rate limit R-04, cache R-03), /v1/geo/*",
+      "CI migration: 0001 → 0002 phải chạy sạch trên DB rỗng bằng sqlx migrate run thật (không chỉ raw_sql test); 0002 áp trên DB đã có 0001 giữ nguyên dữ liệu installs",
+      "Mobile: api client chung (X-Install-Id, envelope lỗi R-10) không đổi hành vi cho weather/geo"
     ]
   },
   "acceptance": [
-    "CR-007: nhãn now luôn 1 dòng, tự co 1 bước (Text ẩn đo bề rộng tự nhiên 1 dòng, sàn 9 sp) cho cả nhãn có khoảng trắng; dòng buổi giữ chỗ chỉ có ở 12h",
-    "CR-007: 360 dp và 411 dp, vi/ru/id, 12h và 24h: top nhiệt độ của 6 cột bằng nhau (đo uiautomator) + ảnh",
-    "CR-007 (F3): safety net chỉ chạy sau khi đã đo xong — nhãn now không bị co nhỏ hơn cỡ fit đã tính 1 sp (reviewer M2)",
-    "CR-007 (F5): cỡ chữ gốc nhãn now lấy từ token theme.type.label.fontSize, không số cứng",
-    "CR-007: unit test — vi 'Bây giờ' natural 60 / available 50 -> 10 sp; layout đầu xuống dòng khi chưa đo -> không co; 12h đúng 1 spacer, 24h không spacer; ru/id fit, sàn 9 sp giữ nguyên"
+    "R-11: migration 0002_billing áp sạch trên schema rỗng và trên DB đã ở 0001 (giữ bản ghi installs); không destructive (chỉ CREATE TABLE/INDEX)",
+    "R-06: install mới → vip.active=false, billingRef có giá trị; JSON chính xác {\"vip\":{\"active\":false},\"billingRef\":\"...\"} (field optional vắng)",
+    "R-06: billingRef ổn định cho cùng install_id, khác giữa install và giữa secret; upsert install idempotent",
+    "R-06: subscription còn hạn → active=true + productId, expiresAt (unix giây), willRenew; subscription hết hạn → active=false, willRenew vắng khi chưa biết",
+    "R-06: subscription có superseded_by bị bỏ qua; nhiều subscription còn sống → lấy expires_at lớn nhất",
+    "R-06: X-Install-Id thiếu hoặc không phải UUID → 400 invalid_params; không DATABASE_URL → 503 upstream_unavailable",
+    "R-70: BILLING_REF_SECRET bắt buộc khi có DATABASE_URL (thiếu/rỗng → lỗi khởi động), không bắt buộc khi không có DB; secret không bị log/Debug",
+    "R-45: VIP store bắt đầu unknown; unknown → không ads trừ banner onboarding; vip → không ads nào; non-vip → mọi placement",
+    "R-45: setVipFromVerify → VIP ngay (trước khi /v1/me resolve) rồi refetch; refetch non-vip là chuẩn; /v1/me khởi chạy trước verify không undo VIP",
+    "R-45/R-06 client: lỗi /v1/me (400/503/mạng/body sai) giữ VIP/non-vip đã cache hoặc ở unknown — không bao giờ thành non-vip từ lỗi",
+    "R-45: persist + rehydrate (weather-vip); dữ liệu persist rác/sai kiểu → bỏ key hoặc về unknown; rehydrate muộn không ghi đè state đã ghi trong phiên"
   ],
   "knownLimitations": [
-    "CR-007: CHƯA kiểm trên máy — user hoãn device verify (2026-12-01, 'bỏ qua cũng được, test sau'). Tiêu chí 360/411 dp × vi/ru/id × 12h/24h (top nhiệt độ 6 cột bằng nhau, nhãn now không nhỏ hơn cỡ fit 1 sp) chưa chứng minh trên Android thật; test template nên ưu tiên kiểm trên thiết bị.",
-    "CR-007: test Jest mô phỏng textLayout bằng fireEvent, không có layout thật; độ chính xác của bước co 1 lần trên Android là giả định (dựa device verify #4 của CR-002).",
-    "Kế thừa scope v2 (chưa đổi): CR-004 font scale hệ thống > 1.0 chưa kiểm; CR-005 S11 NoLocationView chưa chụp Tối/Sáng trên máy; CR-006 chỉ tài liệu, không có test tự động."
+    "R-07 OQ#8 (chuyển token sang install mới) và OQ#9 (re-query Play API khi /v1/me gặp bản ghi hết hạn/last_verified_at quá hạn) mới chốt ở spec — CHƯA build (layer-8-task-01). /v1/me hiện chỉ đọc DB, không gọi Play. Test template không sinh test chạy được cho 2 hành vi này ở scope v4.",
+    "R-11 AC 'sqlx migrate run sạch trên DB rỗng' chưa chạy bằng sqlx CLI thật (CLI không có local) — thay bằng test raw_sql 0001→0002 trong schema riêng. CI cần chạy sqlx migrate run trên DB sạch.",
+    "DB test (TEST_DATABASE_URL) public schema đã có bảng 0001+0002 áp bằng raw SQL, KHÔNG có bản ghi _sqlx_migrations → sqlx migrate run trên DB này sẽ lỗi 'relation already exists'; cần reset DB test trước khi dùng sqlx migrate.",
+    "VIP store chưa nối UI/ads/paywall (Layer 8): selectAdsAllowed/selectVipStatus chưa có consumer; refresh() không tự chạy khi khởi động app (caller L8 gọi); không dedupe refresh in-flight (response về sau ghi đè).",
+    "Review MINOR chuyển sang layer-8-task-01: F1 billingRef tính lại từ secret hiện tại vs installs.billing_ref lưu lúc tạo (lệch nếu rotate BILLING_REF_SECRET); F9 play_subscriptions.updated_at không có trigger; F3 /v1/me upsert install cho mọi UUID, không rate limit (R-04 chỉ /v1/weather); F4 chưa có test 'có pool nhưng DB lỗi → 503'.",
+    "Review task-02 round-2 MINOR: setVipFromVerify trước khi hydrate xong làm mất billingRef đã cache (đến lần refetch kế tiếp); test waitForHydration chưa chứng minh await là cần thiết.",
+    "/v1/me chưa đối chiếu end-to-end app ↔ backend thật (client test dùng HTTP mock theo contract decision #52).",
+    "Layer-7 lane B (layer-7-task-03) chưa làm — bị chặn bởi OQ#1 (tên app + Android package).",
+    "Kế thừa scope v3 (chưa đổi): CR-007 CHƯA kiểm trên máy (user hoãn device verify 2026-12-01) — 360/411 dp × vi/ru/id × 12h/24h top nhiệt độ 6 cột bằng nhau; test Jest CR-007 mô phỏng textLayout, không layout thật; CR-004 font scale hệ thống > 1.0 chưa kiểm; CR-005 S11 NoLocationView chưa chụp Tối/Sáng trên máy; CR-006 chỉ tài liệu, không có test tự động."
   ],
-  "risk": "low"
+  "risk": "medium"
 }
