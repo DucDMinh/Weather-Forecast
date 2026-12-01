@@ -1,8 +1,8 @@
 {
   "rainLine": {
     "none": "Sin lluvia en los próximos 60 minutos",
-    "startsAt": "Lluvia que empieza hacia las {{time}}",
-    "stopsAt": "Lloviendo, parará hacia las {{time}}",
+    "startsAt": "Empezará a llover hacia las {{time}}",
+    "stopsAt": "Está lloviendo; parará hacia las {{time}}",
     "continues": "La lluvia continúa durante los próximos 60 minutos"
   },
   "minutely": {
@@ -14,8 +14,8 @@
   "dailyPrecip": "{{pop}} · {{amount}}",
   "highLow": "{{high}} / {{low}}",
   "period": {
-    "am": "AM",
-    "pm": "PM"
+    "am": "a. m.",
+    "pm": "p. m."
   },
   "weekdayShort": {
     "0": "Dom",

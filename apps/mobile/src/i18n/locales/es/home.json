@@ -40,7 +40,7 @@
     "body": "Conéctate a internet para ver el tiempo y las alertas más recientes."
   },
   "updateFailed": {
-    "banner": "No se pudo actualizar — datos de {{time}}"
+    "banner": "No se ha podido actualizar — datos de {{time}}"
   },
   "noLocation": {
     "title": "No hay ubicación seleccionada",
@@ -48,7 +48,7 @@
     "enableTitle": "Activa la ubicación",
     "enableBody": "Permite el acceso mientras usas la app para ver el tiempo donde estás.",
     "enableCta": "Permitir acceso a la ubicación",
-    "pickTitle": "O elige una ciudad tú mismo",
+    "pickTitle": "O elige una ciudad manualmente",
     "pickBody": "Explora países y ciudades para añadir tu primera ubicación.",
     "pickCta": "ELEGIR UNA CIUDAD"
   }

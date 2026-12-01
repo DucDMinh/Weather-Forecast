@@ -248,3 +248,21 @@
 - **Date:** 2026-12-01 (user: "duyệt hết")
 - **Decision:** Giữ như code, design-spec cập nhật cho khớp: S9 tab đầu "Hôm nay" (#24); Cài đặt hiện nhãn lựa chọn "1 giờ" (#26); màu AQI mức 4–5 hết ĐX (#22); S4a sắp xếp bằng nút Lên/Xuống + nút xoá `status.danger` (#25, đã sửa ở layer-4-task-05). Checkpoint Layer 4 duyệt → mở Layer 5.
 - **Ref:** `docs/DEMO.md` §4, `.context/design-spec.md` S4a, S6, S9, §8
+
+### Decision 42: OWM HTTP 401 → 503 `upstream_unavailable` (đóng gap G3)
+- **Date:** 2026-12-01 (user duyệt)
+- **Context:** `docs/API_SPEC.md` §7 G3 để mở mapping OWM 401 (key sai/bị thu hồi). Reviewer layer-5-task-01 F2.
+- **Decision:** OWM 401 → `ProviderError::Upstream` → route trả 503 `upstream_unavailable` với message cố định; chi tiết (lỗi cấu hình key) chỉ ghi log, đã redact key. Không dùng `quota_exceeded` vì 401 là lỗi cấu hình server, không phải hết quota.
+- **Ref:** layer-5-task-01, `docs/API_SPEC.md` §3.2, §7 G3
+
+### Decision 43: Tiếng Bồ Đào Nha = pt-BR
+- **Date:** 2026-12-01 (user duyệt)
+- **Context:** layer-5-task-03 dịch pt theo giả định pt-BR; chưa có decision (reviewer L5-T03 MINOR 4).
+- **Decision:** Bản dịch `pt` theo chuẩn tiếng Bồ Đào Nha Brasil (pt-BR). Mã ngôn ngữ app giữ `pt`; người bản ngữ duyệt ở Layer 14 theo pt-BR.
+- **Ref:** layer-5-task-03, `apps/mobile/src/i18n/locales/pt/`
+
+### Decision 44: Tiếng Tây Ban Nha = es-ES
+- **Date:** 2026-12-01 (user duyệt)
+- **Context:** Bản dịch `es` của layer-5-task-03 trộn es-ES (Añadir, Ajustes, Previsión, Valorar) và es-419 (vd "compraste") — reviewer L5-T03 MINOR 3.
+- **Decision:** Bản dịch `es` theo chuẩn Tây Ban Nha (es-ES), xưng "tú". Chuỗi đang lệch es-419 phải chuẩn hoá về es-ES (follow-up); người bản ngữ duyệt ở Layer 14 theo es-ES.
+- **Ref:** layer-5-task-03, `apps/mobile/src/i18n/locales/es/`

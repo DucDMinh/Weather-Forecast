@@ -8,15 +8,15 @@
     "body": "Conéctate a internet e inténtalo de nuevo."
   },
   "upstreamUnavailable": {
-    "title": "No se pudo cargar la previsión",
+    "title": "No se ha podido cargar la previsión",
     "body": "El servicio meteorológico no está disponible temporalmente. Inténtalo de nuevo en unos minutos."
   },
   "rateLimited": {
-    "title": "Actualizas un poco demasiado rápido",
+    "title": "Estás actualizando demasiado rápido",
     "body": "Espera un momento e inténtalo de nuevo."
   },
   "generic": {
-    "title": "No se pudo cargar la previsión",
-    "body": "Algo salió mal. Inténtalo de nuevo."
+    "title": "No se ha podido cargar la previsión",
+    "body": "Algo ha salido mal. Inténtalo de nuevo."
   }
 }

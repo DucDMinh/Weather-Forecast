@@ -614,7 +614,7 @@ Field có trong payload nhưng chưa có UI dùng (giữ cho R-02 "giữ đủ" 
 |---|---|---|
 | G1 | Lỗi nội bộ (HTTP 500) không có `code` trong R-10 | App xử lý như "Khác" (S10b). Thêm code mới cần Change Request |
 | G2 | Giới hạn số kết quả `/v1/geo/search` (và có trả `geonameid`/vùng hành chính không) | **Đã chốt** 2026-11-29 (`.context/decisions.md` #14): tối đa **20** kết quả, đông dân nhất trước; **không** trả `geonameid`/vùng (§4.3). Đổi limit không đổi shape; thêm `geonameid`/vùng sau = field optional (R-10) |
-| G3 | Mapping OWM HTTP 401 → `quota_exceeded` hay `upstream_unavailable` | Chốt ở layer-5-task-01 (OQ#3) |
+| G3 | Mapping OWM HTTP 401 → `quota_exceeded` hay `upstream_unavailable` | **Đã chốt** 2026-12-01 (`.context/decisions.md` #42): 401 → 503 `upstream_unavailable`, message cố định, chi tiết chỉ vào log (§3.2) |
 | G4 | `lang` thiếu/ngoài 9 → `en`; thiếu `X-Install-Id` → rate limit theo IP; geo không rate limit | **Đã chốt** 2026-11-29 — `.context/decisions.md` #6, #10 |
 | G5 | Header `Retry-After` cho 429 | Spec không yêu cầu — không có trong contract |
 | G6 | Casing field không thống nhất: weather/geo dùng snake_case (theo OWM), `/v1/me` theo R-06 dùng camelCase (`productId`, `expiresAt`, `willRenew`, `billingRef`) | Chốt ở layer-7-task-01 (giữ camelCase theo R-06 hay đổi qua Change Request) + cập nhật file này |
