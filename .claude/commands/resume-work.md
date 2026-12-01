@@ -31,3 +31,4 @@ Quy tắc bắt buộc:
    nếu `percent ≥ threshold` **và** còn ≥ `minStepsLeft` bước (hoặc `percent ≥ hardThreshold`) →
    hỏi user bằng tool `AskUserQuestion`: `[End — mở session mới] / [Làm tiếp] / [Tiếp, đừng hỏi tới hardThreshold]`.
    Chọn End → in Resume Briefing + dòng `/resume-work <type>/<slug>` để copy sang session mới, rồi dừng turn.
+9. **Trước khi làm:** kiểm tra trạng thái repo trên git, kéo code mới về, giải quyết xung đột (nếu có)
