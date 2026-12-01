@@ -176,7 +176,7 @@
 - **Context:** zustand 5.1.0 không set `hasHydrated` khi đọc lỗi → màn trắng vĩnh viễn (reviewer L3-T10 M1).
 - **Decision:** `createSafeJSONStorage`: đọc lỗi (AsyncStorage reject / JSON hỏng) → `console.warn` + coi như không có dữ liệu. **Residual chấp nhận:** lỗi đọc thoáng qua → app mở mặc định, lần ghi đầu (GPS refresh lúc mở app) đè dữ liệu cũ → có thể mất danh sách vị trí. Xử lý sau nếu gặp thực tế.
 - **Ref:** layer-3-task-10, apps/mobile/src/storage/safeJsonStorage.ts
-- **Cập nhật Layer 5 (2026-12-01, task 06):** App vẫn mở khi bộ nhớ đọc lỗi. Chặn ghi và xoá khóa bị lỗi cho tới khi đọc lại và nạp xong dữ liệu. Thử đọc lại khi app trở về foreground. Khi khôi phục, ưu tiên dữ liệu đã lưu nếu trùng dữ liệu trong phiên lỗi. Tạm hoãn giới hạn cache thời tiết khi chưa đọc được danh sách vị trí đã lưu.
+- **Cập nhật Layer 5 (2026-12-01, task 06) — ĐÃ THAY bởi decision #45:** App vẫn mở khi bộ nhớ đọc lỗi. Chặn ghi và xoá khóa bị lỗi cho tới khi đọc lại và nạp xong dữ liệu. Thử đọc lại khi app trở về foreground. Khi khôi phục, ưu tiên dữ liệu đã lưu nếu trùng dữ liệu trong phiên lỗi. Tạm hoãn giới hạn cache thời tiết khi chưa đọc được danh sách vị trí đã lưu.
 
 ### Decision 29: Helper định dạng dùng chung nằm ở `@/weather/format`
 - **Date:** 2026-11-30 (user yêu cầu tại checkpoint wave 2)
@@ -267,3 +267,9 @@
 - **Context:** Bản dịch `es` của layer-5-task-03 trộn es-ES (Añadir, Ajustes, Previsión, Valorar) và es-419 (vd "compraste") — reviewer L5-T03 MINOR 3.
 - **Decision:** Bản dịch `es` theo chuẩn Tây Ban Nha (es-ES), xưng "tú". Chuỗi đang lệch es-419 phải chuẩn hoá về es-ES (follow-up); người bản ngữ duyệt ở Layer 14 theo es-ES.
 - **Ref:** layer-5-task-03, `apps/mobile/src/i18n/locales/es/`
+
+### Decision 45: Storage đọc lỗi — tách lỗi parse khỏi lỗi I/O; gộp vị trí khi hồi phục
+- **Date:** 2026-12-01 (user duyệt, sau reviewer STRICT layer-5-task-06 round 1 FAIL — MAJOR-1)
+- **Context:** Bản đầu của layer-5-task-06 chặn ghi mọi key đọc lỗi tới khi đọc lại OK. JSON hỏng thì đọc lại luôn lỗi → key bị khoá vĩnh viễn (onboarding hiện mãi, không lưu được vị trí/GPS, cache thời tiết không cap). Đoạn "Cập nhật Layer 5" thêm vào #28 ghi "dữ liệu đĩa thắng nếu trùng" không đúng hành vi (locations/settings thay cả field).
+- **Decision:** (1) Lỗi I/O (AsyncStorage reject): giữ chặn ghi/xoá key đó, thử đọc lại (về foreground). (2) JSON hỏng: chép bản thô sang key phụ `<key>:corrupt:<timestamp>` để giữ dấu vết, coi lần đọc là rỗng thành công → ghi lại bình thường ngay, app tự lành. (3) Khi đọc lại thành công sau lỗi I/O: locations giữ danh sách trên đĩa + thêm các vị trí tạo trong phiên lỗi (không trùng); settings giữ bản đĩa; cache thời tiết gộp theo key, giữ bản mới hơn. Decision này thay đoạn "Cập nhật Layer 5" trong #28.
+- **Ref:** layer-5-task-06, `.context/review-reports/build-weather-app-layer-5-task-06-round-1-review.md`, `apps/mobile/src/storage/safeJsonStorage.ts`

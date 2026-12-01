@@ -77,8 +77,22 @@ export const useLocationsStore = createSafelyPersistedStore<LocationsState>()(
       selectedId: state.selectedId,
       lastGps: state.lastGps,
     }),
+    // A recovered read must keep the locations added while it was failing (decision #45).
+    // Selection and GPS keep the disk values, as before.
+    merge: (persisted, current) => {
+      const stored = (persisted ?? {}) as Partial<PersistedLocations>;
+      // Valid JSON with a non-array `saved` must not throw here: a throw skips the hydration listeners and hangs the startup gate.
+      const savedOnDisk = Array.isArray(stored.saved) ? stored.saved : [];
+      return { ...current, ...stored, saved: mergeSavedLocations(savedOnDisk, current.saved) };
+    },
   },
 );
+
+// Disk order first, then session additions whose id is not on disk yet (same rounded coordinates = same id).
+function mergeSavedLocations(stored: SavedLocation[], inSession: SavedLocation[]): SavedLocation[] {
+  const storedIds = new Set(stored.map((location) => location.id));
+  return [...stored, ...inSession.filter((location) => !storedIds.has(location.id))];
+}
 
 function moveItem<T>(items: T[], fromIndex: number, toIndex: number): T[] {
   const inRange = (index: number) => Number.isInteger(index) && index >= 0 && index < items.length;

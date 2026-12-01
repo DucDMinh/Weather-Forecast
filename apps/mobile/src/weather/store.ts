@@ -79,8 +79,9 @@ export const useWeatherStore = createSafelyPersistedStore<WeatherState>()(
   (set, get) => ({
     entries: {},
     load: async (location, options = {}) => {
-      // Yield before checking for retries so all foreground listeners have had a chance to run.
-      // Decide whether to fetch using the restored cache and auto-refresh setting (R-30, R-31).
+      // Await startup cleanup first. Then a retry that a foreground event just started is already
+      // pending, so the hydration wait below covers it. Only then do the restored cache and the
+      // auto-refresh setting decide whether to fetch (R-30, R-31).
       await cacheReady;
       await Promise.all([useWeatherStore.waitForHydration(), useSettingsStore.waitForHydration()]);
       const key = weatherKey(location);
@@ -133,6 +134,8 @@ const cacheReady = Promise.all([
   useWeatherStore.waitForHydration(),
   useLocationsStore.waitForHydration(),
 ]).then(dropOrphanedEntries);
+// Locations read again mid-session (foreground retry): clean up now, as at startup (no-op when nothing is orphaned).
+useLocationsStore.persist.onFinishHydration(dropOrphanedEntries);
 
 function needsFetch(cached: CachedWeather | null, lang: SupportedLang): boolean {
   if (cached === null || cached.lang !== lang) {
@@ -245,14 +248,26 @@ function mergeCache(
   const stored = entriesFromCache(cache);
   if (!lastReadFailed(WEATHER_STORAGE_KEY)) return { ...stored, ...current };
 
-  const entries = { ...current, ...stored };
+  const entries = { ...current };
   for (const [key, recovered] of Object.entries(stored)) {
-    const previous = current[key];
-    if (previous?.status === 'loading') {
-      entries[key] = { ...previous, cached: recovered.cached };
-    } else if (previous?.errorCode != null) {
-      entries[key] = { ...previous, cached: recovered.cached, status: previous.errorCode === 'offline' ? 'offline' : 'error' };
-    }
+    entries[key] = mergeRecoveredEntry(current[key], recovered);
   }
   return entries;
+}
+
+// Keeps the newer payload (by fetch time) and the in-session request status of the same key.
+function mergeRecoveredEntry(previous: WeatherEntry | undefined, recovered: WeatherEntry): WeatherEntry {
+  if (previous === undefined) return recovered;
+  const cached = newerCached(previous.cached, recovered.cached);
+  if (previous.status === 'loading') return { ...previous, cached };
+  if (previous.errorCode != null) {
+    return { ...previous, cached, status: previous.errorCode === 'offline' ? 'offline' : 'error' };
+  }
+  return { ...recovered, cached };
+}
+
+function newerCached(session: CachedWeather | null, disk: CachedWeather | null): CachedWeather | null {
+  if (session === null) return disk;
+  if (disk === null) return session;
+  return session.fetchedAtMs >= disk.fetchedAtMs ? session : disk;
 }

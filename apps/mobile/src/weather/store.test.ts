@@ -600,3 +600,59 @@ describe('weather store cache cleanup (R-30)', () => {
     expect(stored).toContain('50.01,10.00');
   });
 });
+
+describe('weather store recovery after a failed read (decision #45)', () => {
+  const HANOI_KEY = '21.03,105.85';
+  const HOUR_LATER_MS = START_MS + HOUR_MS;
+
+  function withFetchTime(fetchedAtMs: number): CachedWeather {
+    return { data: rain, lang: 'vi', fetchedAtMs };
+  }
+
+  it('keeps the newer payload per key: the disk copy when it is newer, the session copy when it is newer', async () => {
+    jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const { WEATHER_STORAGE_KEY } = jest.requireActual<typeof import('./store')>('./store');
+    seedWeatherCache(WEATHER_STORAGE_KEY, {
+      [SAIGON_KEY]: withFetchTime(HOUR_LATER_MS),
+      [HANOI_KEY]: withFetchTime(1),
+    });
+    mockFailingReadKeys.add(WEATHER_STORAGE_KEY);
+    const { useWeatherStore } = loadFreshModules();
+    await flushAsync();
+    useWeatherStore.setState({
+      entries: {
+        [SAIGON_KEY]: { cached: withFetchTime(1), status: 'ready', errorCode: null },
+        [HANOI_KEY]: { cached: withFetchTime(START_MS), status: 'ready', errorCode: null },
+      },
+    });
+
+    mockFailingReadKeys.delete(WEATHER_STORAGE_KEY);
+    await useWeatherStore.persist.rehydrate();
+
+    expect(useWeatherStore.getState().entries[SAIGON_KEY]?.cached?.fetchedAtMs).toBe(HOUR_LATER_MS);
+    expect(useWeatherStore.getState().entries[HANOI_KEY]?.cached?.fetchedAtMs).toBe(START_MS);
+    expect(storedCache(WEATHER_STORAGE_KEY)).toMatchObject({
+      [SAIGON_KEY]: { fetchedAtMs: HOUR_LATER_MS },
+      [HANOI_KEY]: { fetchedAtMs: START_MS },
+    });
+  });
+
+  it('drops orphaned entries once locations are read again mid-session', async () => {
+    jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const { WEATHER_STORAGE_KEY } = jest.requireActual<typeof import('./store')>('./store');
+    seedWeatherCache(WEATHER_STORAGE_KEY, { [SAIGON_KEY]: cachedAt(1), [HANOI_KEY]: cachedAt(2) });
+    mockFailingReadKeys.add(LOCATIONS_STORAGE_KEY);
+    const { useWeatherStore } = loadFreshModules();
+    // Same module registry as the weather store: must be required after loadFreshModules() resets it.
+    const { useLocationsStore } = jest.requireActual<typeof import('@/locations/store')>('@/locations/store');
+    await flushAsync();
+    expect(Object.keys(useWeatherStore.getState().entries).sort()).toEqual([HANOI_KEY, SAIGON_KEY].sort());
+
+    mockFailingReadKeys.delete(LOCATIONS_STORAGE_KEY);
+    await useLocationsStore.persist.rehydrate();
+    await flushAsync();
+
+    expect(Object.keys(useWeatherStore.getState().entries)).toEqual([SAIGON_KEY]);
+    expect(Object.keys(storedCache(WEATHER_STORAGE_KEY))).toEqual([SAIGON_KEY]);
+  });
+});

@@ -186,7 +186,8 @@ describe('persistence', () => {
     const saved = [{ id: '35.69,139.69', ...TOKYO }];
     const disk = JSON.stringify({ state: { saved, selectedId: saved[0].id, lastGps: null }, version: 0 });
     await AsyncStorage.setItem(LOCATIONS_STORAGE_KEY, disk);
-    const read = jest.spyOn(AsyncStorage, 'getItem').mockRejectedValueOnce(new Error('read failed'));
+    // No mockRestore on AsyncStorage.getItem (already a jest.fn): the Once-rejection is consumed by the first read.
+    jest.spyOn(AsyncStorage, 'getItem').mockRejectedValueOnce(new Error('read failed'));
     const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
     try {
       await useLocationsStore.persist.rehydrate();
@@ -195,18 +196,50 @@ describe('persistence', () => {
 
       state().setGpsFix(GPS_FIX);
       state().addLocation(HANOI);
-      expect(savedNames()).toEqual(['Hanoi']);
+      state().addLocation(TOKYO);
+      expect(savedNames()).toEqual(['Hanoi', 'Tokyo']);
       expect(await AsyncStorage.getItem(LOCATIONS_STORAGE_KEY)).toBe(disk);
 
       await useLocationsStore.persist.rehydrate();
-      expect(savedNames()).toEqual(['Tokyo']);
+      // Disk order first; Tokyo added in-session is the same id as the saved one, so it is not duplicated.
+      expect(savedNames()).toEqual(['Tokyo', 'Hanoi']);
       expect(state().selectedId).toBe(saved[0].id);
       expect(state().lastGps).toBeNull();
+      expect(await readStoredState()).toEqual({ saved: state().saved, selectedId: saved[0].id, lastGps: null });
       state().setGpsFix(GPS_FIX);
-      expect(await readStoredState()).toEqual({ saved, selectedId: saved[0].id, lastGps: GPS_FIX });
+      expect(await readStoredState()).toEqual({ saved: state().saved, selectedId: saved[0].id, lastGps: GPS_FIX });
     } finally {
-      read.mockRestore();
       warn.mockRestore();
     }
+  });
+
+  it('keeps a copy of unparseable JSON, then writes saved locations again', async () => {
+    const corrupt = '{"state": {"saved": [';
+    await AsyncStorage.setItem(LOCATIONS_STORAGE_KEY, corrupt);
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      await useLocationsStore.persist.rehydrate();
+      expect(savedNames()).toEqual([]);
+
+      state().addLocation(HANOI);
+      expect(await readStoredState()).toMatchObject({ saved: [{ name: 'Hanoi' }] });
+      const copies = (await AsyncStorage.getAllKeys()).filter((key) => key.startsWith(`${LOCATIONS_STORAGE_KEY}:corrupt:`));
+      expect(copies).toHaveLength(1);
+      expect(await AsyncStorage.getItem(copies[0])).toBe(corrupt);
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
+  it('hydrates with defaults when a valid JSON stored list is not an array (startup gate must not hang)', async () => {
+    await AsyncStorage.setItem(
+      LOCATIONS_STORAGE_KEY,
+      JSON.stringify({ state: { saved: 'Hanoi', selectedId: null, lastGps: null }, version: 0 }),
+    );
+
+    await useLocationsStore.persist.rehydrate();
+
+    expect(useLocationsStore.persist.hasHydrated()).toBe(true);
+    expect(state().saved).toEqual([]);
   });
 });
