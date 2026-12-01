@@ -1,3 +1,4 @@
+import type { CachedWeather, WeatherEntry } from './store';
 import type { WeatherResponse } from './types';
 import rainJson from './__fixtures__/rain.json';
 
@@ -7,11 +8,16 @@ const mockStorage = new Map<string, string>();
 let mockLang = 'vi';
 // A key whose read resolves a macrotask later, to reproduce one store hydrating after another.
 let mockSlowReadKey: string | null = null;
+// A key whose read rejects (storage error).
+let mockFailingReadKey: string | null = null;
 
 jest.mock('@react-native-async-storage/async-storage', () => ({
   __esModule: true,
   default: {
     getItem: jest.fn((key: string) => {
+      if (key === mockFailingReadKey) {
+        return Promise.reject(new Error('read failed'));
+      }
       const value = mockStorage.get(key) ?? null;
       if (key === mockSlowReadKey) {
         return new Promise((resolve) => setTimeout(() => resolve(value), 0));
@@ -62,6 +68,25 @@ function loadFreshModules() {
   };
 }
 
+const LOCATIONS_STORAGE_KEY = 'weather-locations';
+
+// The cold-start cleanup keeps only caches of saved/GPS locations, so tests save theirs first.
+function seedLocations(saved: { lat: number; lon: number }[], lastGps: { lat: number; lon: number } | null = null) {
+  const savedLocations = saved.map((location, index) => ({ ...location, id: `loc-${index}`, name: `L${index}`, country: 'VN' }));
+  const gps = lastGps === null ? null : { ...lastGps, name: null, country: null };
+  mockStorage.set(LOCATIONS_STORAGE_KEY, JSON.stringify({ state: { saved: savedLocations, selectedId: null, lastGps: gps }, version: 0 }));
+}
+
+function seedWeatherCache(storageKey: string, cache: Record<string, unknown>) {
+  mockStorage.set(storageKey, JSON.stringify({ state: { cache }, version: 1 }));
+}
+
+function cachedAt(fetchedAtSeconds: number): CachedWeather {
+  return { data: { ...rain, fetched_at: fetchedAtSeconds }, lang: 'vi', fetchedAtMs: START_MS };
+}
+
+const flushAsync = () => new Promise((resolve) => setTimeout(resolve, 0));
+
 function storedCache(storageKey: string): Record<string, unknown> {
   return JSON.parse(mockStorage.get(storageKey) ?? '{}').state.cache;
 }
@@ -70,7 +95,9 @@ beforeEach(() => {
   mockStorage.clear();
   mockLang = 'vi';
   mockSlowReadKey = null;
+  mockFailingReadKey = null;
   nowMs = START_MS;
+  seedLocations([SAIGON]);
   jest.spyOn(Date, 'now').mockImplementation(() => nowMs);
 });
 
@@ -398,5 +425,75 @@ describe('weather store forget', () => {
     await loading;
 
     expect(useWeatherStore.getState().entries[SAIGON_KEY]).toBeUndefined();
+  });
+});
+
+describe('weather store cache cleanup (R-30)', () => {
+  const HANOI = { lat: 21.0285, lon: 105.8542 };
+  const HANOI_KEY = '21.03,105.85';
+  const GPS = { lat: 16.0544, lon: 108.2022 };
+  const GPS_KEY = '16.05,108.20';
+
+  it('after both stores hydrate, drops caches of locations no longer saved or GPS', async () => {
+    seedLocations([SAIGON], GPS);
+    const { WEATHER_STORAGE_KEY } = jest.requireActual<typeof import('./store')>('./store');
+    seedWeatherCache(WEATHER_STORAGE_KEY, { [SAIGON_KEY]: cachedAt(1), [HANOI_KEY]: cachedAt(2), [GPS_KEY]: cachedAt(3) });
+
+    const { useWeatherStore } = loadFreshModules();
+    await flushAsync();
+
+    expect(Object.keys(useWeatherStore.getState().entries).sort()).toEqual([GPS_KEY, SAIGON_KEY].sort());
+    expect(Object.keys(storedCache(WEATHER_STORAGE_KEY)).sort()).toEqual([GPS_KEY, SAIGON_KEY].sort());
+  });
+
+  it('does not clean up before the locations store has hydrated (its default list is empty)', async () => {
+    const { WEATHER_STORAGE_KEY } = jest.requireActual<typeof import('./store')>('./store');
+    seedWeatherCache(WEATHER_STORAGE_KEY, { [SAIGON_KEY]: cachedAt(1) });
+    mockSlowReadKey = LOCATIONS_STORAGE_KEY;
+
+    const { useWeatherStore } = loadFreshModules();
+    await useWeatherStore.persist.rehydrate();
+    expect(useWeatherStore.getState().entries[SAIGON_KEY]).toBeDefined();
+
+    await flushAsync();
+    await flushAsync();
+    expect(useWeatherStore.getState().entries[SAIGON_KEY]).toBeDefined();
+  });
+
+  it('keeps the whole cache when the locations read failed (empty list is not the saved list)', async () => {
+    jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const { WEATHER_STORAGE_KEY } = jest.requireActual<typeof import('./store')>('./store');
+    const seeded = { [SAIGON_KEY]: cachedAt(1), [HANOI_KEY]: cachedAt(2) };
+    seedWeatherCache(WEATHER_STORAGE_KEY, seeded);
+    mockFailingReadKey = LOCATIONS_STORAGE_KEY;
+
+    const { useWeatherStore } = loadFreshModules();
+    await flushAsync();
+
+    expect(Object.keys(useWeatherStore.getState().entries).sort()).toEqual([HANOI_KEY, SAIGON_KEY].sort());
+    expect(JSON.parse(mockStorage.get(WEATHER_STORAGE_KEY) ?? '{}').state.cache).toEqual(seeded);
+  });
+
+  it('caps the persisted cache, dropping the oldest unused entry but never an in-use one', async () => {
+    seedLocations([SAIGON, HANOI]);
+    const { useWeatherStore, MAX_CACHED_LOCATIONS, WEATHER_STORAGE_KEY } = loadFreshModules();
+    await flushAsync();
+    // Earlier GPS fixes of this session: unused, newer than the in-use SAIGON entry.
+    const entries: Record<string, WeatherEntry> = {
+      [SAIGON_KEY]: { cached: cachedAt(1), status: 'ready', errorCode: null },
+      [HANOI_KEY]: { cached: cachedAt(2), status: 'ready', errorCode: null },
+    };
+    for (let index = 0; index < MAX_CACHED_LOCATIONS - 1; index += 1) {
+      entries[`50.${String(index).padStart(2, '0')},10.00`] = { cached: cachedAt(100 + index), status: 'ready', errorCode: null };
+    }
+
+    useWeatherStore.setState({ entries });
+
+    const stored = Object.keys(storedCache(WEATHER_STORAGE_KEY));
+    expect(stored).toHaveLength(MAX_CACHED_LOCATIONS);
+    expect(stored).toEqual(expect.arrayContaining([SAIGON_KEY, HANOI_KEY]));
+    // The oldest unused one (fetched_at 100) is the one dropped.
+    expect(stored).not.toContain('50.00,10.00');
+    expect(stored).toContain('50.01,10.00');
   });
 });

@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react';
 import { Text } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import { Plus } from 'lucide-react-native';
+import { Plus, Trash2 } from 'lucide-react-native';
 
 import i18n from '@/i18n';
 import { ThemeProvider } from '@/theme/ThemeProvider';
@@ -22,7 +22,7 @@ jest.mock('lucide-react-native', () => {
     Icon.displayName = name;
     return Icon;
   };
-  return { ArrowLeft: stub('ArrowLeft'), Plus: stub('Plus') };
+  return { ArrowLeft: stub('ArrowLeft'), Plus: stub('Plus'), Trash2: stub('Trash2') };
 });
 
 const THEMES: [string, Theme][] = [
@@ -117,6 +117,18 @@ describe.each(THEMES)('UI primitives in %s theme', (scheme, theme) => {
     expect(screen.getByTestId('icon-Plus').props.color).toBe(theme.colors.text.primary);
     fireEvent.press(button);
     expect(onPress).toHaveBeenCalledTimes(1);
+  });
+
+  it('IconButton tone danger uses status.danger (S4a delete); default tone stays text.primary', async () => {
+    await renderIn(
+      scheme,
+      <>
+        <IconButton icon={Plus} accessibilityLabel="Thêm vị trí" onPress={jest.fn()} tone="default" />
+        <IconButton icon={Trash2} accessibilityLabel="Xoá Hà Nội" onPress={jest.fn()} tone="danger" />
+      </>,
+    );
+    expect(screen.getByTestId('icon-Trash2').props.color).toBe(theme.colors.status.danger);
+    expect(screen.getByTestId('icon-Plus').props.color).toBe(theme.colors.text.primary);
   });
 
   it('PillButton primary: 56/48 tall, action.primary, single-line shrinkable label', async () => {

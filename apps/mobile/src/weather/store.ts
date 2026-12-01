@@ -6,13 +6,17 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 
 import { ApiError, apiRequest, type ApiErrorCode } from '@/api/client';
 import { apiLang } from '@/i18n';
+import { LOCATIONS_STORAGE_KEY, useLocationsStore } from '@/locations/store';
+import { lastReadFailed } from '@/storage/safeJsonStorage';
 import type { SupportedLang } from '@/settings/schema';
 import { useSettingsStore } from '@/settings/store';
 
+import { capCache, withoutOrphans } from './cacheCleanup';
 import { shouldRefresh } from './refreshPolicy';
 import type { WeatherResponse } from './types';
 
 export const WEATHER_STORAGE_KEY = 'weather-cache';
+export { MAX_CACHED_LOCATIONS } from './cacheCleanup';
 
 // Structural on purpose: any saved/GPS location shape with coordinates works.
 export type WeatherLocation = { lat: number; lon: number };
@@ -75,9 +79,9 @@ const hydrationSettled = new Promise<void>((resolve) => {
 
 // The user's autoRefresh choice must be loaded too, otherwise a cold start would
 // apply the default (1h) and fetch even when the user chose "off" (R-31).
-// settings/store.ts exposes no "settled" signal, and its onFinishHydration never
-// fires on a storage error; rehydrate() resolves on success AND failure (and
-// supersedes the in-progress initial hydration), so it is triggered at most once.
+// settings/store.ts reads through safe storage, so a failed read hydrates with defaults
+// and onFinishHydration fires on a storage error too (decision #28). rehydrate() resolves
+// in both cases and supersedes the in-progress initial hydration; it is triggered at most once.
 let settingsHydration: Promise<void> | null = null;
 
 function waitForSettingsHydration(): Promise<void> {
@@ -87,6 +91,27 @@ function waitForSettingsHydration(): Promise<void> {
   settingsHydration ??= Promise.resolve(useSettingsStore.persist.rehydrate());
   return settingsHydration;
 }
+
+// locations/store.ts reads through safe storage, so onFinishHydration also fires after a failed read.
+function waitForLocationsHydration(): Promise<void> {
+  if (useLocationsStore.persist.hasHydrated()) {
+    return Promise.resolve();
+  }
+  return new Promise((resolve) => {
+    const unsubscribe = useLocationsStore.persist.onFinishHydration(() => {
+      unsubscribe();
+      resolve();
+    });
+  });
+}
+
+// Once per launch, after BOTH stores hydrated (before that the locations store still holds its
+// default `saved: []` and every entry would look orphaned): drop caches of locations that are gone,
+// e.g. the app was killed inside the 5 s undo window so the deletion never forgot its cache.
+// load() waits on this, so no request can race the cleanup.
+const cacheReady: Promise<void> = Promise.all([hydrationSettled, waitForLocationsHydration()]).then(
+  dropOrphanedEntries,
+);
 
 type SetWeather = (partial: (state: WeatherState) => Partial<WeatherState>) => void;
 type InFlightLoad = { lang: SupportedLang; promise: Promise<void> };
@@ -104,7 +129,7 @@ export const useWeatherStore = create<WeatherState>()(
       load: async (location, options = {}) => {
         // Without this, a load on cold start would miss the stored cache (offline → error)
         // and its fresh result would then be overwritten by the older hydrated state.
-        await Promise.all([hydrationSettled, waitForSettingsHydration()]);
+        await Promise.all([cacheReady, waitForSettingsHydration()]);
         const key = weatherKey(location);
         const lang = apiLang();
         const running = inFlightLoads.get(key);
@@ -139,7 +164,7 @@ export const useWeatherStore = create<WeatherState>()(
       name: WEATHER_STORAGE_KEY,
       version: 1,
       storage: createJSONStorage(() => AsyncStorage),
-      partialize: (state): PersistedWeather => ({ cache: collectCache(state.entries) }),
+      partialize: (state): PersistedWeather => ({ cache: capCache(collectCache(state.entries), inUseWeatherKeys()) }),
       merge: (persisted, current) => ({
         ...current,
         entries: { ...entriesFromCache((persisted as PersistedWeather | undefined)?.cache), ...current.entries },
@@ -221,6 +246,28 @@ function collectCache(entries: Record<string, WeatherEntry>): Record<string, Cac
     }
   }
   return cache;
+}
+
+// Weather keys of the locations the app shows (saved + GPS): cleanup never drops these.
+function inUseWeatherKeys(): Set<string> {
+  const { saved, lastGps } = useLocationsStore.getState();
+  const keys = new Set(saved.map(weatherKey));
+  if (lastGps !== null) {
+    keys.add(weatherKey(lastGps));
+  }
+  return keys;
+}
+
+function dropOrphanedEntries(): void {
+  // A failed locations read hydrates an empty list that says nothing about what the user saved;
+  // cleaning up then would wipe the whole offline cache (R-30).
+  if (lastReadFailed(LOCATIONS_STORAGE_KEY)) {
+    return;
+  }
+  const kept = withoutOrphans(useWeatherStore.getState().entries, inUseWeatherKeys());
+  if (kept !== null) {
+    useWeatherStore.setState({ entries: kept });
+  }
 }
 
 function entriesFromCache(cache: Record<string, CachedWeather> | undefined): Record<string, WeatherEntry> {

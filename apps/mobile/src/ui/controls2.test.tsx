@@ -1,4 +1,4 @@
-import { ScrollView, Text } from 'react-native';
+import { ScrollView, Text, TextInput } from 'react-native';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 import { darkTheme } from '../theme/tokens';
@@ -8,6 +8,13 @@ import { Tabs, type TabItem } from './Tabs';
 
 // lucide-react-native ships ESM only, which jest-expo does not transform; icons are decorative here.
 jest.mock('lucide-react-native', () => ({ Search: () => null, X: () => null }));
+
+// G14 (error-memory 2026-11-30): react-native exposes ScrollView/TextInput through lazy getters, so the
+// first test that renders them would require (and, on a cold transform cache such as a fresh worktree,
+// Babel-compile) their module graph inside its timed body: ~2.5 s idle, past the 15 s timeout when
+// several jest runs share the CPU. Touching them at module load moves that one-time cost out of the
+// per-test budget (module load is not timed).
+expect([ScrollView, TextInput]).not.toContain(undefined);
 
 // No ThemeProvider in these tests: useTheme() falls back to the dark theme.
 const colors = darkTheme.colors;
@@ -69,6 +76,16 @@ describe('SearchField', () => {
 
     await act(() => jest.advanceTimersByTime(1000));
     expect(onDebouncedChange).toHaveBeenCalledTimes(1);
+  });
+
+  it('autoFocus is off by default and passed to the input when set (S5 from S4)', async () => {
+    const { rerender } = await renderField(jest.fn());
+    expect(screen.getByLabelText('Tìm thành phố').props.autoFocus).toBe(false);
+
+    await rerender(
+      <SearchField placeholder="Tìm thành phố" clearLabel="Xoá tìm kiếm" onDebouncedChange={jest.fn()} autoFocus />,
+    );
+    expect(screen.getByLabelText('Tìm thành phố').props.autoFocus).toBe(true);
   });
 
   it('border uses the a11y-adjusted border.input token, focus.ring at 2 when focused', async () => {

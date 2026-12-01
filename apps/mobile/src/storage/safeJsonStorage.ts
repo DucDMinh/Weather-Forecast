@@ -5,6 +5,13 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createJSONStorage, type PersistStorage } from 'zustand/middleware';
 
+// Keys whose latest read failed: their store hydrated with defaults, not with what was saved.
+const failedReads = new Set<string>();
+
+export function lastReadFailed(name: string): boolean {
+  return failedReads.has(name);
+}
+
 export function createSafeJSONStorage<S>(): PersistStorage<S> | undefined {
   const storage = createJSONStorage<S>(() => AsyncStorage);
   if (!storage) return undefined;
@@ -12,8 +19,11 @@ export function createSafeJSONStorage<S>(): PersistStorage<S> | undefined {
     ...storage,
     getItem: async (name) => {
       try {
-        return await storage.getItem(name);
+        const value = await storage.getItem(name);
+        failedReads.delete(name);
+        return value;
       } catch (error) {
+        failedReads.add(name);
         console.warn(`[storage] Could not read "${name}", starting from defaults`, error);
         return null;
       }

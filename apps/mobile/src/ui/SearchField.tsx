@@ -14,6 +14,8 @@ type SearchFieldProps = {
   // Called with the latest text once typing pauses for `debounceMs`, and immediately with '' on clear.
   onDebouncedChange: (text: string) => void;
   debounceMs?: number;
+  // S5 opened from the S4 search field starts with the keyboard up (design-spec S4).
+  autoFocus?: boolean;
   testID?: string;
 };
 
@@ -22,6 +24,7 @@ export function SearchField({
   clearLabel,
   onDebouncedChange,
   debounceMs = DEFAULT_SEARCH_DEBOUNCE_MS,
+  autoFocus = false,
   testID,
 }: SearchFieldProps) {
   const theme = useTheme();
@@ -42,6 +45,7 @@ export function SearchField({
         placeholderTextColor={theme.colors.text.secondary}
         accessibilityLabel={placeholder}
         autoCorrect={false}
+        autoFocus={autoFocus}
         returnKeyType="search"
         style={[styles.input, theme.type.body, { color: theme.colors.text.primary }]}
       />

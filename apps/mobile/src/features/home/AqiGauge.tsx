@@ -113,7 +113,10 @@ export function AqiGauge({ air }: AqiGaugeProps) {
   });
   const a11yLabel = [
     t('metrics:aqi.a11ySummary', { index: level, level: levelName }),
-    ...readings.map(({ name, value }) => t('metrics:aqi.pollutantA11y', { name, value })),
+    // Spoken names: TalkBack would spell the subscript in "O₃" / "NO₂" (design-spec §2 rule 6).
+    ...readings.map(({ pollutant, value }) =>
+      t('metrics:aqi.pollutantA11y', { name: t(`metrics:aqi.pollutantSpoken.${pollutant}`), value }),
+    ),
   ].join('. ');
 
   return (
