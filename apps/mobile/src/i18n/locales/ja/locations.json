@@ -1,0 +1,19 @@
+{
+  "title": "場所",
+  "editList": "リストを編集",
+  "done": "完了",
+  "useCurrentLocation": "現在地を使う",
+  "searchPlaceholder": "都市を検索",
+  "gpsTag": "GPS",
+  "currentLocation": "現在地",
+  "permissionOff": "位置情報へのアクセスがオフです",
+  "turnOn": "オンにする",
+  "cardSubtitle": "{{country}} · {{localTime}}",
+  "empty": "保存した場所はまだありません。＋をタップして都市を追加してください。",
+  "addLocation": "場所を追加",
+  "deleteLocation": "{{name}}を削除",
+  "deleted": "{{name}}を削除しました",
+  "reorderLocation": "{{name}}の順序を変更",
+  "moveUp": "{{name}}を上に移動",
+  "moveDown": "{{name}}を下に移動"
+}

@@ -1,0 +1,19 @@
+{
+  "back": "戻る",
+  "close": "閉じる",
+  "continue": "次へ",
+  "done": "完了",
+  "retry": "再試行",
+  "undo": "元に戻す",
+  "more": "もっと見る",
+  "now": "現在",
+  "today": "今日",
+  "on": "オン",
+  "off": "オフ",
+  "view": "見る",
+  "open": "開く",
+  "loadingWeather": "天気情報を読み込み中",
+  "updatedAt": "{{time}}に更新",
+  "version": "バージョン{{version}}",
+  "rowHint": "{{value}}が選択されています。変更するにはダブルタップします。"
+}

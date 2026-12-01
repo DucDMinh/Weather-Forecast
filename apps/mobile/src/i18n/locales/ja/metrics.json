@@ -1,0 +1,68 @@
+{
+  "feelsLike": "体感温度",
+  "humidity": "湿度",
+  "uvIndex": "紫外線指数",
+  "uvValue": "{{index}} · {{level}}",
+  "uvLevel": {
+    "low": "低い",
+    "moderate": "中程度",
+    "high": "高い",
+    "veryHigh": "非常に高い",
+    "extreme": "極めて高い"
+  },
+  "visibility": "視程",
+  "dewPoint": "露点",
+  "cloudCover": "雲量",
+  "wind": "風",
+  "windSpeed": "風速",
+  "windGust": "突風",
+  "windDirection": "風向",
+  "windDirectionValue": "{{degrees}}° · {{direction}}",
+  "windHeading": "風向{{degrees}}° · {{direction}}",
+  "pressure": "気圧",
+  "chanceOfRain": "降水確率",
+  "rain": "雨",
+  "snow": "雪",
+  "direction": {
+    "N": "北",
+    "NE": "北東",
+    "E": "東",
+    "SE": "南東",
+    "S": "南",
+    "SW": "南西",
+    "W": "西",
+    "NW": "北西"
+  },
+  "compass": {
+    "N": "北",
+    "E": "東",
+    "S": "南",
+    "W": "西"
+  },
+  "aqi": {
+    "title": "大気質",
+    "outOf": "/ 5",
+    "level": {
+      "1": "良好",
+      "2": "おおむね良好",
+      "3": "普通",
+      "4": "悪い",
+      "5": "非常に悪い"
+    },
+    "scaleNote": "µg/m³ · OWMの1-5段階",
+    "a11ySummary": "大気質、5段階中{{index}}、{{level}}",
+    "pollutant": {
+      "pm2_5": "PM2.5",
+      "pm10": "PM10",
+      "o3": "O₃",
+      "no2": "NO₂"
+    },
+    "pollutantSpoken": {
+      "pm2_5": "ピーエム2.5",
+      "pm10": "ピーエム10",
+      "o3": "オゾン",
+      "no2": "二酸化窒素"
+    },
+    "pollutantA11y": "{{name}}、1立方メートルあたり{{value}}マイクログラム"
+  }
+}

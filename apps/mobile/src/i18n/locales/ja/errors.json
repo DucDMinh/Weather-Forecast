@@ -1,0 +1,22 @@
+{
+  "noSavedDataOverline": "保存済みデータなし",
+  "connectionStatus": "接続状況",
+  "connectionOffline": "未接続",
+  "savedLocationsHint": "保存済みの場所は引き続き表示できます。",
+  "noConnection": {
+    "title": "インターネットに接続されていません",
+    "body": "インターネットに接続してから、もう一度お試しください。"
+  },
+  "upstreamUnavailable": {
+    "title": "予報を読み込めませんでした",
+    "body": "天気サービスを一時的に利用できません。数分後にもう一度お試しください。"
+  },
+  "rateLimited": {
+    "title": "更新間隔が短すぎます",
+    "body": "少し待ってから、もう一度お試しください。"
+  },
+  "generic": {
+    "title": "予報を読み込めませんでした",
+    "body": "問題が発生しました。もう一度お試しください。"
+  }
+}

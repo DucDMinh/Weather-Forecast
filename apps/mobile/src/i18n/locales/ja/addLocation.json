@@ -1,0 +1,10 @@
+{
+  "title": "場所を追加",
+  "searchPlaceholder": "都市を検索",
+  "clearSearch": "検索をクリア",
+  "countriesHeader": "国",
+  "addCity": "{{name}}を追加",
+  "noResults": "「{{query}}」に一致する都市がありません。別の名前で検索するか、国から探してください。",
+  "loadFailed": "一覧を読み込めませんでした。",
+  "noCities": "この国の都市はまだ登録されていません。"
+}
