@@ -10,7 +10,7 @@ import rainFixture from '@/weather/__fixtures__/rain.json';
 import type { Daily, Hourly, WeatherResponse } from '@/weather/types';
 
 import { DailyList } from './DailyList';
-import { HourlyStrip } from './HourlyStrip';
+import { fitNowFontSize, HourlyStrip } from './HourlyStrip';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
   jest.requireActual('@react-native-async-storage/async-storage/jest/async-storage-mock'),
@@ -122,10 +122,11 @@ describe('HourlyStrip', () => {
     expect(screen.getAllByTestId('hour-period')).toHaveLength(5);
   });
 
-  it('24h: no period line', async () => {
+  it('24h: no period line and no spacer line', async () => {
     setUnits({ timeFormat: '24h' });
     await renderDark(<HourlyStrip hourly={hourly48} timezoneOffset={0} />);
     expect(screen.queryAllByTestId('hour-period')).toHaveLength(0);
+    expect(screen.queryAllByTestId('hour-period-spacer')).toHaveLength(0);
   });
 
   // Spoken label keeps the full clock (formatTime), not the split display parts.
@@ -171,15 +172,16 @@ describe('HourlyStrip', () => {
     expect(within(nowColumn()).getByTestId('now-label')).toHaveStyle({ fontSize: 13 });
   });
 
-  it('12h now label with a space ("Bây giờ") keeps 13 sp and wraps at the space', async () => {
+  // CR-007: "Bây giờ" has a space but must shrink in one step like any now label, or it wraps to 2 lines at 360 dp.
+  it('12h now label with a space ("Bây giờ") fits in one step: natural 60 / available 50 → 10 sp', async () => {
     setUnits({ timeFormat: '12h' });
     await renderDark(<HourlyStrip hourly={hourly48} timezoneOffset={0} />);
     await fireNowMeasure(60);
     await fireNowAvailable(50);
-    expect(within(nowColumn()).getByTestId('now-label')).toHaveStyle({ fontSize: 13 });
+    expect(within(nowColumn()).getByTestId('now-label')).toHaveStyle({ fontSize: 10 });
   });
 
-  it('safety net: a one-word label still wrapping after the fit drops one more sp', async () => {
+  it('safety net: a now label still wrapping after the fit drops one more sp', async () => {
     await i18n.changeLanguage('ru');
     setUnits({ timeFormat: '12h' });
     await renderDark(<HourlyStrip hourly={hourly48} timezoneOffset={0} />);
@@ -189,11 +191,23 @@ describe('HourlyStrip', () => {
     expect(within(nowColumn()).getByTestId('now-label')).toHaveStyle({ fontSize: 12 });
   });
 
+  // CR-007 F3: a wrap at the first layout, before the label is measured, must not spend a safety-net step.
+  it('safety net does not step before measurement: a wrap at the first layout keeps the base size', async () => {
+    await i18n.changeLanguage('ru');
+    setUnits({ timeFormat: '12h' });
+    await renderDark(<HourlyStrip hourly={hourly48} timezoneOffset={0} />);
+    await fireEvent(within(nowColumn()).getByTestId('now-label'), 'textLayout', { nativeEvent: { lines: [{}, {}] } });
+    await fireNowMeasure(40);
+    await fireNowAvailable(50);
+    expect(within(nowColumn()).getByTestId('now-label')).toHaveStyle({ fontSize: 13 });
+  });
+
   // Device verify #3/#4: the now column gets a blank caption line in 12h, so its block matches the clock columns.
-  it('12h: the now column has a blank caption spacer line; the clock columns have their period line', async () => {
+  it('12h: exactly one spacer line, in the now column; the clock columns have their period line', async () => {
     setUnits({ timeFormat: '12h' });
     await renderDark(<HourlyStrip hourly={hourly48} timezoneOffset={0} />);
     const spacer = within(nowColumn()).getByTestId('hour-period-spacer');
+    expect(screen.getAllByTestId('hour-period-spacer')).toHaveLength(1);
     expect(spacer).toHaveStyle({ fontSize: 12 });
     expect(spacer).toHaveProp('importantForAccessibility', 'no');
     expect(screen.getAllByTestId('hour-period')).toHaveLength(5);
@@ -218,6 +232,23 @@ describe('HourlyStrip', () => {
     // Real zero pop is spoken; an absent one is not invented, and no empty ", ," segments appear.
     expect(columns[1].props.accessibilityLabel).toBe('04:00, 0°, khả năng mưa 0%');
     expect(columns[2].props.accessibilityLabel).toBe('05:00');
+  });
+});
+
+describe('fitNowFontSize', () => {
+  it('scales the base size by available/natural width, floored', () => {
+    // floor(13 × 50 / 60) = 10.
+    expect(fitNowFontSize(60, 50, 13)).toBe(10);
+    // The base is a parameter (theme token), not a hard-coded 13: floor(20 × 50 / 60) = 16.
+    expect(fitNowFontSize(60, 50, 20)).toBe(16);
+  });
+
+  it('keeps the base size when the label already fits', () => {
+    expect(fitNowFontSize(40, 50, 13)).toBe(13);
+  });
+
+  it('never goes below 9 sp', () => {
+    expect(fitNowFontSize(200, 50, 13)).toBe(9);
   });
 });
 
