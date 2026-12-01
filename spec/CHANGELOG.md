@@ -4,6 +4,7 @@
 
 | Version | Ngày | Loại | Thay đổi | Scope sinh |
 |---|---|---|---|---|
+| 1.1.4 | 2026-12-01 | patch (mid-build) | R-04 thêm trần theo IP `RATE_LIMIT_IP_PER_MIN` (mặc định 300/phút, chung mọi install id của IP; vượt → 429 `rate_limited`) + ghi chú trusted proxy (layer-14-task-04); R-03 thêm trần cache `WEATHER_CACHE_MAX_ENTRIES` (mặc định 5000, bỏ key nguội rồi LRU); R-70 Env backend thêm 2 env trên — user duyệt checkpoint Layer 4 (decisions #20, #37, #39, #40); delta `spec/updates/2026-12-01-r04-ip-ceiling-r70-env.md` | scope v1 |
 | 1.1.3 | 2026-11-30 | patch (mid-build) | R-30 thêm nhánh lỗi server (429/5xx) + có cache → hiện cache + banner "Không thể cập nhật — dữ liệu lúc HH:MM" (decision #16); R-31 độ cũ tính theo `fetched_at` của server, kể cả bản `stale` (decision #17) — user duyệt checkpoint Layer 2; delta `spec/updates/2026-11-30-r30-r31-banner-staleness.md` | — (initial build chưa xong; scope sinh ở 5h) |
 | 1.1.2 | 2026-11-29 | patch (mid-build) | R-70 Env backend bổ sung `GEONAMES_PATH` (bắt buộc), `WEATHER_PROVIDER` (`fixture`\|`owm`, mặc định `fixture`), `BIND_ADDR` (mặc định `0.0.0.0`), `PORT` (mặc định `8080`) — user duyệt checkpoint Layer 0 (decisions #1, #2); delta `spec/updates/2026-11-29-r70-backend-env.md` | — (initial build chưa xong; scope sinh ở 5h) |
 | 1.1.1 | 2026-11-29 | patch (pre-build) | User chốt ở checkpoint tokens: R-28 thêm nền âm u/sương mù (4 biến thể); R-23 VIP "Gói của bạn"; R-20 °F mặc định khi vùng máy US | — (pre-build) |

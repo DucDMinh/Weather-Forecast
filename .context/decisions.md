@@ -238,3 +238,13 @@
 - **Context:** Trần IP dùng địa chỉ TCP peer (`ConnectInfo`). Sau reverse proxy/LB mọi client chung 1 IP → toàn dịch vụ chỉ còn 300 request/phút. IPv6 xoay địa chỉ trong /64 vượt được trần (reviewer L4-T04 MINOR-1/-2).
 - **Decision:** Tạo layer-14-task-04 (lane B, trước DevOps/deploy): IP client từ `X-Forwarded-For` chỉ khi peer thuộc danh sách proxy tin cậy (env), gom IPv6 theo /64. Chưa code tới khi chốt nơi deploy (OQ#2).
 - **Ref:** layer-14-task-04, layer-4-task-04
+
+### Decision 40: Checkpoint Layer 4 — spec delta ngay, m6 sửa ở L5, file dài, DEMO bổ sung
+- **Date:** 2026-12-01 (user duyệt checkpoint L4, spec-validator L4 = GAPS không HIGH)
+- **Decision:** Q1 spec delta R-04 (trần theo IP) + R-70 (env `RATE_LIMIT_IP_PER_MIN`, `WEATHER_CACHE_MAX_ENTRIES`) làm ngay ở close-out L4 → spec 1.1.4. Q3 residual m6 (decision #28) → layer-5-task-06 (lane B): sau đọc lỗi không ghi đè key đó tới khi đọc lại OK. Q4 file > 300 dòng: `AddLocationScreen.tsx` gộp vào layer-5-task-06; `crates/api/tests/weather_api.rs` (322), `weather/cache.rs` (589 gồm unit test) giữ residual. Q5 bổ sung `docs/DEMO.md` (dòng mưa 60', header drawer, focus S5, banner lỗi server, fixture luôn tiếng Anh) trước khi user nghiệm thu. M2: sửa layer-5-task-01 (AC `minutely`/`alerts` vắng, thêm `normalize.rs`/`model.rs` vào Files, bỏ gate OQ#3, note eviction cũ). Card S1c (#34) vẫn hoãn, chưa gán task.
+- **Ref:** `.context/review-reports/build-weather-app-layer-4-spec-validation.md`, layer-5-task-01, layer-5-task-06
+
+### Decision 41: Duyệt 4 lệch design G13 + nghiệm thu demo Layer 4
+- **Date:** 2026-12-01 (user: "duyệt hết")
+- **Decision:** Giữ như code, design-spec cập nhật cho khớp: S9 tab đầu "Hôm nay" (#24); Cài đặt hiện nhãn lựa chọn "1 giờ" (#26); màu AQI mức 4–5 hết ĐX (#22); S4a sắp xếp bằng nút Lên/Xuống + nút xoá `status.danger` (#25, đã sửa ở layer-4-task-05). Checkpoint Layer 4 duyệt → mở Layer 5.
+- **Ref:** `docs/DEMO.md` §4, `.context/design-spec.md` S4a, S6, S9, §8

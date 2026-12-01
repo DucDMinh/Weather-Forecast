@@ -39,7 +39,8 @@ Provider `fixture` chọn **1 trong 4 kịch bản** theo toạ độ (làm trò
 Chọn đúng quốc gia trong kết quả tìm (vd London **GB**, không phải London ở Canada). Nên thêm vị trí bằng **tìm kiếm**, không dựa vào GPS (GPS cho kịch bản tuỳ toạ độ máy). Kiểm nhanh 1 toạ độ: `curl "http://localhost:8080/v1/weather?lat=<lat>&lon=<lon>&lang=vi" -H "X-Install-Id: dev"` rồi xem `current.weather[0].icon`.
 
 Hành vi **đúng, không phải lỗi** khi chạy fixture:
-- Chữ mô tả thời tiết luôn tiếng Anh (fixture bỏ qua `lang`).
+- Chữ mô tả thời tiết luôn tiếng Anh (fixture bỏ qua `lang`) → đổi ngôn ngữ ở Cài đặt chỉ đổi chữ giao diện, **không** đổi mô tả thời tiết. Việc app gửi lại `lang` mới (R-23) đã có test tự động; thấy mô tả đổi theo ngôn ngữ khi dùng provider OWM thật (Layer 5).
+- Dòng mưa 60 phút: kịch bản **mưa** có mưa từng phút; nắng và âm u có dữ liệu từng phút nhưng không mưa → câu "không mưa"; kịch bản đêm không có dữ liệu từng phút → dòng ẩn.
 - Kịch bản đêm luôn là đêm, bất kể giờ thật.
 - Kịch bản âm u ẩn cả khối AQI (giả lập `air: null`).
 - Kịch bản nắng có khối cảnh báo.
@@ -58,11 +59,14 @@ Hành vi **đúng, không phải lỗi** khi chạy fixture:
 - [ ] Đủ khối: header vị trí, nhiệt độ hiện tại + cao/thấp + mô tả, theo giờ, theo ngày, chi tiết (UV, gió, áp suất, …), AQI (trừ kịch bản âm u), mặt trời/mặt trăng, cảnh báo (kịch bản nắng)
 - [ ] Nền đủ 4 biến thể `sun` / `rain` / `night` / `overcast` (thêm các thành phố ở §2); vuốt ngang giữa vị trí → mỗi trang 1 nền
 - [ ] Kéo xuống để làm mới chạy được; có skeleton khi tải lần đầu
+- [ ] Dòng mưa 60 phút (thành phố kịch bản mưa, vd Ho Chi Minh City): hiện câu tóm tắt mưa; chạm → mở rộng biểu đồ 60 phút ngay trong Home
+- [ ] Nút ☰ mở drawer; đầu drawer hiện "{vị trí} · {nhiệt độ} {mô tả}" của vị trí đang xem
 - [ ] Chạm "Thêm" ở tiêu đề khối theo giờ → màn chi tiết theo giờ (S8)
 - [ ] Chạm 1 hàng ngày → màn chi tiết theo ngày (S9) mở đúng ngày đó; đổi tab ngày được
 
 **Vị trí (S4) + Thêm vị trí (S5)**
 - [ ] Thêm: tìm theo tên, hoặc chọn quốc gia → thành phố
+- [ ] Chạm ô tìm ở S4 → S5 mở với bàn phím bật sẵn; mở S5 bằng nút + hoặc "CHỌN THÀNH PHỐ" → bàn phím không tự bật (decision #38)
 - [ ] Sắp xếp bằng nút Lên/Xuống; thứ tự trang ở Home đổi theo
 - [ ] Xoá → có Hoàn tác ~5 s; Hoàn tác trả lại vị trí
 
@@ -78,6 +82,7 @@ Hành vi **đúng, không phải lỗi** khi chạy fixture:
 
 - [ ] Đã xem 1 vị trí, app đang mở → bật chế độ máy bay (emulator: tắt mạng) → kéo làm mới hoặc ra nền rồi vào lại: Home vẫn hiện dữ liệu cache + banner "Ngoại tuyến — cập nhật lúc …" + nút "Thử lại"
 - [ ] Bật mạng lại → tự tải, banner biến mất
+- [ ] Lỗi server có cache (decision #16): app đang mở, máy có mạng, **tắt backend** → kéo làm mới: Home vẫn hiện cache + banner "Không thể cập nhật — dữ liệu lúc …" (khác banner Ngoại tuyến); bật lại backend → làm mới được
 - [ ] (Tuỳ chọn) Vị trí chưa có cache + không mạng → màn lỗi "Không có kết nối mạng" + "Thử lại". Cách thử: thêm vị trí mới (cần mạng), tắt mạng **trước khi** dữ liệu tải xong — khó canh, bỏ qua nếu không tái hiện được
 - [ ] Tự làm mới: chọn "30 phút" ở Cài đặt → để app ở nền > 30 phút rồi mở lại → dữ liệu tải lại ("Cập nhật lúc" đổi). App chỉ tự làm mới khi đang mở/quay lại foreground, không chạy nền
 
@@ -90,7 +95,7 @@ Chọn **Duyệt** (giữ như code, cập nhật `.context/design-spec.md` cho 
 | 1 | S9: tab đầu ghi "Hôm nay" thay vì thứ + ngày | #24 | [ ] Duyệt · [ ] Sửa |
 | 2 | Cài đặt: hàng "Tự động làm mới" hiện nhãn "1 giờ" thay vì "Mỗi giờ" | #26 | [ ] Duyệt · [ ] Sửa |
 | 3 | Khối AQI: màu mức 4–5 là đề xuất (ĐX), chưa duyệt | #22 | [ ] Duyệt · [ ] Sửa |
-| 4 | S4a: nút xoá vị trí chưa màu đỏ `status.danger`. Nếu layer-4-task-05 đã merge thì nút phải đỏ → chỉ cần xác nhận; nếu chưa → duyệt lệch tạm | #25 | [ ] Duyệt · [ ] Sửa |
+| 4 | S4a: nút xoá vị trí màu đỏ `status.danger` — layer-4-task-05 đã sửa (9eba3a6) → chỉ cần xác nhận nút đỏ | #25 | [ ] Duyệt · [ ] Sửa |
 
 ## 5. Hoãn — KHÔNG có trong demo
 

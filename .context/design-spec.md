@@ -427,7 +427,7 @@ VIP: mục "Gỡ quảng cáo" đổi thành **"Gói của bạn"** → §4.31 (
 3. `Fab` "+" → S5. `BannerSlot` đáy (mẫu: nền `#0C1C2F`, viền trên).
 
 **Hành vi:** chạm card → vị trí đang xem = card đó, pop về Home đúng trang. Nút định vị → xin quyền (`noInterstitial`) nếu chưa, lấy GPS, cập nhật card GPS; lưu toạ độ GPS cuối cho push (R-22).
-**S4a Chế độ sửa (**ĐX**):** nút bút đổi thành chữ "Xong" (`label` `accent.sky`, vùng 48). Mỗi card lưu: tay nắm kéo (≡, 44) bên trái, nút xoá (thùng rác 22 `status.danger`, 44, label "Xoá {tên}") bên phải, ẩn nhiệt độ. Kéo giữ để sắp xếp (rung nhẹ khi nhấc). Xoá → card biến mất + snackbar "Đã xoá {tên}" với "Hoàn tác" (5 s). Card GPS không xoá/kéo được. FAB ẩn khi sửa.
+**S4a Chế độ sửa (**ĐX**):** nút bút đổi thành chữ "Xong" (`label` `accent.sky`, vùng 48). Mỗi card lưu: nút Lên/Xuống (44) để sắp xếp (thay tay nắm kéo của ĐX — dễ truy cập hơn, **Duyệt** 2026-12-01 decision #25), nút xoá (thùng rác 22 `status.danger`, 44, label "Xoá {tên}" — có từ layer-4-task-05) bên phải, ẩn nhiệt độ. Xoá → card biến mất + snackbar "Đã xoá {tên}" với "Hoàn tác" (5 s). Card GPS không xoá/kéo được. FAB ẩn khi sửa.
 **S4b:**
 - Quyền vị trí bị từ chối / GPS tắt: card GPS đổi nội dung: "Vị trí hiện tại" + "Chưa bật quyền vị trí" `caption` + `PillButton` tonal "BẬT" (`noInterstitial`; từ chối vĩnh viễn → mở cài đặt Android).
 - Chưa có vị trí lưu: dưới card GPS hiện chữ `bodyS` `text.secondary` "Chưa có vị trí đã lưu. Nhấn + để thêm thành phố." (không minh hoạ).
@@ -450,7 +450,7 @@ VIP: mục "Gỡ quảng cáo" đổi thành **"Gói của bạn"** → §4.31 (
 **CƠ BẢN** (overline) · Card `list`:
 1. `SettingRow` "Thông báo" / "Hiện thông báo trên thanh trạng thái" + `SegmentedControl` TẮT/MỞ (MỞ = `status.success`). Bật → xin quyền thông báo (`noInterstitial`); từ chối → giữ TẮT + dòng phụ đề đổi "Bạn đã tắt quyền thông báo của app" và `PillButton` tonal "MỞ" mở cài đặt Android.
 2. Nhóm con `nested` (disabled khi TẮT): "Tóm tắt hàng ngày" / "Bản tin sáng theo giờ bạn chọn" + `PillButton` tonal giờ "07:00" (chạm → time picker Android, định dạng 12/24h theo cài đặt) + `StatusPill` BẬT/TẮT riêng bên phải nút giờ (Duyệt OQ-D7). Tóm tắt TẮT → nút giờ disabled (opacity 0.38, không chạm, vẫn hiện giờ đã lưu). Hàng có 2 control nên **không** cho cả hàng nhận chạm: mỗi control vùng 44 riêng (`hitSlop`), cách nhau ≥ 8 · "Cảnh báo mưa" / "Mưa trong 1-2 giờ tới" + `StatusPill` · "Cảnh báo nguy hiểm" / "Cảnh báo chính thức về thời tiết xấu" + `StatusPill`.
-3. "Tự động làm mới" / "Chỉ khi app đang mở hoặc khi bạn quay lại" + giá trị `accent.sky` ("Mỗi giờ") → `OptionSheet`: Tắt · 30 phút · 1 giờ · 3 giờ · 6 giờ · 12 giờ · 1 ngày.
+3. "Tự động làm mới" / "Chỉ khi app đang mở hoặc khi bạn quay lại" + giá trị `accent.sky` = nhãn lựa chọn hiện tại (vd "1 giờ"; **Duyệt** 2026-12-01 decision #26, thay "Mỗi giờ" của mẫu) → `OptionSheet`: Tắt · 30 phút · 1 giờ · 3 giờ · 6 giờ · 12 giờ · 1 ngày.
 4. "Ngôn ngữ" / "Tự động · theo ngôn ngữ máy ({tên})" + giá trị ("Tự động") → `OptionSheet` 10 mục (Tự động + 9, tên viết bằng chính nó).
 5. "Giao diện" (hàng dọc, padding 14/0, gap 10) + `SegmentedControl` 3 ô: Theo hệ thống · Sáng · Tối. Đổi → áp dụng ngay.
 
@@ -495,7 +495,7 @@ Chỉ field `hourly` của One Call 3.0; **không** nhiệt độ bóng đèn ư
 
 ### S9. Chi tiết theo ngày (R-27) — `DailyDetail.dc.html`
 
-**Layout:** nền gradient chi tiết · `ScreenHeader` "Dự báo theo ngày" · `Tabs` 8 ngày (thứ viết tắt + ngày theo định dạng ngày rút gọn, chọn sẵn ngày được chạm ở Home, mặc định Hôm nay) · nội dung (padding 16/20, gap 16):
+**Layout:** nền gradient chi tiết · `ScreenHeader` "Dự báo theo ngày" · `Tabs` 8 ngày (tab đầu "Hôm nay" — khớp hàng đầu DailyList, **Duyệt** 2026-12-01 decision #24; các tab sau: thứ viết tắt + ngày theo định dạng ngày rút gọn; chọn sẵn ngày được chạm ở Home, mặc định Hôm nay) · nội dung (padding 16/20, gap 16):
 1. Card `overlay` (padding 20, gap 10): glyph 56 + "{cao}°" `displayS` + " / {thấp}°" 22 `text.secondaryStrong` + mô tả `bodyL` · đoạn `summary` `bodyS` `text.secondaryStrong` **chỉ khi ngôn ngữ app = `en`** (field `summary` của OWM có thể không dịch theo `lang`); ngôn ngữ khác → ẩn đoạn.
 2. Card `list` `DetailRow` không icon (min 50), thứ tự: Cảm giác thực (ngày) = `feels_like.day` · Sáng / Chiều / Tối = `temp.morn` / `temp.day` / `temp.eve` · Chỉ số UV · Xác suất mưa · Lượng mưa · Tuyết · Độ ẩm · Điểm sương · Gió ("{tốc độ} · {tên hướng}") · Gió giật · Áp suất · Mây che phủ.
 
@@ -566,7 +566,7 @@ Nền `bg.app`, header Home (☰; "+" vẫn có). Canh giữa: icon tròn 112 `b
 | — | °F chọn sẵn khi vùng máy là US | S1c |
 
 Giả định còn lại (**ĐX**, chưa có quyết định riêng; chỉnh được ở review UI):
-- Giá trị màu cụ thể của gradient light `rain` / `night` / `overcast` và dark `overcast`; màu light cho các màn ngoài Home; AQI mức 4–5; màu `danger` của cảnh báo.
+- Giá trị màu cụ thể của gradient light `rain` / `night` / `overcast` và dark `overcast`; màu light cho các màn ngoài Home; màu `danger` của cảnh báo. (Màu AQI mức 4–5 đã **Duyệt** 2026-12-01, decision #22.)
 - Thứ tự giáng thuỷ trước đêm trong map OWM (ghi chú dưới §3.1).
 - Hình thức: onboarding bước 2–3, Thêm vị trí, chế độ sửa danh sách, bottom sheet, loading skeleton, `AlertCard`, `MinutelyChart`, màn "Gói của bạn".
 - Mục drawer/Cài đặt chưa tới phase thì ẩn (không hiện disabled).
