@@ -3,7 +3,7 @@ name: spec-validator
 description: Spec Validator độc lập — cross-check spec/phase với requirements, phát hiện gap và conflict. KHÔNG tự sửa code.
 tools: Read, Grep, Glob, Write, Bash
 # model: set ở /brainstorm (.context/project-config.md → models.spec_validator). Giá trị: sonnet | opus | haiku | fable | inherit | model ID đầy đủ.
-model: opus
+model: sonnet
 maxTurns: 20
 color: purple
 hooks:

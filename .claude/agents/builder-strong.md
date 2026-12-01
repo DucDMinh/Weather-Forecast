@@ -3,7 +3,7 @@ name: builder-strong
 description: Builder cho task khó — CHỈ dùng khi user yêu cầu rõ (hook guard.mjs buộc hỏi user mỗi lần gọi). Không tự chọn theo độ khó.
 tools: Read, Grep, Glob, Edit, Write, Bash, Skill
 # model: set ở /brainstorm (.context/project-config.md → models.builder_strong). Giá trị: sonnet | opus | haiku | fable | inherit | model ID đầy đủ.
-model: opus
+model: sonnet
 maxTurns: 50
 color: orange
 hooks:

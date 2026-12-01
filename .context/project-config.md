@@ -125,10 +125,10 @@ check_commands:
 
 ```yaml
 models:
-  builder:        sonnet        # sonnet | opus | haiku | fable | inherit
-  builder_strong: opus          # chỉ dùng khi user yêu cầu rõ (§7 gate)
+  builder:        haiku         # sonnet | opus | haiku | fable | inherit
+  builder_strong: sonnet        # chỉ dùng khi user yêu cầu rõ (§7 gate)
   reviewer:       opus        # nên khác tier với builder
-  spec_validator: opus
+  spec_validator: sonnet
   change_request: inherit        # ⭐ agent hậu-build (classify/spec/task) — cửa vào /change
 ```
 

@@ -3,7 +3,7 @@ name: builder
 description: Builder mặc định — implement code + test cho 1 task (feature hoặc bug). Không tự mở rộng scope.
 tools: Read, Grep, Glob, Edit, Write, Bash, Skill
 # model: set ở /brainstorm (.context/project-config.md → models.builder). Giá trị: sonnet | opus | haiku | fable | inherit | model ID đầy đủ.
-model: sonnet
+model: haiku
 maxTurns: 40
 color: green
 hooks:
