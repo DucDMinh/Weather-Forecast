@@ -44,6 +44,7 @@ Hàm thuần: thiết bị nào cần tóm tắt (giờ tóm tắt theo tz, 1 l�
 
 ## Files to Create/Modify
 - `crates/api/src/notify/select.rs`
+- `crates/api/Cargo.toml` + `Cargo.lock`: thêm `jiff` (bundled tzdb) để tra timezone IANA. Ngoại lệ đã duyệt cho luật đóng băng Cargo.toml (decision #55)
 
 ## Notes
 - Replan: gate **cứng** OQ#7 giữ nguyên (ngưỡng mưa). Nếu OQ#7 chưa chốt → đóng Layer 12 một phần, task này dời sang layer sau.

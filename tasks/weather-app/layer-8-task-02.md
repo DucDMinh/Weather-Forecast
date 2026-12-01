@@ -20,7 +20,7 @@ R-50 (connect/products), R-60 (step 2 chuẩn bị)
 **OQ#8** (token đã gắn install khác) + **OQ#9** (RTDN hay re-query) + OQ#5 (product/offer trên Play Console)
 
 ## Description
-Cài SDK Play Billing cho RN; `billing/billingSdk.ts` là file duy nhất import SDK: connect, lấy products (weekly/yearly/monthly theo env; monthly bỏ khi env trống), purchases đang giữ.
+SDK Play Billing (`react-native-iap` 17.6.1) đã cài ở L7-B1, KHÔNG sửa `package.json`/lockfile (decision #54); `billing/billingSdk.ts` là file duy nhất import SDK: connect, lấy products (weekly/yearly/monthly theo env; monthly bỏ khi env trống), purchases đang giữ.
 
 ## Dependencies
 - layer-7-task-03 (package thật + lib billing đã cài)
@@ -30,7 +30,7 @@ Cài SDK Play Billing cho RN; `billing/billingSdk.ts` là file duy nhất import
 - [ ] Grep: chỉ 1 file import SDK billing
 
 ## Verify
-- `pnpm --dir apps/mobile install --frozen-lockfile` (install, vì task đổi package.json/lockfile)
+- `pnpm --dir apps/mobile install --frozen-lockfile` (kiểm tra lockfile không đổi; task KHÔNG được sửa package.json/lockfile)
 - `pnpm --dir apps/mobile typecheck` (web_typecheck)
 - `pnpm --dir apps/mobile lint` (web_lint)
 - `pnpm --dir apps/mobile test` (phần pnpm của test_command)
