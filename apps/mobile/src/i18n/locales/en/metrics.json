@@ -57,6 +57,12 @@
       "o3": "O₃",
       "no2": "NO₂"
     },
+    "pollutantSpoken": {
+      "pm2_5": "PM 2.5",
+      "pm10": "PM 10",
+      "o3": "ozone",
+      "no2": "nitrogen dioxide"
+    },
     "pollutantA11y": "{{name}} {{value}} micrograms per cubic metre"
   }
 }

@@ -1,6 +1,7 @@
 //! `GET /v1/weather` (R-02, R-03, R-04; API_SPEC §3): validate query → cache (single-flight,
 //! stale fallback) → provider with an 8 s timeout. Rate limited per `X-Install-Id` / source IP.
 
+use std::num::NonZeroUsize;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -28,6 +29,7 @@ const FALLBACK_LANG: &str = "en";
 pub struct WeatherDeps {
     pub provider: Arc<dyn WeatherProvider>,
     pub cache_ttl: Duration,
+    pub cache_max_entries: NonZeroUsize,
     pub upstream_timeout: Duration,
     pub limiter: RateLimiter,
 }
@@ -44,7 +46,7 @@ struct WeatherState {
 pub fn router(deps: WeatherDeps) -> Router {
     let state = WeatherState {
         provider: deps.provider,
-        cache: Arc::new(WeatherCache::new(deps.cache_ttl)),
+        cache: Arc::new(WeatherCache::new(deps.cache_ttl).with_max_entries(deps.cache_max_entries)),
         upstream_timeout: deps.upstream_timeout,
     };
     Router::new()

@@ -31,9 +31,17 @@ type AddLocationScreenProps = {
   // ISO region of the device locale; that country is listed first.
   deviceCountry?: string | null;
   topInset?: number;
+  // Only when opened from the S4 search field (design-spec S4).
+  autoFocusSearch?: boolean;
 };
 
-export function AddLocationScreen({ onBack, onLocationAdded, deviceCountry, topInset = 0 }: AddLocationScreenProps) {
+export function AddLocationScreen({
+  onBack,
+  onLocationAdded,
+  deviceCountry,
+  topInset = 0,
+  autoFocusSearch = false,
+}: AddLocationScreenProps) {
   const theme = useTheme();
   const { t, i18n } = useTranslation('addLocation');
   const lang = toSupportedLang(i18n.language);
@@ -61,7 +69,9 @@ export function AddLocationScreen({ onBack, onLocationAdded, deviceCountry, topI
     <View style={frameStyle}>
       <ScreenHeader title={t('title')} onBack={onBack} />
       <View style={contentStyle}>
-        <SearchField placeholder={t('searchPlaceholder')} clearLabel={t('clearSearch')} onDebouncedChange={setQuery} />
+        <SearchField placeholder={t('searchPlaceholder')} clearLabel={t('clearSearch')} onDebouncedChange={setQuery}
+          autoFocus={autoFocusSearch}
+        />
         {searching ? (
           <CityResults load={searchCities} arg={query} lang={lang} showCountry query={query} onAdd={addCity} />
         ) : (

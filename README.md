@@ -24,7 +24,7 @@
 
 - Rust stable (xem `rust-toolchain.toml`, cần `clippy`, `rustfmt`)
 - Node + pnpm 10 (`apps/mobile/.npmrc` dùng `node-linker=hoisted`)
-- Android SDK / emulator để chạy app (dev build, không dùng Expo Go)
+- Android SDK / emulator để chạy app bằng dev build; hoặc Expo Go (SDK 58) trên máy thật, dùng được tới trước Layer 7 — xem `apps/mobile/README.md`
 - `curl`, `unzip` để tải dữ liệu GeoNames
 
 ## Backend (`crates/api`)

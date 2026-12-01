@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { StyleSheet, Text } from 'react-native';
+import { Modal, ScrollView, StyleSheet, Text } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import i18n from '@/i18n';
@@ -9,6 +9,13 @@ import { darkTheme, lightTheme, type Theme } from '@/theme/tokens';
 import { OptionSheet } from './OptionSheet';
 import { SegmentedControl } from './SegmentedControl';
 import { SettingRow } from './SettingRow';
+
+// G14 (error-memory 2026-11-30): react-native exposes Modal/ScrollView through lazy getters, so the
+// first test that renders them would require (and, on a cold transform cache such as a fresh worktree,
+// Babel-compile) their module graph inside its timed body: ~2.5 s idle, past the 15 s timeout when
+// several jest runs share the CPU. Touching them at module load moves that one-time cost out of the
+// per-test budget (module load is not timed).
+expect([Modal, ScrollView]).not.toContain(undefined);
 
 const THEMES: [string, Theme][] = [
   ['dark', darkTheme],

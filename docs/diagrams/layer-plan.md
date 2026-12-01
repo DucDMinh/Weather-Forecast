@@ -71,7 +71,7 @@ ID lane-task: `L{layer}-{lane}{k}`, ví dụ `L7-A1`; file tương ứng ở b�
 
 | Layer | Lane A | Lane B | Dependency | Tiêu chí layer done | OQ gate |
 |---|---|---|---|---|---|
-| **L14** | **L14-A1** Audit key/secret R-70 + Privacy Policy (cũ L15-T01). File: `docs/legal/PRIVACY_POLICY.md`, `docs/RELEASE_CHECKLIST.md` (A sở hữu cả file, gồm mục §11.11). AC "grep AAB/APK không có key" chạy ở bước tích hợp trên AAB của B1 (A sở hữu AC).<br>**L14-A2** Store listing 9 ngôn ngữ (cũ L15-T03). File: `docs/store-listing/*.md` ×9 | **L14-B1** Cấu hình release: AAB ký upload key, Adjust production, gỡ test device (cũ L15-T02). File: `app.config.ts`, `eas.json`. AC "tick đủ §11.11 trong RELEASE_CHECKLIST" do **B tick ở bước tích hợp** sau khi merge A1 (trong layer chỉ A sửa file này). | L13 (đủ tính năng); L5 (bản dịch, cho A2) | AAB build đúng bundle ID, không còn test device, Adjust production; grep AAB sạch key; Privacy có mục FCM token + toạ độ làm tròn; checklist R-70 và §11.11 tick đủ; store listing có người bản ngữ/user duyệt. Rồi sang DevOps (`.agent/devops.md`) và ⏸ duyệt deploy production | **OQ#1, #2, #3, #6** (+OQ#5) |
+| **L14** | **L14-A1** Audit key/secret R-70 + Privacy Policy (cũ L15-T01). File: `docs/legal/PRIVACY_POLICY.md`, `docs/RELEASE_CHECKLIST.md` (A sở hữu cả file, gồm mục §11.11). AC "grep AAB/APK không có key" chạy ở bước tích hợp trên AAB của B1 (A sở hữu AC).<br>**L14-A2** Store listing 9 ngôn ngữ (cũ L15-T03). File: `docs/store-listing/*.md` ×9 | **L14-B1** Cấu hình release: AAB ký upload key, Adjust production, gỡ test device (cũ L15-T02). File: `app.config.ts`, `eas.json`. AC "tick đủ §11.11 trong RELEASE_CHECKLIST" do **B tick ở bước tích hợp** sau khi merge A1 (trong layer chỉ A sửa file này).<br>**L14-B2** IP client thật sau reverse proxy (trusted proxy / `X-Forwarded-For`) + gom IPv6 /64 cho trần IP (follow-up reviewer L4-T04, decision #39, thêm 2026-12-01). File: `ratelimit.rs`, `config.rs`, `tests/ratelimit.rs`, `docs/API_SPEC.md`, `crates/api/README.md`. Gate **OQ#2**. | L13 (đủ tính năng); L5 (bản dịch, cho A2) | AAB build đúng bundle ID, không còn test device, Adjust production; grep AAB sạch key; Privacy có mục FCM token + toạ độ làm tròn; checklist R-70 và §11.11 tick đủ; store listing có người bản ngữ/user duyệt. Rồi sang DevOps (`.agent/devops.md`) và ⏸ duyệt deploy production | **OQ#1, #2, #3, #6** (+OQ#5) |
 
 ### 2b. Lane-task → file
 
@@ -87,7 +87,7 @@ ID lane-task: `L{layer}-{lane}{k}`, ví dụ `L7-A1`; file tương ứng ở b�
 | 11 | A1 `layer-11-task-01` | B1 `layer-11-task-02` · B2 `layer-11-task-03` |
 | 12 | A1 `layer-12-task-01` · A2 `layer-12-task-02` | B1 `layer-12-task-03` |
 | 13 | A1 `layer-13-task-01` | B1 `layer-13-task-02` |
-| 14 | A1 `layer-14-task-01` · A2 `layer-14-task-02` | B1 `layer-14-task-03` |
+| 14 | A1 `layer-14-task-01` · A2 `layer-14-task-02` | B1 `layer-14-task-03` · B2 `layer-14-task-04` |
 
 Mỗi task file có mục `## Lane` và `## Mapped from` (task cũ).
 
@@ -144,14 +144,14 @@ Quy tắc: trong 1 layer, mỗi file dưới đây chỉ **một lane** được
 | File / nhóm file | Layer (lane) được sửa |
 |---|---|
 | `crates/api/Cargo.toml`, `Cargo.lock` | **L6 (A) duy nhất**, khai báo trước mọi crate Phase 4/5 |
-| `crates/api/src/config.rs` | L4 (A), L5 (A), L6 (A), L8 (A), L11 (B: env FCM) |
+| `crates/api/src/config.rs` | L4 (A), L5 (A), L6 (A), L8 (A), L11 (B: env FCM), L14 (B: env proxy tin cậy) |
 | `crates/api/src/lib.rs` (mount router) | L6 (A) |
 | `crates/api/src/main.rs` | L13 (A) |
 | `crates/api/src/weather/mod.rs`, `cache.rs`, `routes.rs` | L4 (A), L5 (A) |
 | `crates/api/src/me.rs` | L6 (A: stub), L7 (A), L8 (A, chỉ khi OQ#9 = re-query) |
 | Migration | `0001` L6 (A) · `0002` L7 (A) · `0003` L12 (A), **luôn chỉ lane A, đánh số tuần tự** |
-| `docs/API_SPEC.md` | L4 (A), L7 (A), L8 (A), L12 (A) |
-| `crates/api/README.md` | L4 (A, chỉ L4-A2) |
+| `docs/API_SPEC.md` | L4 (A), L7 (A), L8 (A), L12 (A), L14 (B) |
+| `crates/api/README.md` | L4 (A, chỉ L4-A2), L14 (B) |
 | `.github/workflows/ci.yml` | L6 (A) |
 | `apps/mobile/package.json`, `pnpm-lock.yaml` | **L7 (B) duy nhất** |
 | `apps/mobile/app.config.ts` | L7 (B), L14 (B) |

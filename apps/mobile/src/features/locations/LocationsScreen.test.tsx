@@ -6,6 +6,7 @@ import i18n from '@/i18n';
 import { refreshGpsLocation } from '@/locations/gps';
 import { GPS_LOCATION_ID, LOCATIONS_STORAGE_KEY, locationKey, useLocationsStore, type GpsFix } from '@/locations/store';
 import { ThemeProvider } from '@/theme/ThemeProvider';
+import { darkTheme } from '@/theme/tokens';
 import rainFixture from '@/weather/__fixtures__/rain.json';
 import { useWeatherStore, weatherKey, type WeatherEntry } from '@/weather/store';
 import type { WeatherResponse } from '@/weather/types';
@@ -110,13 +111,13 @@ describe('LocationsScreen (S4, R-22)', () => {
     expect(useLocationsStore.getState().selectedId).toBe(GPS_LOCATION_ID);
   });
 
-  it('opens add-location from the search entry and the FAB', async () => {
+  it('opens add-location from the search entry (search box focused) and the FAB (not focused)', async () => {
     seed({ saved: [HANOI] });
     await renderScreen();
 
     await fireEvent.press(screen.getByRole('button', { name: 'Search for a city' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Add location' }));
-    expect(mockPush).toHaveBeenNthCalledWith(1, '/add-location');
+    expect(mockPush).toHaveBeenNthCalledWith(1, { pathname: '/add-location', params: { focus: '1' } });
     expect(mockPush).toHaveBeenNthCalledWith(2, '/add-location');
   });
 });
@@ -143,6 +144,10 @@ describe('LocationsScreen edit mode (S4a)', () => {
     await renderScreen();
 
     await fireEvent.press(screen.getByRole('button', { name: 'Edit list' }));
+    // S4a: the delete icon is drawn in status.danger.
+    // lucide draws `color` as the svg stroke.
+    const [deleteIcon] = screen.getByRole('button', { name: 'Delete Hanoi' }).children;
+    expect(typeof deleteIcon === 'object' ? deleteIcon.props.stroke : null).toBe(darkTheme.colors.status.danger);
     await fireEvent.press(screen.getByRole('button', { name: 'Delete Hanoi' }));
     expect(useLocationsStore.getState().saved).toEqual([SAIGON]);
     expect(screen.getByText('Deleted Hanoi')).toBeTruthy();

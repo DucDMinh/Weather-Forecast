@@ -68,10 +68,21 @@ describe('AqiGauge (R-21, design-spec §4.17)', () => {
     expect(screen.getByTestId('aqi-pollutant-bar-no2')).toHaveStyle({ backgroundColor: darkTheme.colors.aqi[1].fg });
     expect(
       screen.getByLabelText(
-        'Chất lượng không khí 4 trên 5, Kém. PM2.5 62 microgam trên mét khối. PM10 88 microgam trên mét khối. ' +
-          'O₃ 23 microgam trên mét khối. NO₂ 39 microgam trên mét khối',
+        'Chất lượng không khí 4 trên 5, Kém. bụi mịn PM 2.5 62 microgam trên mét khối. bụi PM 10 88 microgam trên mét khối. ' +
+          'ô dôn 23 microgam trên mét khối. nitơ điôxít 39 microgam trên mét khối',
       ),
     ).toBeOnTheScreen();
+  });
+
+  it('TalkBack reads pollutant names as words in English too, never the subscript symbols (G9)', async () => {
+    await i18n.changeLanguage('en');
+    try {
+      await renderDark(<AqiGauge air={{ aqi: 2, o3: 23, no2: 39 }} />);
+      const summary = screen.getByLabelText(/ozone 23 micrograms per cubic metre. nitrogen dioxide 39 micrograms per cubic metre$/);
+      expect(summary.props.accessibilityLabel).not.toMatch(/[₀-₉]/);
+    } finally {
+      await i18n.changeLanguage('vi');
+    }
   });
 
   it('drops a missing pollutant cell instead of showing "--"', async () => {

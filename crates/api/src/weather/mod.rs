@@ -17,7 +17,8 @@ pub fn router(config: &Config) -> anyhow::Result<Router> {
     Ok(routes::router(routes::WeatherDeps {
         provider: provider::provider_from_env(config.weather_provider)?,
         cache_ttl: config.cache_ttl,
+        cache_max_entries: config.cache_max_entries,
         upstream_timeout: routes::UPSTREAM_TIMEOUT,
-        limiter: RateLimiter::default(),
+        limiter: RateLimiter::default().with_ip_limit(config.rate_limit_ip_per_min.get()),
     }))
 }

@@ -23,9 +23,11 @@ jest.mock('@/api/geo', () => ({
 }));
 
 const mockRouter = { back: jest.fn(), replace: jest.fn(), canGoBack: jest.fn(() => true) };
+let mockSearchParams: { focus?: string } = {};
 jest.mock('expo-router', () => ({
   Stack: { Screen: () => null },
   useRouter: () => mockRouter,
+  useLocalSearchParams: () => mockSearchParams,
 }));
 jest.mock('expo-localization', () => ({
   getLocales: () => [{ languageTag: 'vi-VN', regionCode: 'VN' }],
@@ -40,10 +42,15 @@ const HO_CHI_MINH: City = { name: 'Ho Chi Minh City', country: 'VN', lat: 10.823
 
 const onLocationAdded = jest.fn();
 
-function renderScreen() {
+function renderScreen(autoFocusSearch?: boolean) {
   return render(
     <ThemeProvider mode="dark">
-      <AddLocationScreen onBack={jest.fn()} onLocationAdded={onLocationAdded} deviceCountry="VN" />
+      <AddLocationScreen
+        onBack={jest.fn()}
+        onLocationAdded={onLocationAdded}
+        deviceCountry="VN"
+        autoFocusSearch={autoFocusSearch}
+      />
     </ThemeProvider>,
   );
 }
@@ -54,6 +61,7 @@ async function typeSearch(text: string) {
 
 beforeEach(async () => {
   jest.clearAllMocks();
+  mockSearchParams = {};
   useLocationsStore.setState({ saved: [], selectedId: null, lastGps: null, gpsDenied: false });
   jest.mocked(getCountries).mockResolvedValue(['JP', 'VN', 'DE']);
   jest.mocked(getCities).mockResolvedValue([]);
@@ -91,6 +99,16 @@ describe('countryName (R-22: 9 languages)', () => {
 });
 
 describe('AddLocationScreen search', () => {
+  it('does not focus the search box by default (opened from Home, Onboarding, the FAB)', async () => {
+    await renderScreen();
+    expect(screen.getByLabelText('Tìm thành phố').props.autoFocus).toBe(false);
+  });
+
+  it('focuses the search box when opened from the S4 search field', async () => {
+    await renderScreen(true);
+    expect(screen.getByLabelText('Tìm thành phố').props.autoFocus).toBe(true);
+  });
+
   it('searches after the 300 ms debounce and adds + selects the picked city', async () => {
     jest.useFakeTimers();
     jest.mocked(searchCities).mockResolvedValue([HAI_PHONG, HANOI]);
@@ -230,6 +248,25 @@ describe('AddLocationScreen Country → City', () => {
 });
 
 describe('add-location route', () => {
+  it('focuses the search box only for the focus=1 param set by the S4 search field', async () => {
+    mockSearchParams = { focus: '1' };
+    const { unmount } = await render(
+      <ThemeProvider mode="dark">
+        <AddLocationRoute />
+      </ThemeProvider>,
+    );
+    expect(screen.getByLabelText('Tìm thành phố').props.autoFocus).toBe(true);
+    await unmount();
+
+    mockSearchParams = {};
+    await render(
+      <ThemeProvider mode="dark">
+        <AddLocationRoute />
+      </ThemeProvider>,
+    );
+    expect(screen.getByLabelText('Tìm thành phố').props.autoFocus).toBe(false);
+  });
+
   it('goes back to the opener (e.g. Onboarding) after adding a city', async () => {
     jest.mocked(getCities).mockResolvedValue([HANOI]);
     await render(

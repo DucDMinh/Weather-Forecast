@@ -57,6 +57,12 @@
       "o3": "O₃",
       "no2": "NO₂"
     },
+    "pollutantSpoken": {
+      "pm2_5": "bụi mịn PM 2.5",
+      "pm10": "bụi PM 10",
+      "o3": "ô dôn",
+      "no2": "nitơ điôxít"
+    },
     "pollutantA11y": "{{name}} {{value}} microgam trên mét khối"
   }
 }

@@ -2,7 +2,7 @@
 // (with a 5 s undo) and reorders with up/down buttons (ĐX §8: simplest accessible option, no drag).
 import { useRouter } from 'expo-router';
 import { ChevronDown, ChevronUp, LocateFixed, MapPin, Pencil, Plus, Search, Trash2 } from 'lucide-react-native';
-import { useEffect, useRef, useState, type MutableRefObject } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -13,7 +13,6 @@ import {
   selectHomeLocations,
   selectNeedsLocation,
   useLocationsStore,
-  type SavedLocation,
 } from '@/locations/store';
 import { useTheme } from '@/theme/ThemeProvider';
 import { Card } from '@/ui/Card';
@@ -21,13 +20,10 @@ import { IconButton } from '@/ui/IconButton';
 import { PillButton } from '@/ui/PillButton';
 import { ScreenHeader } from '@/ui/ScreenHeader';
 import { StateView } from '@/ui/StateView';
-import { useWeatherStore, weatherKey } from '@/weather/store';
-
 import { GpsPromptCard, LocationCard } from './LocationCard';
+import { useUndoableDelete, type DeletedLocation } from './useUndoableDelete';
 
-export const UNDO_WINDOW_MS = 5_000;
-
-type DeletedLocation = { location: SavedLocation; index: number };
+export { UNDO_WINDOW_MS } from './useUndoableDelete';
 
 // The prompt/Settings decision uses this call's own result, never the store: an older overlapping
 // refresh may have written a different state (residual R2-2).
@@ -39,64 +35,6 @@ export async function enableGps(): Promise<void> {
     } catch {
       // No settings screen could be opened: the GPS card simply stays as it is.
     }
-  }
-}
-
-function deleteSavedLocation(index: number): DeletedLocation | null {
-  const location = useLocationsStore.getState().saved[index];
-  if (location === undefined) return null;
-  useLocationsStore.getState().removeLocation(location.id);
-  return { location, index };
-}
-
-// The cache is keyed by weatherKey (not the locations id, F9) and may be shared with the GPS fix
-// or another saved entry at the same rounded point; only drop it when nothing else uses it.
-function forgetUnusedWeather(location: SavedLocation): void {
-  const { saved, lastGps } = useLocationsStore.getState();
-  const key = weatherKey(location);
-  const stillUsed = saved.some((other) => weatherKey(other) === key) || (lastGps !== null && weatherKey(lastGps) === key);
-  if (!stillUsed) useWeatherStore.getState().forget(location);
-}
-
-// A deletion becomes final (its cache is dropped) when the undo window ends, another delete
-// replaces it, or the screen closes — so an undo, even offline, keeps the cached weather.
-function finalizePending(pending: MutableRefObject<DeletedLocation | null>): void {
-  if (pending.current) forgetUnusedWeather(pending.current.location);
-  pending.current = null;
-}
-
-function useUndoableDelete() {
-  const pending = useRef<DeletedLocation | null>(null);
-  const [deleted, setDeleted] = useState<DeletedLocation | null>(null);
-
-  useEffect(() => () => finalizePending(pending), []);
-  useEffect(() => {
-    if (deleted === null) return undefined;
-    const timer = setTimeout(() => {
-      finalizePending(pending);
-      setDeleted(null);
-    }, UNDO_WINDOW_MS);
-    return () => clearTimeout(timer);
-  }, [deleted]);
-
-  const remove = (index: number) => {
-    finalizePending(pending);
-    pending.current = deleteSavedLocation(index);
-    setDeleted(pending.current);
-  };
-  const undo = () => {
-    if (pending.current) restoreLocation(pending.current);
-    pending.current = null;
-    setDeleted(null);
-  };
-  return { deleted, remove, undo };
-}
-
-// Undo puts the location back at its old position.
-function restoreLocation({ location, index }: DeletedLocation): void {
-  const store = useLocationsStore.getState();
-  if (store.addLocation(location)) {
-    store.moveLocation(useLocationsStore.getState().saved.length - 1, index);
   }
 }
 
@@ -115,6 +53,8 @@ export function LocationsScreen() {
     router.back();
   };
   const addLocation = () => router.push('/add-location');
+  // design-spec S4: tapping the search field opens S5 with the search box already focused.
+  const searchCity = () => router.push({ pathname: '/add-location', params: { focus: '1' } });
 
   return (
     <SafeAreaView style={[styles.fill, { backgroundColor: theme.colors.bg.app }]} edges={['top', 'bottom', 'left', 'right']}>
@@ -127,7 +67,7 @@ export function LocationsScreen() {
         <NoLocationState onAdd={addLocation} />
       ) : (
         <ScrollView contentContainerStyle={[styles.content, { gap: theme.space.md }]}>
-          <SearchEntry onPress={addLocation} />
+          <SearchEntry onPress={searchCity} />
           <GpsSection onSelect={select} />
           <SavedList editing={isEditing} onSelect={select} onDelete={remove} />
         </ScrollView>
@@ -246,7 +186,12 @@ function EditControls({ name, index, count, onDelete }: EditControlsProps) {
         onPress={() => move(index + 1)}
         disabled={index === count - 1}
       />
-      <IconButton icon={Trash2} accessibilityLabel={t('locations:deleteLocation', { name })} onPress={onDelete} />
+      <IconButton
+        icon={Trash2}
+        accessibilityLabel={t('locations:deleteLocation', { name })}
+        onPress={onDelete}
+        tone="danger"
+      />
     </View>
   );
 }

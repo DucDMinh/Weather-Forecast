@@ -42,7 +42,7 @@ Ký hiệu nguồn của từng quy tắc:
 | `invalid_params` | 400 | Query thiếu / sai kiểu / ngoài phạm vi |
 | `purchase_invalid` | 400 | Token mua không hợp lệ (`POST /v1/billing/verify`, Phase 4 — R-07) |
 | `not_found` | 404 | Tài nguyên không tồn tại (vd mã quốc gia không có trong dữ liệu) |
-| `rate_limited` | 429 | Vượt rate limit theo `X-Install-Id` trên `/v1/weather` (R-04) |
+| `rate_limited` | 429 | Vượt rate limit theo `X-Install-Id` hoặc trần theo IP nguồn trên `/v1/weather` (R-04, §3.3) |
 | `upstream_unavailable` | 503 | OWM lỗi/timeout và **không có cache** (R-03) |
 | `quota_exceeded` | 503 | OWM hết quota và **không có cache** (R-03) |
 
@@ -89,6 +89,7 @@ Backend gọi OWM với `units=metric`.
 - **Key cache** = (`lat` làm tròn 2 số lẻ, `lon` làm tròn 2 số lẻ, `lang` app sau fallback). Làm tròn 2 số lẻ ≈ 1,1 km.
 - Backend gọi OWM bằng **toạ độ đã làm tròn** (để nội dung cache khớp key) **[contract]**; response trả `lat`/`lon` đã làm tròn.
 - **TTL** = env `WEATHER_CACHE_TTL_SECS` (mặc định 600 s).
+- **Trần số key cache** = env `WEATHER_CACHE_MAX_ENTRIES` (mặc định 5000, phải ≥ 1) **[plan, layer-4-task-04]**. As-built: khi đầy và cần thêm key mới → bỏ mọi key **không được request trong 1 TTL** trước, còn đầy thì bỏ key ít dùng gần đây nhất (LRU). "Hết hạn" tính theo lần request gần nhất, không theo tuổi dữ liệu → key nóng đang phục vụ `stale: true` khi upstream lỗi vẫn được giữ. Key đang có fetch dở dang không bị bỏ (giữ single-flight) → map có thể vượt trần tạm thời đúng bằng số fetch đang chạy.
 - Request đồng thời cùng key → chỉ 1 lần gọi OWM (single-flight, layer-1-task-02). AC R-03: 2 request cùng key trong TTL → 1 lần gọi OWM.
 - **Timeout upstream: 8 s** (mỗi lần gọi One Call / Air Pollution).
   As-built (layer-2-task-01): route bọc **toàn bộ** lần gọi provider bằng timeout 8 s (`routes::UPSTREAM_TIMEOUT`), bên trong closure của cache → quá hạn = `upstream_unavailable` hoặc phục vụ bản cũ `stale: true` như mọi lỗi upstream khác. Timeout riêng từng call One Call / Air Pollution chốt ở provider OWM (layer-5-task-01).
@@ -112,6 +113,9 @@ Bảng quyết định:
 - ~60 request/phút cho mỗi `X-Install-Id`, **chỉ** trên `/v1/weather`. Vượt → 429 `rate_limited`. Install khác không bị ảnh hưởng.
 - `/healthz` và `/v1/geo/*` không bị rate limit **[plan, layer-2-task-01]**.
 - As-built (layer-2-task-01): limiter gắn bằng `route_layer` chỉ trên route `/v1/weather` → mọi request khớp route đều bị đếm, **kể cả** request trả 400 `invalid_params`; path không tồn tại không bị đếm. Thiếu `X-Install-Id` → đếm theo IP nguồn (`ConnectInfo`, `main.rs` serve bằng `into_make_service_with_connect_info`).
+- **Trần theo IP nguồn** **[plan, layer-4-task-04, decision #20]**: ngoài bucket theo install id, **mọi** request `/v1/weather` có IP nguồn (`ConnectInfo`) — kể cả có `X-Install-Id` — đều đếm vào bucket chung của IP đó; trần = env `RATE_LIMIT_IP_PER_MIN` (mặc định 300 request/phút, phải ≥ 1; rộng để nhiều máy sau cùng NAT nhà mạng không bị chặn oan). Cùng 1 IP xoay nhiều install id → vượt trần → 429 `rate_limited` (cùng envelope, không có `Retry-After`); IP khác không bị ảnh hưởng. Request bị từ chối **không** được đếm và không tạo bucket mới. Không có `ConnectInfo` → không áp trần IP.
+- **Caveat triển khai** [as-built]: trần IP dùng địa chỉ TCP peer (`ConnectInfo`). Chạy sau reverse proxy / load balancer thì mọi client chung 1 IP (của proxy) → trần IP thành giới hạn chung cho toàn bộ người dùng. Cần thêm trusted-proxy / `X-Forwarded-For` trước khi deploy sau proxy — **chưa làm** trong layer-4-task-04 (không tin XFF khi chưa biết proxy, tránh client giả IP).
+- Map bucket dọn các bucket hết cửa sổ tối đa 1 lần mỗi cửa sổ (khi có request) → bộ nhớ giới hạn theo số client của ~2 cửa sổ gần nhất.
 
 ### 3.4 Đơn vị (metric — app tự convert khi render theo Cài đặt R-23)
 
@@ -420,7 +424,7 @@ Ví dụ biến thể (chỉ khác các field ghi dưới đây):
 | Tình huống | HTTP | `code` |
 |---|---|---|
 | `lat`/`lon` thiếu, không phải số, ngoài phạm vi | 400 | `invalid_params` |
-| Vượt rate limit theo `X-Install-Id` | 429 | `rate_limited` |
+| Vượt rate limit theo `X-Install-Id` hoặc trần theo IP nguồn (§3.3) | 429 | `rate_limited` |
 | OWM lỗi/timeout, không có cache | 503 | `upstream_unavailable` |
 | OWM hết quota, không có cache | 503 | `quota_exceeded` |
 

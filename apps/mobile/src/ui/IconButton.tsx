@@ -16,6 +16,8 @@ type IconButtonProps = {
   iconSize?: number;
   // On weather gradients (S2, S8, S9) icons use onWeather.icon instead of text.primary.
   onWeather?: boolean;
+  // Destructive actions (S4a delete) use status.danger; ignored when onWeather is set.
+  tone?: 'default' | 'danger';
   disabled?: boolean;
   // R-43: this button must never trigger an interstitial. Only declared here; the ads gate
   // (Phase 3) reads it when it wraps button presses.
@@ -29,13 +31,18 @@ export function IconButton({
   onPress,
   iconSize,
   onWeather = false,
+  tone = 'default',
   disabled = false,
   testID,
 }: IconButtonProps) {
   const theme = useTheme();
   const size = theme.layout.headerButton;
   const shape = { width: size, height: size, borderRadius: size / 2 };
-  const color = onWeather ? theme.colors.onWeather.icon : theme.colors.text.primary;
+  const color = onWeather
+    ? theme.colors.onWeather.icon
+    : tone === 'danger'
+      ? theme.colors.status.danger
+      : theme.colors.text.primary;
 
   return (
     <Pressable
