@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { getLocales, type Locale } from 'expo-localization';
 import type { ComponentProps } from 'react';
 import { BackHandler, StyleSheet } from 'react-native';
 
@@ -17,9 +18,15 @@ import { OnboardingScreen } from './OnboardingScreen';
 jest.mock('@react-native-async-storage/async-storage', () =>
   jest.requireActual('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );
-// pt-BR: "Auto" must name the resolver's pick (Português), not the UI language (en fallback for pt).
-jest.mock('expo-localization', () => ({ getLocales: () => [{ languageTag: 'pt-BR', regionCode: 'BR' }] }));
+// Default device locale is an unsupported tag, so the UI stays en and resolves to en. A supported
+// pt-BR case is set per test (see "step 1") to check that Auto shows the resolver's pick in pt copy.
+jest.mock('expo-localization', () => ({
+  getLocales: jest.fn(() => [{ languageTag: 'fr-FR', regionCode: 'FR' }]),
+}));
 jest.mock('@/locations/gps', () => ({ refreshGpsLocation: jest.fn() }));
+// Keeps the factory's default locale as the single source; the factory itself must stay inline
+// (hoisting: a top-level const would be in its TDZ when i18n reads the locale during import).
+const defaultGetLocales = jest.mocked(getLocales).getMockImplementation();
 const mockRouter = { push: jest.fn(), replace: jest.fn() };
 jest.mock('expo-router', () => ({ Stack: { Screen: () => null }, useRouter: () => mockRouter, useIsFocused: () => true }));
 jest.mock('react-native-safe-area-context', () => ({
@@ -97,6 +104,7 @@ beforeEach(async () => {
   useSettingsStore.setState(useSettingsStore.getInitialState(), true);
   useLocationsStore.setState(useLocationsStore.getInitialState(), true);
   mockedRefreshGps.mockReset();
+  jest.mocked(getLocales).mockImplementation(defaultGetLocales);
   mockRouter.push.mockClear();
   mockRouter.replace.mockClear();
   await i18n.changeLanguage('en');
@@ -110,12 +118,20 @@ describe('step 1: language (R-20, R-23)', () => {
   it('lists "Auto (<resolved language>)" first and pre-selects it', async () => {
     await renderOnboarding();
     const auto = screen.getByTestId('onboarding-language-auto');
-    expect(auto).toHaveTextContent('Auto (Português)');
+    expect(auto).toHaveTextContent('Auto (English)');
     expect(isChecked('onboarding-language-auto')).toBe(true);
     expect(screen.getAllByRole('radio')[0]).toBe(auto);
     expect(screen.getAllByRole('radio')).toHaveLength(10);
     expect(screen.getByText('Tiếng Việt')).toBeTruthy();
     expect(screen.getByText('हिन्दी')).toBeTruthy();
+  });
+
+  it('names Auto in the UI language when the device is pt-BR (resolver pick Português)', async () => {
+    jest.mocked(getLocales).mockReturnValue([{ languageTag: 'pt-BR' } as Locale]);
+    await renderOnboarding();
+    const auto = screen.getByTestId('onboarding-language-auto');
+    expect(auto).toHaveTextContent('Automático (Português)');
+    expect(isChecked('onboarding-language-auto')).toBe(true);
   });
 
   it('saves a fixed language code and switches the screen to it in place', async () => {
@@ -255,7 +271,7 @@ describe('route /onboarding (app/onboarding.tsx)', () => {
     await act(async () => {
       useLocationsStore.getState().addLocation(HANOI);
     });
-    // The route reads the region from expo-localization (mocked BR here) → °C pre-selected.
+    // The route reads the region from expo-localization (mocked FR here) → °C pre-selected.
     expect(isChecked('onboarding-temperature-C')).toBe(true);
     await fireEvent.press(screen.getByTestId('onboarding-start'));
 

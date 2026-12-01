@@ -1,0 +1,17 @@
+{
+  "sunrise": "Nascer do sol",
+  "sunset": "Pôr do sol",
+  "moonrise": "Nascer da Lua",
+  "moonset": "Pôr da Lua",
+  "noSunToday": "Sem nascer ou pôr do sol hoje",
+  "moonPhase": {
+    "newMoon": "Lua nova",
+    "waxingCrescent": "Lua crescente",
+    "firstQuarter": "Quarto crescente",
+    "waxingGibbous": "Crescente gibosa",
+    "fullMoon": "Lua cheia",
+    "waningGibbous": "Minguante gibosa",
+    "lastQuarter": "Quarto minguante",
+    "waningCrescent": "Lua minguante"
+  }
+}
