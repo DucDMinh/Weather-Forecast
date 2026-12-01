@@ -96,9 +96,9 @@
 | [layer-5/task-01](../tasks/weather-app/layer-5-task-01.md) | OWM provider thật (One Call 3.0 + Air Pollution song song, timeout 8 s) | ✅ | STRICT PASS (round 2) | 2026-12-01 |
 | [layer-5/task-02](../tasks/weather-app/layer-5-task-02.md) | G8: số thập phân theo locale ngôn ngữ app (vi "4,2 km", en "4.2 km") | ✅ | STRICT PASS (round 2) | 2026-12-01 |
 | [layer-5/task-03](../tasks/weather-app/layer-5-task-03.md) | i18n: dịch đủ pt, es (mọi namespace demo) | ✅ | NORMAL PASS (round 1) | 2026-12-01 |
-| [layer-5/task-04](../tasks/weather-app/layer-5-task-04.md) | i18n: dịch đủ id, hi, zh (mọi namespace demo) | ✅ | NORMAL PASS (round 1) | 2026-12-01 |
+| [layer-5/task-04](../tasks/weather-app/layer-5-task-04.md) | i18n: dịch đủ id, hi, zh (mọi namespace demo) | ✅ | STRICT PASS (round 1) | 2026-12-01 |
 | [layer-5/task-05](../tasks/weather-app/layer-5-task-05.md) | i18n: dịch đủ ru, ja (mọi namespace demo) | ✅ | NORMAL PASS (round 1) | 2026-12-01 |
-| [layer-5/task-06](../tasks/weather-app/layer-5-task-06.md) | Không ghi đè dữ liệu đã lưu khi lần đọc storage lỗi (m6) + tách AddLocationScreen ≤ 300 dòng | ✅ | STRICT PASS (round 1) | 2026-12-01 |
+| [layer-5/task-06](../tasks/weather-app/layer-5-task-06.md) | Không ghi đè dữ liệu đã lưu khi lần đọc storage lỗi (m6) + tách AddLocationScreen ≤ 300 dòng | ✅ | STRICT PASS (round 2) | 2026-12-01 |
 | [layer-5/task-07](../tasks/weather-app/layer-5-task-07.md) | i18n: chuẩn hoá bản dịch es về es-ES (decision #44) | ✅ | NORMAL PASS (round 2) | 2026-12-01 |
 
 ## Layer 6 — ⏳ chưa làm
