@@ -3,8 +3,8 @@
 > **File tự sinh — đừng sửa tay.** Nguồn: `.context/progress.json` (sự thật về trạng thái) + `tasks/weather-app/` + `docs/diagrams/layer-plan.md`.
 > Sinh lại: `node scripts/gen-progress.mjs`. Quy ước cập nhật tiến độ: xem `README.md` § Tiến độ.
 
-- **Task xong:** 44/76
-- **Layer đang mở:** 5 / 14 (layer 0–14)
+- **Task xong:** 44/78
+- **Layer đang mở:** 6 / 14 (layer 0–14)
 - Mỗi layer kết thúc bằng checkpoint duyệt; layer N+1 chỉ bắt đầu khi layer N xong + được duyệt.
 
 ## Tổng quan layer
@@ -16,8 +16,8 @@
 | 2 |  | ✅ xong |
 | 3 |  | ✅ xong |
 | 4 |  | ✅ xong |
-| 5 |  | ✅ xong ← đang mở |
-| 6 |  | ⏳ chưa làm |
+| 5 |  | ✅ xong |
+| 6 |  | ⏳ chưa làm ← đang mở |
 | 7 |  | ⏳ chưa làm |
 | 8 |  | ⏳ chưa làm |
 | 9 |  | ⏳ chưa làm |
@@ -110,6 +110,8 @@
 | [layer-6/task-03](../tasks/weather-app/layer-6-task-03.md) | Interstitial policy + ads-user tap-gate policy (logic thuần) | ⏳ |  |  |
 | [layer-6/task-04](../tasks/weather-app/layer-6-task-04.md) | Banner policy (logic thuần) | ⏳ |  |  |
 | [layer-6/task-05](../tasks/weather-app/layer-6-task-05.md) | External-activity tracker | ⏳ |  |  |
+| [layer-6/task-06](../tasks/weather-app/layer-6-task-06.md) | Hardening storage trước release (dọn key corrupt, chống treo cổng khởi động, giới hạn đọc lại) | ⏳ |  |  |
+| [layer-6/task-08](../tasks/weather-app/layer-6-task-08.md) | Parity test khoá đủ 9 ngôn ngữ complete | ⏳ |  |  |
 
 ## Layer 7 — ⏳ chưa làm
 
