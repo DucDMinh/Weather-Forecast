@@ -48,8 +48,11 @@ regen_progress() {
   node scripts/gen-progress.mjs >/dev/null || die "gen-progress lỗi"
   if [ -n "$(git status --porcelain -- docs/PROGRESS.md)" ]; then
     git add docs/PROGRESS.md
-    git commit -q -m "chore(progress): sinh lại docs/PROGRESS.md từ .context/progress.json"
-    echo "• đã cập nhật docs/PROGRESS.md"
+    # Chỉ khác xuống dòng (LF vs CRLF) → index không đổi → bỏ qua, tránh `git commit` lỗi "nothing to commit".
+    if ! git diff --cached --quiet -- docs/PROGRESS.md; then
+      git commit -q -m "chore(progress): sinh lại docs/PROGRESS.md từ .context/progress.json"
+      echo "• đã cập nhật docs/PROGRESS.md"
+    fi
   fi
 }
 
