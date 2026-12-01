@@ -315,3 +315,18 @@
 - **Ref:** `SPECIFICATIONS.md` R-07 + §9, `docs/API_SPEC.md` (`/v1/me`), `tasks/weather-app/layer-7-task-01.md`, `tasks/weather-app/layer-7-task-02.md`
 
 - **Bổ sung 2026-12-01 (L7 phase validation G-3):** TTL re-query Play = env `PLAY_REQUERY_TTL_SECS`, mặc định 21600 giây (6 giờ). Play lỗi/timeout khi re-query → `/v1/me` trả dữ liệu DB hiện có. Ngữ nghĩa `superseded_by` = chuỗi token Play (`linkedPurchaseToken`); chuyển install theo OQ#8 = cập nhật `install_id` trên cùng bản ghi.
+
+### Decision 53: Tên app + Android package (OQ#1)
+- **Date:** 2026-12-01 (user chốt)
+- **Decision:** Tên trên Play Store: "Live Weather, Rain & AQI" (24/30 ký tự). Nhãn dưới icon (`name` trong app config): "Live Weather", vì launcher cắt khoảng 12 ký tự. Android package / `applicationId`: `app.liveweather.android` (thay `com.example.weather`; không đổi được sau khi phát hành). Giá trị MAX/Adjust/sub ID dùng chung lấy từ `docs/MONETIZATION_PLAYBOOK.md` §1.2, đưa vào `apps/mobile/.env.local` (git-ignored), không hard-code. `google-services.json` là giá trị riêng của từng package: user tạo app Firebase cho `app.liveweather.android`.
+- **Ref:** `SPECIFICATIONS.md` §0 + §9 mục 1, `tasks/weather-app/layer-7-task-03.md`, `apps/mobile/app.config.ts`
+
+### Decision 54: Nối native SDK ở L8/L9 bằng config plugin cục bộ, không sửa package.json
+- **Date:** 2026-12-01 (session chính tự chốt theo uỷ quyền; xuất phát từ review STRICT L7-B1 MINOR-3)
+- **Decision:** MAX mediation adapter (Gradle deps + Maven repo Pangle/Mintegral), Adjust, react-native-iap và cài đặt Gradle cần thêm đều đặt trong config plugin cục bộ ở `apps/mobile/plugins/` (dùng `@expo/config-plugins` có sẵn: `withProjectBuildGradle`, `withAppBuildGradle`, `withAndroidManifest`), theo mẫu `with-admob-app-id.js`. KHÔNG thêm `expo-build-properties` hay dependency mới sau L7 (giữ luật đóng băng `package.json`/lockfile). Nếu thật sự phải thêm dependency thì làm qua change request riêng. App-open unit ID được khai trong env nhưng không dùng (playbook không có định dạng app-open).
+- **Ref:** `tasks/weather-app/layer-7-task-03.md`, `.context/review-reports/build-weather-app-layer-7-task-03-round-1-review.md`, `apps/mobile/plugins/`
+
+### Decision 55: Đóng Layer 7 — hoãn dev build trên máy, phân quyền app.config.ts ở L8/L9, crate timezone cho L12
+- **Date:** 2026-12-01 (session chính tự chốt theo uỷ quyền; từ phase validation L7 lane B G-1/G-3/G-4)
+- **Decision:** (1) G-1: gate "dev build Android chạy với package mới" của L7 **hoãn** tới trước khi dispatch L8 lane B (L8-B1 ads cần dev build). Muộn nhất là tại đó phải cold-start dev build trên máy thật, chưa cần `google-services.json`. Nếu lib native (MAX/Adjust/RNFB/iap) không tương thích RN 0.88 → change request (luật đóng băng). Lý do hoãn: chưa có máy/Android build trong session; `expo prebuild` đã PASS. (2) G-3: ở L8 chỉ lane B (L8-B1) sửa `app.config.ts` để đăng ký plugin cục bộ (decision #54). L8-A2 không sửa; plugin billing (nếu cần) do L9 lane A đăng ký. (3) G-4: L12-A2 được thêm `jiff` (bundled tzdb) vào `crates/api/Cargo.toml`. Đây là ngoại lệ đã duyệt của luật đóng băng (mobile `package.json` vẫn đóng băng tuyệt đối).
+- **Ref:** `.context/review-reports/build-weather-app-layer-7b-spec-validation.md`, `docs/diagrams/layer-plan.md` (bảng sở hữu file), `tasks/weather-app/layer-8-task-02.md`, `layer-11-task-02.md`, `layer-12-task-02.md`

@@ -1,96 +1,87 @@
 {
-  "specVersion": "1.3.0",
-  "scopeVersion": 4,
-  "generatedAt": "2026-12-01T22:05:00+07:00",
+  "specVersion": "1.3.1",
+  "scopeVersion": 5,
+  "generatedAt": "2026-12-01T22:58:00+07:00",
   "trigger": "initial-build",
   "workItem": "start/weather-app",
-  "note": "Initial build đang tiếp tục — Layer 7 lane A (layer-7-task-01 migration 0002_billing + installs repo + GET /v1/me + BILLING_REF_SECRET; layer-7-task-02 VIP store + client /v1/me). Spec delta giữa build: R-07 chốt OQ#8 (chuyển token sang install mới) + OQ#9 (re-query Play API, không RTDN), §9 mục 8/9 đã chốt — decision #52 (.context/decisions.md), delta spec/updates/2026-12-01-l7a-oq8-oq9.md. Hai hành vi R-07 này CHƯA build (layer-8-task-01) — không sinh test chạy được cho chúng ở scope này. Thay scope v3 (bug/hourly-now-label-360dp). Tasks: tasks/weather-app/layer-7-task-01.md, tasks/weather-app/layer-7-task-02.md. Review: .context/review-reports/build-weather-app-layer-7-task-01-round-1-review.md (STRICT PASS), .context/review-reports/build-weather-app-layer-7-task-02-round-2-review.md (STRICT PASS). Contract /v1/me as-built: docs/API_SPEC.md.",
+  "note": "Initial build đang tiếp tục — Layer 7 lane B (layer-7-task-03 nền tảng native: package/tên app, cài SDK MAX/Adjust/RNFB/iap/notifications/store-review, Firebase gate theo google-services.json, plugin AdMob App ID, .env.example + src/config/env.ts). Spec delta giữa build: §0 + §9 mục 1 chốt OQ#1 (tên \"Live Weather, Rain & AQI\", nhãn launcher \"Live Weather\", package app.liveweather.android) — decision #53; wiring native L8/L9 qua plugin cục bộ — decision #54 (.context/decisions.md); delta spec/updates/2026-12-01-l7b-oq1-native.md. Không đổi R-xx (PATCH). Thay scope v4 (layer-7 lane A — delta spec/updates/2026-12-01-l7a-oq8-oq9.md); test lane A đã bàn giao ở v4, không liệt kê lại. Task: tasks/weather-app/layer-7-task-03.md. Review: .context/review-reports/build-weather-app-layer-7-task-03-round-1-review.md (STRICT PASS).",
   "specRefs": [
-    "R-06",
-    "R-07",
-    "R-11",
-    "R-44",
-    "R-45"
+    "R-70"
   ],
-  "specRefsChanged": [
-    "R-07"
+  "specRefsChanged": [],
+  "specSections": [
+    "§0 (tên app + Android package)",
+    "§9 mục 1 (OQ#1 đã chốt)"
   ],
   "changed": {
     "files": [
       "SPECIFICATIONS.md",
       ".context/decisions.md",
-      "docs/API_SPEC.md",
-      "Cargo.lock",
-      "crates/api/Cargo.toml",
-      "crates/api/README.md",
-      "crates/api/migrations/0002_billing.sql",
-      "crates/api/src/config.rs",
-      "crates/api/src/installs.rs",
-      "crates/api/src/lib.rs",
-      "crates/api/src/me.rs",
-      "crates/api/tests/common/mod.rs",
-      "crates/api/tests/common/schema.rs",
-      "crates/api/tests/db_migrate.rs",
-      "crates/api/tests/installs_repo.rs",
-      "crates/api/tests/me_api.rs",
-      "apps/mobile/src/api/me.ts",
-      "apps/mobile/src/api/me.test.ts",
-      "apps/mobile/src/premium/vipStore.ts",
-      "apps/mobile/src/premium/vipStore.test.ts"
+      "tasks/weather-app/layer-7-task-03.md",
+      "tasks/weather-app/layer-8-task-03.md",
+      "apps/mobile/app.config.ts",
+      "apps/mobile/plugins/with-admob-app-id.js",
+      "apps/mobile/package.json",
+      "apps/mobile/pnpm-lock.yaml",
+      "apps/mobile/tsconfig.json",
+      "apps/mobile/.env.example",
+      "apps/mobile/src/config/env.ts",
+      "apps/mobile/src/config/env.test.ts"
     ],
     "modules": [
-      "api.migrations.billing",
-      "api.installs",
-      "api.me",
-      "api.config",
-      "mobile.api.me",
-      "mobile.premium.vipStore"
+      "mobile.appConfig",
+      "mobile.plugins.admobAppId",
+      "mobile.config.env",
+      "mobile.dependencies"
     ]
   },
   "impact": {
     "direct": [
-      "api.migrations.billing (R-11): 0002_billing.sql tạo play_subscriptions(token PK, product_id, install_id FK installs, expires_at, will_renew NULL, acknowledged DEFAULT false, superseded_by NULL, last_verified_at DEFAULT now(), created_at, updated_at) + index install_id; billing_events(id, event_key UNIQUE, kind, purchase_token, install_id, created_at) — chỉ CREATE, không DROP/ALTER",
-      "api.installs (R-06): upsert install idempotent; billingRef = hex(HMAC-SHA256(BILLING_REF_SECRET, install_id)), ổn định cho cùng install, khác giữa install và giữa secret",
-      "api.me GET /v1/me (R-06): header X-Install-Id thiếu/sai UUID → 400 invalid_params; 200 { vip: { active, productId?, expiresAt? (unix giây), willRenew? }, billingRef } camelCase; install mới → upsert + vip.active=false, không có productId/expiresAt/willRenew; chọn subscription superseded_by IS NULL có expires_at lớn nhất; active = expires_at > now(); willRenew vắng khi chưa biết",
-      "api.me lỗi hạ tầng (R-06): không cấu hình DATABASE_URL hoặc lỗi DB → 503 upstream_unavailable (envelope R-10)",
-      "api.config (R-70/R-06): BILLING_REF_SECRET bắt buộc chỉ khi DATABASE_URL có giá trị; thiếu/rỗng khi có DB → lỗi khởi động nêu tên biến; không DB (demo fixture) vẫn chạy; Debug redact secret",
-      "mobile.api.me (R-06 client): fetchMe gọi GET /v1/me; 400/503/lỗi mạng/body 200 sai → ApiError; parse tolerant (null optional = vắng, bỏ field lạ — R-10)",
-      "mobile.premium.vipStore (R-45): trạng thái unknown lúc đầu; refresh thành công → vip | non-vip + billingRef; lỗi không bao giờ suy ra non-vip (giữ cache hoặc unknown); setVipFromVerify ghi VIP ngay rồi refetch /v1/me (kết quả refetch là chuẩn); /v1/me bắt đầu trước verify không ghi đè VIP; persist AsyncStorage key weather-vip + rehydrate có kiểm tra key; rehydrate muộn không ghi đè state đã ghi trong phiên",
-      "mobile.premium.vipStore selectors (R-45): selectAdsAllowed — unknown chỉ cho banner onboarding, vip chặn mọi placement kể cả banner onboarding, non-vip cho mọi placement; VIP cache có expiresAt đã qua → selectVipStatus trả unknown"
+      "mobile.appConfig (§0, decision #53): android.package = app.liveweather.android; name (nhãn launcher) = \"Live Weather\"; slug không đổi; tên Play Store \"Live Weather, Rain & AQI\" chỉ là metadata store, không nằm trong code",
+      "mobile.appConfig Firebase gate (R-70, chuẩn bị R-46): có apps/mobile/google-services.json → khai android.googleServicesFile + plugin @react-native-firebase/app|analytics|crashlytics|messaging; không có file → không khai cả hai, expo prebuild vẫn chạy, app không init Firebase",
+      "mobile.plugins.admobAppId (R-70 \"AdMob App ID qua config plugin\", chuẩn bị R-40): prebuild ghi meta-data com.google.android.gms.ads.APPLICATION_ID vào <application> của AndroidManifest",
+      "mobile.appConfig plugins/extra: thêm plugin expo-notifications; extra.applovinSdkKey lấy từ APPLOVIN_SDK_KEY lúc build (không phải EXPO_PUBLIC_*), rỗng khi không đặt",
+      "mobile.config.env (R-70): đọc typed EXPO_PUBLIC_API_URL, EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID, EXPO_PUBLIC_MAX_ANDROID_{BANNER,INTERSTITIAL,REWARDED,NATIVE,MREC,APP_OPEN}_ID, EXPO_PUBLIC_MAX_TEST_DEVICE_IDS (phân tách dấu phẩy, bỏ phần tử rỗng), EXPO_PUBLIC_ADJUST_{APP_TOKEN,PURCHASE_EVENT_TOKEN,ENVIRONMENT} (production|sandbox), EXPO_PUBLIC_SUB_{WEEKLY,YEARLY,MONTHLY}_ID; thiếu/rỗng/chỉ khoảng trắng → undefined (tắt tính năng), không crash; giá trị được trim; APPLOVIN_SDK_KEY đọc qua expo-constants extra",
+      "mobile.dependencies: package.json/lockfile có react-native-applovin-max 9.6.0, react-native-adjust 5.8.2, @react-native-firebase/{app,analytics,crashlytics,messaging} 27.2.0, react-native-iap 17.6.1 + react-native-nitro-modules 0.36.5 (lockfile), expo-notifications ~58.1.10, expo-store-review ~58.0.3, dev @types/node; .env.example chỉ có tên biến, không giá trị thật"
     ],
     "dependents": [
-      "R-44 paywall never-when 'VIP/unknown' và R-45 ads gating: sẽ đọc selectVipStatus/selectAdsAllowed — CHƯA nối (ads modules + paywall ở Layer 8); không sinh test paywall/ads end-to-end ở scope này",
-      "R-07 POST /v1/billing/verify (layer-8-task-01): ghi play_subscriptions/billing_events vào schema 0002, chuyển token sang install mới (OQ#8), re-query Play API trong me.rs (OQ#9) — chưa build"
+      "R-40/R-41/R-42/R-43/R-45 ads (Layer 8): SDK MAX đã cài, AdMob App ID trong manifest; MAX mediation adapters + Maven repo + init MAX CHƯA nối (L8 qua plugin cục bộ, decision #54) — không sinh test ads runtime ở scope này",
+      "R-46 analytics/Crashlytics + Adjust (L8/L9): lib RNFB analytics/crashlytics + react-native-adjust đã cài; chưa khởi tạo, chưa có google-services.json — no-op",
+      "R-50 billing (layer-8-task-02): react-native-iap + nitro-modules đã cài; wrapper chưa build",
+      "R-61 push client (layer-11-task-02): RNFB messaging + expo-notifications đã cài; client chưa build",
+      "R-25 In-App Review: expo-store-review đã cài; chưa nối mục Đánh giá"
     ],
     "regression": [
-      "Backend khởi động: không DATABASE_URL + không BILLING_REF_SECRET vẫn chạy (WEATHER_PROVIDER=fixture); có DATABASE_URL thiếu BILLING_REF_SECRET → lỗi cấu hình rõ ràng; env cũ R-70 (GEONAMES_PATH, WEATHER_PROVIDER, BIND_ADDR, PORT, RATE_LIMIT_IP_PER_MIN, WEATHER_CACHE_MAX_ENTRIES) không đổi",
-      "Route cũ không đổi: /healthz, /v1/weather (rate limit R-04, cache R-03), /v1/geo/*",
-      "CI migration: 0001 → 0002 phải chạy sạch trên DB rỗng bằng sqlx migrate run thật (không chỉ raw_sql test); 0002 áp trên DB đã có 0001 giữ nguyên dữ liệu installs",
-      "Mobile: api client chung (X-Install-Id, envelope lỗi R-10) không đổi hành vi cho weather/geo"
+      "CI mobile: pnpm --dir apps/mobile install --frozen-lockfile pass với lockfile mới (pnpm 10.28.0); typecheck/lint/Jest (39 suites) pass",
+      "Expo Go vẫn chạy app: không import native SDK (MAX/Adjust/RNFB/iap/notifications) ở top-level code app",
+      "R-22: android.blockedPermissions ACCESS_BACKGROUND_LOCATION vẫn có hiệu lực trong manifest prebuild sau khi thêm plugin expo-notifications/Firebase; plugin expo-location giữ cấu hình foreground-only",
+      "extra.apiUrl (EXPO_PUBLIC_API_URL) không đổi — api client weather/geo/me hoạt động như cũ",
+      "Không còn tham chiếu package com.example.weather trong code/backend (chỉ còn trong lịch sử docs/task)",
+      "Không secret nào trong tracked files: apps/mobile/.env.local, google-services.json, docs/MONETIZATION_PLAYBOOK.md git-ignored"
     ]
   },
   "acceptance": [
-    "R-11: migration 0002_billing áp sạch trên schema rỗng và trên DB đã ở 0001 (giữ bản ghi installs); không destructive (chỉ CREATE TABLE/INDEX)",
-    "R-06: install mới → vip.active=false, billingRef có giá trị; JSON chính xác {\"vip\":{\"active\":false},\"billingRef\":\"...\"} (field optional vắng)",
-    "R-06: billingRef ổn định cho cùng install_id, khác giữa install và giữa secret; upsert install idempotent",
-    "R-06: subscription còn hạn → active=true + productId, expiresAt (unix giây), willRenew; subscription hết hạn → active=false, willRenew vắng khi chưa biết",
-    "R-06: subscription có superseded_by bị bỏ qua; nhiều subscription còn sống → lấy expires_at lớn nhất",
-    "R-06: X-Install-Id thiếu hoặc không phải UUID → 400 invalid_params; không DATABASE_URL → 503 upstream_unavailable",
-    "R-70: BILLING_REF_SECRET bắt buộc khi có DATABASE_URL (thiếu/rỗng → lỗi khởi động), không bắt buộc khi không có DB; secret không bị log/Debug",
-    "R-45: VIP store bắt đầu unknown; unknown → không ads trừ banner onboarding; vip → không ads nào; non-vip → mọi placement",
-    "R-45: setVipFromVerify → VIP ngay (trước khi /v1/me resolve) rồi refetch; refetch non-vip là chuẩn; /v1/me khởi chạy trước verify không undo VIP",
-    "R-45/R-06 client: lỗi /v1/me (400/503/mạng/body sai) giữ VIP/non-vip đã cache hoặc ở unknown — không bao giờ thành non-vip từ lỗi",
-    "R-45: persist + rehydrate (weather-vip); dữ liệu persist rác/sai kiểu → bỏ key hoặc về unknown; rehydrate muộn không ghi đè state đã ghi trong phiên"
+    "§0/decision #53: expo prebuild --platform android → manifest applicationId/namespace app.liveweather.android, android:label = \"Live Weather\"",
+    "R-70: manifest prebuild có meta-data com.google.android.gms.ads.APPLICATION_ID (AdMob App ID qua config plugin)",
+    "R-70: không có google-services.json → expo config không có googleServicesFile và không có plugin @react-native-firebase/*, prebuild PASS; có file → cả hai xuất hiện",
+    "R-70: env.ts — biến có giá trị → đọc đúng (đã trim); thiếu/rỗng/khoảng trắng → undefined, không throw; EXPO_PUBLIC_MAX_TEST_DEVICE_IDS tách theo dấu phẩy bỏ phần tử rỗng; EXPO_PUBLIC_ADJUST_ENVIRONMENT chỉ nhận production|sandbox; APPLOVIN_SDK_KEY đọc từ extra",
+    "R-70: .env.example khai đủ tên biến app (không giá trị thật); grep tracked files không có giá trị từ .env.local do task này thêm",
+    "pnpm install --frozen-lockfile + typecheck + lint + Jest pass"
   ],
   "knownLimitations": [
-    "R-07 OQ#8 (chuyển token sang install mới) và OQ#9 (re-query Play API khi /v1/me gặp bản ghi hết hạn/last_verified_at quá hạn) mới chốt ở spec — CHƯA build (layer-8-task-01). /v1/me hiện chỉ đọc DB, không gọi Play. Test template không sinh test chạy được cho 2 hành vi này ở scope v4.",
-    "R-11 AC 'sqlx migrate run sạch trên DB rỗng' chưa chạy bằng sqlx CLI thật (CLI không có local) — thay bằng test raw_sql 0001→0002 trong schema riêng. CI cần chạy sqlx migrate run trên DB sạch.",
-    "DB test (TEST_DATABASE_URL) public schema đã có bảng 0001+0002 áp bằng raw SQL, KHÔNG có bản ghi _sqlx_migrations → sqlx migrate run trên DB này sẽ lỗi 'relation already exists'; cần reset DB test trước khi dùng sqlx migrate.",
-    "VIP store chưa nối UI/ads/paywall (Layer 8): selectAdsAllowed/selectVipStatus chưa có consumer; refresh() không tự chạy khi khởi động app (caller L8 gọi); không dedupe refresh in-flight (response về sau ghi đè).",
-    "Review MINOR chuyển sang layer-8-task-01: F1 billingRef tính lại từ secret hiện tại vs installs.billing_ref lưu lúc tạo (lệch nếu rotate BILLING_REF_SECRET); F9 play_subscriptions.updated_at không có trigger; F3 /v1/me upsert install cho mọi UUID, không rate limit (R-04 chỉ /v1/weather); F4 chưa có test 'có pool nhưng DB lỗi → 503'.",
-    "Review task-02 round-2 MINOR: setVipFromVerify trước khi hydrate xong làm mất billingRef đã cache (đến lần refetch kế tiếp); test waitForHydration chưa chứng minh await là cần thiết.",
-    "/v1/me chưa đối chiếu end-to-end app ↔ backend thật (client test dùng HTTP mock theo contract decision #52).",
-    "Layer-7 lane B (layer-7-task-03) chưa làm — bị chặn bởi OQ#1 (tên app + Android package).",
+    "Crashlytics test crash (AC task-03) HOÃN: chưa có google-services.json cho app.liveweather.android (decision #53) — Firebase/Analytics/Crashlytics/Messaging no-op tới khi user thêm file rồi build lại.",
+    "Chưa chạy dev build trên máy (expo run:android): tương thích RN 0.88 new-arch của applovin-max 9.6, adjust 5.8, RNFB 27, iap 17 + nitro 0.36 chưa chứng minh; cần smoke cold-start khi chưa có google-services.json. Bằng chứng manifest prebuild lấy từ báo cáo builder (reviewer kiểm tĩnh).",
+    "Wiring native CHƯA làm: MAX mediation adapters (Google, Meta, Mintegral, Unity, Liftoff, DT Exchange, Yandex, Bigo, Pangle + Maven repo Pangle/Mintegral), Adjust, react-native-iap — chuyển L8/L9 qua config plugin cục bộ apps/mobile/plugins/ (decision #54), không sửa package.json.",
+    "pnpm \"Ignored build scripts\" (@firebase/util, @parcel/watcher, protobufjs) chưa approve-builds; approve sau sẽ thêm onlyBuiltDependencies (trái luật đóng băng package.json).",
+    "Expo Go chưa chạy thử thực tế sau task này (chỉ suy từ việc không có import native top-level). Push trong Expo Go Android không hỗ trợ — L11 phải import lazy/guard.",
+    "EXPO_PUBLIC_ADJUST_ENVIRONMENT để trống → undefined; L8 phải mặc định sandbox ở dev và kiểm tra production khi build store.",
+    "Review MINOR task-03: tsconfig thêm node types cho toàn bộ app code; env.ts/.env.example khai REWARDED/NATIVE/MREC/APP_OPEN ID (ngoài scope §0, không dùng) và EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID — chưa có trong danh sách Env app R-70 (gap intent doc, cần CR nếu muốn sửa R-70); react-native-nitro-modules khai ^0.36.5 (lockfile pin 0.36.5); giá trị Adjust app token có sẵn trong một số tracked docs từ trước task này (owner cần dọn).",
+    "Kế thừa scope v4 (layer-7 lane A, còn mở): R-07 OQ#8 (chuyển token sang install mới) và OQ#9 (re-query Play API khi /v1/me gặp bản ghi hết hạn/last_verified_at quá hạn) mới chốt ở spec — CHƯA build (layer-8-task-01). /v1/me hiện chỉ đọc DB, không gọi Play. Test template không sinh test chạy được cho 2 hành vi này ở scope v4.",
+    "Kế thừa scope v4 (layer-7 lane A, còn mở): DB test (TEST_DATABASE_URL) public schema đã có bảng 0001+0002 áp bằng raw SQL, KHÔNG có bản ghi _sqlx_migrations → sqlx migrate run trên DB này sẽ lỗi 'relation already exists'; cần reset DB test trước khi dùng sqlx migrate.",
+    "Kế thừa scope v4 (layer-7 lane A, còn mở): VIP store chưa nối UI/ads/paywall (Layer 8): selectAdsAllowed/selectVipStatus chưa có consumer; refresh() không tự chạy khi khởi động app (caller L8 gọi); không dedupe refresh in-flight (response về sau ghi đè).",
+    "Kế thừa scope v4 (layer-7 lane A, còn mở): Review MINOR chuyển sang layer-8-task-01: F1 billingRef tính lại từ secret hiện tại vs installs.billing_ref lưu lúc tạo (lệch nếu rotate BILLING_REF_SECRET); F9 play_subscriptions.updated_at không có trigger; F3 /v1/me upsert install cho mọi UUID, không rate limit (R-04 chỉ /v1/weather); F4 chưa có test 'có pool nhưng DB lỗi → 503'.",
+    "Kế thừa scope v4 (layer-7 lane A, còn mở): Review task-02 round-2 MINOR: setVipFromVerify trước khi hydrate xong làm mất billingRef đã cache (đến lần refetch kế tiếp); test waitForHydration chưa chứng minh await là cần thiết.",
+    "Kế thừa scope v4 (layer-7 lane A, còn mở): /v1/me chưa đối chiếu end-to-end app ↔ backend thật (client test dùng HTTP mock theo contract decision #52).",
     "Kế thừa scope v3 (chưa đổi): CR-007 CHƯA kiểm trên máy (user hoãn device verify 2026-12-01) — 360/411 dp × vi/ru/id × 12h/24h top nhiệt độ 6 cột bằng nhau; test Jest CR-007 mô phỏng textLayout, không layout thật; CR-004 font scale hệ thống > 1.0 chưa kiểm; CR-005 S11 NoLocationView chưa chụp Tối/Sáng trên máy; CR-006 chỉ tài liệu, không có test tự động."
   ],
   "risk": "medium"

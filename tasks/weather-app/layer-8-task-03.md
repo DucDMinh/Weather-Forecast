@@ -54,3 +54,9 @@ R-40, R-47
 
 ## Notes
 - Áp đủ 13 pitfall playbook §11 (R-47) — reviewer đối chiếu checklist.
+
+## Hand-off từ L7-B1 (STRICT review round 1, 2026-12-01)
+- Nối native MAX (mediation adapter Google/Meta/Mintegral/Unity/Liftoff/DT Exchange/Yandex/Bigo/Pangle + Maven repo riêng của Pangle và Mintegral) bằng config plugin cục bộ `apps/mobile/plugins/` theo decision #54, KHÔNG sửa `package.json`.
+- Native SDK (MAX, Adjust) phải import lazy hoặc có guard để Expo Go không crash. Chạy thử dev build cold-start khi chưa có `google-services.json`.
+- `EXPO_PUBLIC_ADJUST_ENVIRONMENT` để trống → mặc định `sandbox` ở dev. Build store phải là `production` (thêm kiểm tra lúc release).
+- (Decision #55) **Trước khi bắt đầu task này**: cold-start dev build (`pnpm dev:client` / `expo run:android`) trên máy thật với package `app.liveweather.android`, chưa có `google-services.json`. Đây là gate L7 bị hoãn. Task này là lane duy nhất ở L8 được sửa `app.config.ts` (đăng ký plugin cục bộ).

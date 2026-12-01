@@ -1,5 +1,5 @@
 ---
-spec_version: 1.3.0
+spec_version: 1.3.1
 updated_at: 2026-12-01
 source: docs/specs/2026-11-28-weather-app-design.md (Approved 2026-11-28 · Amendment 2026-11-29 approved)
 status: greenfield — chưa có code app
@@ -15,7 +15,7 @@ status: greenfield — chưa có code app
 ## 0. Phạm vi & quyết định nền
 
 - Nền tảng: **chỉ Android**, không đăng nhập. App: Expo (SDK mới nhất, TypeScript, expo-dev-client, prebuild + config plugins) ở `apps/mobile/`. Backend: Rust Axum + Postgres ở `crates/api/` (crate `weather-api`). `crates/core`, `crates/tools` = tooling template, giữ nguyên. (design §Approach, §Architecture)
-- Tên app + package `[cần xác nhận]` — tạm `com.example.weather` (OQ#1). Nơi deploy backend `[cần xác nhận]` (OQ#2).
+- Tên app: **"Live Weather, Rain & AQI"** (Play Store; nhãn launcher "Live Weather"), Android package **`app.liveweather.android`** — user chốt 2026-12-01 (OQ#1, decision #53). Nơi deploy backend `[cần xác nhận]` (OQ#2).
 - **Out of scope:** đăng nhập/tài khoản, iOS, desktop, bản đồ thời tiết, currency/GEM, check-in, wheel, rewarded/native/MREC, app-open ad, intro slides, câu hỏi profile, widget màn hình chính, thông báo thường trực, vị trí nền. (design §Out of Scope)
 
 ### 0.1 Quyết định thay thế brainstorm-log (design doc thắng)
@@ -276,4 +276,4 @@ Checklist playbook §11.11; AAB ký upload key; bundle đúng package ID; không
 | 6. Release | R-70, R-72 |
 
 ## 9. Open questions `[cần xác nhận]`
-1. Tên app + Android package (tạm `com.example.weather`) — trước Phase 3 (Firebase/Play Console). 2. Nơi deploy backend — bước DevOps. 3. Đăng ký OWM One Call 3.0 + quota Air Pollution — **chặn Phase 2**. 4. Bản địa hoá tên thành phố. 5. Trial weekly + giá (Play Console). 6. Copy GDPR, URL Privacy Policy / Terms. 7. Điều kiện cảnh báo mưa 1–2h + nội dung tóm tắt hàng ngày (R-09) — trước Phase 5. 8. ~~Xử lý token Play đã gắn install khác~~ — **đã chốt 2026-12-01: chuyển sang install mới** (decision #52). 9. ~~RTDN hay re-query~~ — **đã chốt 2026-12-01: re-query Play API** (decision #52).
+1. ~~Tên app + Android package~~ — **đã chốt 2026-12-01: "Live Weather, Rain & AQI", `app.liveweather.android`** (decision #53); còn chờ app Firebase cho package này (`google-services.json`). 2. Nơi deploy backend — bước DevOps. 3. Đăng ký OWM One Call 3.0 + quota Air Pollution — **chặn Phase 2**. 4. Bản địa hoá tên thành phố. 5. Trial weekly + giá (Play Console). 6. Copy GDPR, URL Privacy Policy / Terms. 7. Điều kiện cảnh báo mưa 1–2h + nội dung tóm tắt hàng ngày (R-09) — trước Phase 5. 8. ~~Xử lý token Play đã gắn install khác~~ — **đã chốt 2026-12-01: chuyển sang install mới** (decision #52). 9. ~~RTDN hay re-query~~ — **đã chốt 2026-12-01: re-query Play API** (decision #52).

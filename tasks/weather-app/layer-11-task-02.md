@@ -20,7 +20,7 @@ R-61
 OQ#7 — **gate: không chặn (user 2026-11-30)**. Vẫn cần **OQ#1** gián tiếp (Firebase app thật, qua layer-7-task-03).
 
 ## Description
-Cài @react-native-firebase/messaging; `push.ts`: xin quyền, lấy token, `PUT /v1/push` (toạ độ vị trí đang chọn làm tròn, tz, lang, kinds, summaryTime), `DELETE /v1/push` — hàm nhận tham số, chưa nối settings.
+`@react-native-firebase/messaging` + `expo-notifications` đã cài ở L7-B1, KHÔNG sửa `package.json`/lockfile; import lazy/guard (Expo Go không hỗ trợ push); `push.ts`: xin quyền, lấy token, `PUT /v1/push` (toạ độ vị trí đang chọn làm tròn, tz, lang, kinds, summaryTime), `DELETE /v1/push` — hàm nhận tham số, chưa nối settings.
 
 ## Dependencies
 - layer-7-task-03 (Firebase app + lib push đã cài)
@@ -30,7 +30,7 @@ Cài @react-native-firebase/messaging; `push.ts`: xin quyền, lấy token, `PUT
 - [ ] Từ chối quyền → không PUT, trả trạng thái để UI hiện hàng "MỞ cài đặt"
 
 ## Verify
-- `pnpm --dir apps/mobile install --frozen-lockfile` (install, vì task đổi package.json/lockfile)
+- `pnpm --dir apps/mobile install --frozen-lockfile` (kiểm tra lockfile không đổi; task KHÔNG được sửa package.json/lockfile)
 - `pnpm --dir apps/mobile typecheck` (web_typecheck)
 - `pnpm --dir apps/mobile lint` (web_lint)
 - `pnpm --dir apps/mobile test` (phần pnpm của test_command)
