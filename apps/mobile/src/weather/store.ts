@@ -75,6 +75,11 @@ const inFlightLoads = new Map<string, InFlightLoad>();
 const latestRequestIds = new Map<string, number>();
 let requestCounter = 0;
 
+function discardRequest(key: string): void {
+  latestRequestIds.delete(key);
+  inFlightLoads.delete(key);
+}
+
 export const useWeatherStore = createSafelyPersistedStore<WeatherState>()(
   (set, get) => ({
     entries: {},
@@ -106,8 +111,7 @@ export const useWeatherStore = createSafelyPersistedStore<WeatherState>()(
     forget: (location) => {
       const key = weatherKey(location);
       // A request still running for this key must not write the entry back when it finishes.
-      latestRequestIds.delete(key);
-      inFlightLoads.delete(key);
+      discardRequest(key);
       set((state) => {
         const { [key]: _removed, ...entries } = state.entries;
         return { entries };
@@ -134,8 +138,21 @@ const cacheReady = Promise.all([
   useWeatherStore.waitForHydration(),
   useLocationsStore.waitForHydration(),
 ]).then(dropOrphanedEntries);
-// Locations read again mid-session (foreground retry): clean up now, as at startup (no-op when nothing is orphaned).
-useLocationsStore.persist.onFinishHydration(dropOrphanedEntries);
+// Either store can be the last to recover on a foreground retry.
+useLocationsStore.persist.onFinishHydration(cleanUpAfterHydration);
+useWeatherStore.persist.onFinishHydration(cleanUpAfterHydration);
+
+function cleanUpAfterHydration(): void {
+  if (lastReadFailed(LOCATIONS_STORAGE_KEY) || lastReadFailed(WEATHER_STORAGE_KEY)) {
+    // A quarantine can become trusted after hydration. Recheck without blocking weather fetches.
+    void Promise.all([
+      useLocationsStore.waitForStorageRecovery(),
+      useWeatherStore.waitForStorageRecovery(),
+    ]).then(dropOrphanedEntries);
+    return;
+  }
+  dropOrphanedEntries();
+}
 
 function needsFetch(cached: CachedWeather | null, lang: SupportedLang): boolean {
   if (cached === null || cached.lang !== lang) {
@@ -224,13 +241,18 @@ function inUseWeatherKeys(): Set<string> {
 function dropOrphanedEntries(): void {
   // A failed locations read hydrates an empty list that says nothing about what the user saved;
   // cleaning up then would wipe the whole offline cache (R-30).
-  if (lastReadFailed(LOCATIONS_STORAGE_KEY)) {
+  if (!useLocationsStore.persist.hasHydrated() || !useWeatherStore.persist.hasHydrated()
+    || lastReadFailed(LOCATIONS_STORAGE_KEY) || lastReadFailed(WEATHER_STORAGE_KEY)) {
     return;
   }
-  const kept = withoutOrphans(useWeatherStore.getState().entries, inUseWeatherKeys());
-  if (kept !== null) {
-    useWeatherStore.setState({ entries: kept });
+  const { entries } = useWeatherStore.getState();
+  const inUse = inUseWeatherKeys();
+  const kept = withoutOrphans(entries, inUse);
+  if (kept === null) return;
+  for (const key of Object.keys(entries)) {
+    if (!inUse.has(key)) discardRequest(key);
   }
+  useWeatherStore.setState({ entries: kept });
 }
 
 function entriesFromCache(cache: Record<string, CachedWeather> | undefined): Record<string, WeatherEntry> {
