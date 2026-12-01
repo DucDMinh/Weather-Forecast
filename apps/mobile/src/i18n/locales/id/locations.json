@@ -1,0 +1,19 @@
+{
+  "title": "Lokasi",
+  "editList": "Edit daftar",
+  "done": "Selesai",
+  "useCurrentLocation": "Gunakan lokasi saat ini",
+  "searchPlaceholder": "Cari kota",
+  "gpsTag": "GPS",
+  "currentLocation": "Lokasi saat ini",
+  "permissionOff": "Izin lokasi nonaktif",
+  "turnOn": "AKTIFKAN",
+  "cardSubtitle": "{{country}} · {{localTime}}",
+  "empty": "Belum ada lokasi tersimpan. Ketuk + untuk menambahkan kota.",
+  "addLocation": "Tambah lokasi",
+  "deleteLocation": "Hapus {{name}}",
+  "deleted": "{{name}} dihapus",
+  "reorderLocation": "Ubah urutan {{name}}",
+  "moveUp": "Pindahkan {{name}} ke atas",
+  "moveDown": "Pindahkan {{name}} ke bawah"
+}

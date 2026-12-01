@@ -1,0 +1,30 @@
+{
+  "rainLine": {
+    "none": "今後60分は雨が降りません",
+    "startsAt": "{{time}}ごろから雨が降る見込みです",
+    "stopsAt": "雨が降っています。{{time}}ごろにやむ見込みです",
+    "continues": "今後60分は雨が続きます"
+  },
+  "minutely": {
+    "axisNow": "現在",
+    "axisMinutes": "+{{minutes}}分",
+    "a11ySummary": "{{start}}から{{end}}まで雨、最も強い雨で{{amount}}"
+  },
+  "hourlyColumnA11y": "{{time}}、{{temp}}、{{condition}}、降水確率{{pop}}",
+  "dailyPrecip": "{{pop}} · {{amount}}",
+  "highLow": "{{high}} / {{low}}",
+  "period": {
+    "am": "午前",
+    "pm": "午後"
+  },
+  "weekdayShort": {
+    "0": "日",
+    "1": "月",
+    "2": "火",
+    "3": "水",
+    "4": "木",
+    "5": "金",
+    "6": "土"
+  },
+  "popChance": "降水確率{{pop}}"
+}

@@ -181,4 +181,32 @@ describe('persistence', () => {
     expect(state().gpsDenied).toBe(false);
     expect(typeof state().addLocation).toBe('function');
   });
+
+  it('preserves saved locations when GPS and location changes follow a failed read', async () => {
+    const saved = [{ id: '35.69,139.69', ...TOKYO }];
+    const disk = JSON.stringify({ state: { saved, selectedId: saved[0].id, lastGps: null }, version: 0 });
+    await AsyncStorage.setItem(LOCATIONS_STORAGE_KEY, disk);
+    const read = jest.spyOn(AsyncStorage, 'getItem').mockRejectedValueOnce(new Error('read failed'));
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      await useLocationsStore.persist.rehydrate();
+      expect(useLocationsStore.persist.hasHydrated()).toBe(true);
+      expect(savedNames()).toEqual([]);
+
+      state().setGpsFix(GPS_FIX);
+      state().addLocation(HANOI);
+      expect(savedNames()).toEqual(['Hanoi']);
+      expect(await AsyncStorage.getItem(LOCATIONS_STORAGE_KEY)).toBe(disk);
+
+      await useLocationsStore.persist.rehydrate();
+      expect(savedNames()).toEqual(['Tokyo']);
+      expect(state().selectedId).toBe(saved[0].id);
+      expect(state().lastGps).toBeNull();
+      state().setGpsFix(GPS_FIX);
+      expect(await readStoredState()).toEqual({ saved, selectedId: saved[0].id, lastGps: GPS_FIX });
+    } finally {
+      read.mockRestore();
+      warn.mockRestore();
+    }
+  });
 });

@@ -176,6 +176,7 @@
 - **Context:** zustand 5.1.0 không set `hasHydrated` khi đọc lỗi → màn trắng vĩnh viễn (reviewer L3-T10 M1).
 - **Decision:** `createSafeJSONStorage`: đọc lỗi (AsyncStorage reject / JSON hỏng) → `console.warn` + coi như không có dữ liệu. **Residual chấp nhận:** lỗi đọc thoáng qua → app mở mặc định, lần ghi đầu (GPS refresh lúc mở app) đè dữ liệu cũ → có thể mất danh sách vị trí. Xử lý sau nếu gặp thực tế.
 - **Ref:** layer-3-task-10, apps/mobile/src/storage/safeJsonStorage.ts
+- **Cập nhật Layer 5 (2026-12-01, task 06):** App vẫn mở khi bộ nhớ đọc lỗi. Chặn ghi và xoá khóa bị lỗi cho tới khi đọc lại và nạp xong dữ liệu. Thử đọc lại khi app trở về foreground. Khi khôi phục, ưu tiên dữ liệu đã lưu nếu trùng dữ liệu trong phiên lỗi. Tạm hoãn giới hạn cache thời tiết khi chưa đọc được danh sách vị trí đã lưu.
 
 ### Decision 29: Helper định dạng dùng chung nằm ở `@/weather/format`
 - **Date:** 2026-11-30 (user yêu cầu tại checkpoint wave 2)

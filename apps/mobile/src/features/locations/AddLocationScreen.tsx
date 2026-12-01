@@ -1,10 +1,10 @@
 // S5 (R-22, R-05): add a location by search or by Country → City. The city list is
 // in-screen state, not a pushed route, so one `onLocationAdded` (router.back) always
 // returns to whoever opened S5 (Home, Locations or Onboarding).
-import { ChevronRight, CloudOff, Plus, WifiOff } from 'lucide-react-native';
+import { CloudOff, WifiOff } from 'lucide-react-native';
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
-import { BackHandler, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { BackHandler, FlatList, StyleSheet, Text, View } from 'react-native';
 
 import { ApiError } from '@/api/client';
 import { getCities, getCountries, searchCities, type City } from '@/api/geo';
@@ -19,9 +19,8 @@ import { Skeleton, SkeletonBlock } from '@/ui/Skeleton';
 import { StateView } from '@/ui/StateView';
 
 import { countryName, sortCountryCodes } from './countryNames';
+import { CityRow, CountryRow, LOCATION_RESULT_ROW_HEIGHT } from './LocationResultRows';
 
-const ROW_MIN_HEIGHT = 56;
-const ADD_BUTTON_SIZE = 44;
 const SKELETON_ROWS = 6;
 
 type AddLocationScreenProps = {
@@ -247,7 +246,7 @@ function LoadingRows() {
   return (
     <Skeleton style={{ gap: theme.space.xs }}>
       {Array.from({ length: SKELETON_ROWS }, (_, index) => (
-        <SkeletonBlock key={index} height={ROW_MIN_HEIGHT} radius={theme.radius.input} />
+        <SkeletonBlock key={index} height={LOCATION_RESULT_ROW_HEIGHT} radius={theme.radius.input} />
       ))}
     </Skeleton>
   );
@@ -278,43 +277,9 @@ function ListCard<T>({
   );
 }
 
-function CountryRow({ name, onPress }: { name: string; onPress: () => void }) {
-  const theme = useTheme();
-  return (
-    <Pressable accessibilityRole="button" accessibilityLabel={name} onPress={onPress} style={styles.row}>
-      <Text style={[theme.type.bodyL, styles.rowText, { color: theme.colors.text.primary }]}>{name}</Text>
-      <ChevronRight size={16} color={theme.colors.text.secondary} strokeWidth={theme.icon.strokeWidth} />
-    </Pressable>
-  );
-}
-
-function CityRow({ city, subtitle, onAdd }: { city: City; subtitle?: string; onAdd: () => void }) {
-  const theme = useTheme();
-  const { t } = useTranslation('addLocation');
-  const label = t('addCity', { name: city.name });
-  return (
-    // One focusable element per row for TalkBack: the row is the "Add {name}" button and the
-    // "+" is only its visual affordance (pressing it presses the row).
-    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onAdd} style={styles.row}>
-      <View style={styles.rowText}>
-        <Text style={[theme.type.bodyL, { color: theme.colors.text.primary }]}>{city.name}</Text>
-        {subtitle ? (
-          <Text style={[theme.type.caption, { color: theme.colors.text.secondary }]}>{subtitle}</Text>
-        ) : null}
-      </View>
-      <View importantForAccessibility="no-hide-descendants" style={styles.addButton}>
-        <Plus size={theme.icon.sm} color={theme.colors.accent.sky} strokeWidth={theme.icon.strokeWidth} />
-      </View>
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   content: { flex: 1, paddingTop: 4 },
   listCard: { flexShrink: 1 },
   divider: { height: StyleSheet.hairlineWidth },
-  row: { minHeight: ROW_MIN_HEIGHT, flexDirection: 'row', alignItems: 'center', gap: 12 },
-  rowText: { flex: 1 },
-  addButton: { width: ADD_BUTTON_SIZE, height: ADD_BUTTON_SIZE, alignItems: 'center', justifyContent: 'center' },
 });

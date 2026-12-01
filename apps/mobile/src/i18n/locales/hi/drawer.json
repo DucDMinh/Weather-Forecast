@@ -1,0 +1,9 @@
+{
+  "locations": "स्थान",
+  "removeAds": "विज्ञापन हटाएँ",
+  "yourPlan": "आपका प्लान",
+  "settings": "सेटिंग्स",
+  "rateApp": "ऐप को रेट करें",
+  "share": "शेयर करें",
+  "currentSummary": "{{location}} · {{temp}} {{condition}}"
+}

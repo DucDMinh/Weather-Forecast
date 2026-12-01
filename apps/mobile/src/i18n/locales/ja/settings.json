@@ -1,0 +1,67 @@
+{
+  "title": "設定",
+  "section": {
+    "basics": "基本",
+    "units": "単位",
+    "other": "その他"
+  },
+  "notifications": {
+    "label": "通知",
+    "subtitle": "ステータスバーに通知を表示する",
+    "permissionDenied": "このアプリの通知がオフになっています",
+    "dailySummary": "毎日の天気まとめ",
+    "dailySummarySubtitle": "選択した時刻に朝の天気をお知らせします",
+    "rainAlert": "雨のお知らせ",
+    "rainAlertSubtitle": "今後1-2時間に降る雨",
+    "severeAlert": "気象警報",
+    "severeAlertSubtitle": "公的機関が発表する気象警報"
+  },
+  "autoRefresh": {
+    "label": "自動更新",
+    "subtitle": "アプリを開いている間と、アプリに戻ったときに更新します",
+    "option": {
+      "off": "オフ",
+      "30m": "30分",
+      "1h": "1時間",
+      "3h": "3時間",
+      "6h": "6時間",
+      "12h": "12時間",
+      "1d": "1日"
+    }
+  },
+  "language": {
+    "label": "言語",
+    "auto": "自動",
+    "autoSubtitle": "自動 · 端末の言語に合わせる（{{name}}）"
+  },
+  "theme": {
+    "label": "外観",
+    "system": "端末の設定に合わせる",
+    "light": "ライト",
+    "dark": "ダーク"
+  },
+  "unitRow": {
+    "temperature": "気温",
+    "timeFormat": "時刻の表示形式",
+    "dateFormat": "日付の表示形式",
+    "precipitation": "降水量",
+    "windSpeed": "風速",
+    "pressure": "気圧",
+    "visibility": "視程"
+  },
+  "other": {
+    "removeAds": "広告を非表示にする",
+    "removeAdsSubtitle": "開発者を支援",
+    "yourPlan": "現在のプラン",
+    "restore": "購入を復元",
+    "restoreSubtitle": "購入済みのプランを復元できます",
+    "restoreButton": "復元する",
+    "restored": "プランを復元しました",
+    "restoreNotFound": "購入済みのプランが見つかりませんでした",
+    "adPrivacy": "広告のプライバシー設定",
+    "adPrivacySubtitle": "GDPR対象地域のみ",
+    "legal": "利用規約とプライバシー",
+    "legalSubtitle": "法的情報"
+  },
+  "version": "バージョン{{version}}"
+}

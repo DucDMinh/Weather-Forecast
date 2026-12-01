@@ -1,0 +1,10 @@
+{
+  "title": "Tambah lokasi",
+  "searchPlaceholder": "Cari kota",
+  "clearSearch": "Hapus pencarian",
+  "countriesHeader": "NEGARA",
+  "addCity": "Tambahkan {{name}}",
+  "noResults": "Tidak ada hasil untuk “{{query}}”. Coba nama lain atau telusuri berdasarkan negara.",
+  "loadFailed": "Daftar tidak dapat dimuat.",
+  "noCities": "Belum ada kota dalam daftar untuk negara ini."
+}

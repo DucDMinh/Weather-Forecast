@@ -58,9 +58,15 @@ describe('applyLanguageSetting / apiLang', () => {
   });
 
   it('sends the picked language to the API even when its copy falls back to en', () => {
-    applyLanguageSetting('ja');
-    expect(apiLang()).toBe('ja');
-    expect(i18n.t('settings:title')).toBe('Settings');
+    const settings = i18n.getResourceBundle('ja', 'settings');
+    i18n.removeResourceBundle('ja', 'settings');
+    try {
+      applyLanguageSetting('ja');
+      expect(apiLang()).toBe('ja');
+      expect(i18n.t('settings:title')).toBe('Settings');
+    } finally {
+      i18n.addResourceBundle('ja', 'settings', settings);
+    }
   });
 
   it('resolves auto from the current device locale on every apply', () => {

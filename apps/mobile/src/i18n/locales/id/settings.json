@@ -1,0 +1,67 @@
+{
+  "title": "Setelan",
+  "section": {
+    "basics": "UMUM",
+    "units": "SATUAN",
+    "other": "LAINNYA"
+  },
+  "notifications": {
+    "label": "Notifikasi",
+    "subtitle": "Tampilkan notifikasi di bilah status",
+    "permissionDenied": "Notifikasi aplikasi ini dinonaktifkan",
+    "dailySummary": "Ringkasan harian",
+    "dailySummarySubtitle": "Ringkasan pagi pada waktu pilihan Anda",
+    "rainAlert": "Peringatan hujan",
+    "rainAlertSubtitle": "Hujan dalam 1-2 jam ke depan",
+    "severeAlert": "Peringatan cuaca ekstrem",
+    "severeAlertSubtitle": "Peringatan resmi tentang cuaca buruk"
+  },
+  "autoRefresh": {
+    "label": "Pembaruan otomatis",
+    "subtitle": "Hanya saat aplikasi terbuka atau saat Anda membukanya kembali",
+    "option": {
+      "off": "Nonaktif",
+      "30m": "30 menit",
+      "1h": "1 jam",
+      "3h": "3 jam",
+      "6h": "6 jam",
+      "12h": "12 jam",
+      "1d": "1 hari"
+    }
+  },
+  "language": {
+    "label": "Bahasa",
+    "auto": "Otomatis",
+    "autoSubtitle": "Otomatis · ikuti bahasa perangkat ({{name}})"
+  },
+  "theme": {
+    "label": "Tampilan",
+    "system": "Ikuti sistem",
+    "light": "Terang",
+    "dark": "Gelap"
+  },
+  "unitRow": {
+    "temperature": "Suhu",
+    "timeFormat": "Format waktu",
+    "dateFormat": "Format tanggal",
+    "precipitation": "Presipitasi",
+    "windSpeed": "Kecepatan angin",
+    "pressure": "Tekanan udara",
+    "visibility": "Jarak pandang"
+  },
+  "other": {
+    "removeAds": "Hapus iklan",
+    "removeAdsSubtitle": "Dukung pengembang",
+    "yourPlan": "Paket Anda",
+    "restore": "Pulihkan pembelian",
+    "restoreSubtitle": "Pulihkan paket yang sudah Anda beli",
+    "restoreButton": "PULIHKAN",
+    "restored": "Paket dipulihkan",
+    "restoreNotFound": "Tidak ada paket yang pernah dibeli",
+    "adPrivacy": "Pilihan privasi iklan",
+    "adPrivacySubtitle": "Hanya di wilayah yang menerapkan GDPR",
+    "legal": "Ketentuan dan privasi",
+    "legalSubtitle": "Informasi hukum"
+  },
+  "version": "Versi {{version}}"
+}

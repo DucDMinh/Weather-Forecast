@@ -1,0 +1,5 @@
+{
+  "title": "時間別予報",
+  "cardHeader": "{{date}} · {{time}}",
+  "tabA11y": "{{time}}、{{temp}}、{{condition}}"
+}

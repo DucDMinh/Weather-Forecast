@@ -7,10 +7,13 @@ jest.mock('expo-localization', () => ({
   getLocales: () => [{ languageTag: 'en-US' }],
 }));
 
-function flattenKeys(tree: TranslationTree, prefix = ''): string[] {
-  return Object.entries(tree).flatMap(([key, value]) => {
+function placeholdersByKey(tree: TranslationTree, prefix = ''): [string, string[]][] {
+  return Object.entries(tree).flatMap(([key, value]): [string, string[]][] => {
     const path = prefix ? `${prefix}.${key}` : key;
-    return typeof value === 'string' ? [path] : flattenKeys(value, path);
+    if (typeof value === 'string') {
+      return [[path, (value.match(/\{\{[^{}]+\}\}/g) ?? []).sort()]];
+    }
+    return placeholdersByKey(value, path);
   });
 }
 
@@ -23,8 +26,8 @@ function flattenStrings(tree: TranslationTree): string[] {
 const completeLangs = SUPPORTED_LANGS.filter((lang) => LOCALE_BUNDLES[lang].complete);
 
 describe('i18n parity (R-32)', () => {
-  it('ships en and vi as complete for the demo', () => {
-    expect(completeLangs).toEqual(expect.arrayContaining(['en', 'vi']));
+  it('ships en, vi, id, hi and zh as complete', () => {
+    expect(completeLangs).toEqual(expect.arrayContaining(['en', 'vi', 'id', 'hi', 'zh']));
   });
 
   it('has every namespace in en', () => {
@@ -36,9 +39,9 @@ describe('i18n parity (R-32)', () => {
       expect(Object.keys(LOCALE_BUNDLES[lang].resources).sort()).toEqual([...NAMESPACES].sort());
     });
 
-    it.each([...NAMESPACES])('namespace %s has exactly the en keys', (namespace) => {
-      const enKeys = flattenKeys(LOCALE_BUNDLES.en.resources[namespace] ?? {}).sort();
-      const langKeys = flattenKeys(LOCALE_BUNDLES[lang].resources[namespace] ?? {}).sort();
+    it.each([...NAMESPACES])('namespace %s has the same keys and placeholders as en', (namespace) => {
+      const enKeys = Object.fromEntries(placeholdersByKey(LOCALE_BUNDLES.en.resources[namespace] ?? {}));
+      const langKeys = Object.fromEntries(placeholdersByKey(LOCALE_BUNDLES[lang].resources[namespace] ?? {}));
       expect(langKeys).toEqual(enKeys);
     });
   });
@@ -94,5 +97,6 @@ describe('R-30 offline banner copy (OQ-D8)', () => {
       .filter((text) => /[—–]/.test(text));
     const banners = [i18n.t('home:offline.banner', { lng: lang }), i18n.t('home:updateFailed.banner', { lng: lang })];
     expect(dashed).toEqual(banners);
+    expect(banners).toEqual([expect.stringContaining('—'), expect.stringContaining('—')]);
   });
 });

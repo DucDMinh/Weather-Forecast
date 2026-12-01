@@ -4,7 +4,7 @@
 import { MapPin } from 'lucide-react-native';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { BackHandler, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { BackHandler, Pressable, ScrollView, StyleSheet, Text, View, type TextStyle } from 'react-native';
 
 import { getDeviceLanguage } from '@/i18n';
 import { LANGUAGE_NAMES } from '@/i18n/languages';
@@ -100,11 +100,11 @@ function useBackToPreviousStep(enabled: boolean, goToPreviousStep: () => void) {
   }, [enabled, goToPreviousStep]);
 }
 
-function StepHeading({ title, subtitle }: { title: string; subtitle: string }) {
+function StepHeading({ title, subtitle, titleStyle }: { title: string; subtitle: string; titleStyle?: TextStyle }) {
   const { colors, type } = useTheme();
   return (
     <View style={styles.heading}>
-      <Text accessibilityRole="header" style={[type.headline, { color: colors.text.primary }]}>
+      <Text accessibilityRole="header" style={[type.headline, { color: colors.text.primary }, titleStyle]}>
         {title}
       </Text>
       <Text style={[type.bodyS, { color: colors.text.secondary }]}>{subtitle}</Text>
@@ -127,7 +127,8 @@ function StepLayout({ children, footer }: { children: ReactNode; footer?: ReactN
 // S1: "Auto (<language the resolver picks>)" first and pre-selected, then the 9 endonyms (R-20).
 // Only the setting is saved; the root useAppLanguage applies it, so this screen re-renders in place (#26).
 function LanguageStep({ onContinue }: { onContinue: () => void }) {
-  const { t } = useTranslation('onboarding');
+  const { t, i18n } = useTranslation('onboarding');
+  const isHindi = i18n.resolvedLanguage === 'hi';
   const language = useSettingsStore((state) => state.language);
   const setLanguage = useSettingsStore((state) => state.setLanguage);
   const options: { value: LanguageSetting; label: string }[] = [
@@ -137,9 +138,21 @@ function LanguageStep({ onContinue }: { onContinue: () => void }) {
 
   return (
     <StepLayout
-      footer={<PillButton label={t('continue')} onPress={onContinue} noInterstitial testID="onboarding-continue" />}
+      footer={(
+        <PillButton
+          label={t('continue')}
+          labelStyle={isHindi ? styles.hindiCtaLabel : undefined}
+          onPress={onContinue}
+          noInterstitial
+          testID="onboarding-continue"
+        />
+      )}
     >
-      <StepHeading title={t('language.title')} subtitle={t('language.subtitle')} />
+      <StepHeading
+        title={t('language.title')}
+        subtitle={t('language.subtitle')}
+        titleStyle={isHindi ? styles.hindiHeading : undefined}
+      />
       <Card padding="list">
         <View accessibilityRole="radiogroup" accessibilityLabel={t('language.title')}>
           {options.map((option, index) => (
@@ -297,6 +310,8 @@ function UnitsStep({ deviceRegion, onFinish }: UnitsStepProps) {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   heading: { gap: 6 },
+  hindiHeading: { lineHeight: 36 },
+  hindiCtaLabel: { lineHeight: 23 },
   stepLayout: { flex: 1 },
   body: { flex: 1 },
   bodyContent: { gap: 18, paddingBottom: 18 },

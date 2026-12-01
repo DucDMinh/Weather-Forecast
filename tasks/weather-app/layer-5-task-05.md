@@ -74,6 +74,7 @@ Dịch toàn bộ namespace demo (14 namespace) sang ru, ja từ bản en, đặ
 - `apps/mobile/src/i18n/locales/ja/drawer.json`
 - `apps/mobile/src/i18n/locales/ja/onboarding.json`
 - `apps/mobile/src/i18n/locales/ja/errors.json`
+- `apps/mobile/src/i18n/resolveLanguage.test.ts` (mô phỏng thiếu bản dịch để kiểm tra fallback)
 
 ## Notes
 - Bản dịch máy cần người bản ngữ soát trước Release (Layer 14) — ghi residual risk.

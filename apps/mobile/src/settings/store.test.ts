@@ -107,4 +107,29 @@ describe('settings store', () => {
 
     expect(useSettingsStore.getState().units).toEqual({ ...DEFAULT_SETTINGS.units, temperature: 'F' });
   });
+
+  it('preserves unreadable JSON until storage recovery restores settings', async () => {
+    const corrupt = '{"state": {corrupt';
+    await AsyncStorage.setItem(SETTINGS_STORAGE_KEY, corrupt);
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      await useSettingsStore.persist.rehydrate();
+      expect(useSettingsStore.persist.hasHydrated()).toBe(true);
+      useSettingsStore.getState().setTheme('light');
+      useSettingsStore.persist.clearStorage();
+      expect(await AsyncStorage.getItem(SETTINGS_STORAGE_KEY)).toBe(corrupt);
+
+      const stored = { ...DEFAULT_PERSISTED_SETTINGS, units: { temperature: 'F' }, theme: 'dark' };
+      await AsyncStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({ state: stored, version: 0 }));
+      await useSettingsStore.persist.rehydrate();
+      expect(useSettingsStore.getState()).toMatchObject({
+        theme: 'dark',
+        units: { ...DEFAULT_SETTINGS.units, temperature: 'F' },
+      });
+      useSettingsStore.getState().setLanguage('ja');
+      expect(await readStoredState()).toMatchObject({ theme: 'dark', language: 'ja' });
+    } finally {
+      warn.mockRestore();
+    }
+  });
 });

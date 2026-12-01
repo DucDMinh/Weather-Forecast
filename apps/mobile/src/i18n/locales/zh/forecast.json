@@ -1,0 +1,30 @@
+{
+  "rainLine": {
+    "none": "未来 60 分钟无雨",
+    "startsAt": "预计 {{time}} 左右开始下雨",
+    "stopsAt": "正在下雨，预计 {{time}} 左右停止",
+    "continues": "未来 60 分钟持续有雨"
+  },
+  "minutely": {
+    "axisNow": "现在",
+    "axisMinutes": "+{{minutes}} 分钟",
+    "a11ySummary": "{{start}} 至 {{end}} 有雨，最大雨强 {{amount}}"
+  },
+  "hourlyColumnA11y": "{{time}}，{{temp}}，{{condition}}，降雨概率 {{pop}}",
+  "dailyPrecip": "{{pop}} · {{amount}}",
+  "highLow": "{{high}} / {{low}}",
+  "period": {
+    "am": "上午",
+    "pm": "下午"
+  },
+  "weekdayShort": {
+    "0": "周日",
+    "1": "周一",
+    "2": "周二",
+    "3": "周三",
+    "4": "周四",
+    "5": "周五",
+    "6": "周六"
+  },
+  "popChance": "降雨概率 {{pop}}"
+}

@@ -1,0 +1,30 @@
+{
+  "rainLine": {
+    "none": "В ближайшие 60 минут дождя не будет",
+    "startsAt": "Дождь начнётся около {{time}}",
+    "stopsAt": "Идёт дождь, закончится около {{time}}",
+    "continues": "Дождь продолжится в ближайшие 60 минут"
+  },
+  "minutely": {
+    "axisNow": "Сейчас",
+    "axisMinutes": "+{{minutes}} мин",
+    "a11ySummary": "Дождь с {{start}} до {{end}}, максимальная интенсивность {{amount}}"
+  },
+  "hourlyColumnA11y": "{{time}}, {{temp}}, {{condition}}, вероятность дождя {{pop}}",
+  "dailyPrecip": "{{pop}} · {{amount}}",
+  "highLow": "{{high}} / {{low}}",
+  "period": {
+    "am": "AM",
+    "pm": "PM"
+  },
+  "weekdayShort": {
+    "0": "Вс",
+    "1": "Пн",
+    "2": "Вт",
+    "3": "Ср",
+    "4": "Чт",
+    "5": "Пт",
+    "6": "Сб"
+  },
+  "popChance": "Вероятность дождя {{pop}}"
+}

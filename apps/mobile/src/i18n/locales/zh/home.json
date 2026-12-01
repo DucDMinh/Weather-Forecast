@@ -1,0 +1,55 @@
+{
+  "openMenu": "打开菜单",
+  "closeMenu": "关闭菜单",
+  "addLocation": "添加地点",
+  "headerDateLine": "{{date}} · {{time}} · 更新于 {{updated}}",
+  "headerA11y": "{{name}}，第 {{index}} 个地点，共 {{total}} 个",
+  "headerDay": "{{date}} {{weekday}}",
+  "weekday": {
+    "sun": "周日",
+    "mon": "周一",
+    "tue": "周二",
+    "wed": "周三",
+    "thu": "周四",
+    "fri": "周五",
+    "sat": "周六"
+  },
+  "section": {
+    "hourly": "逐小时预报",
+    "daily": "每日预报",
+    "airQuality": "空气质量",
+    "details": "详情",
+    "sunMoon": "太阳与月亮",
+    "windPressure": "风与气压"
+  },
+  "hero": {
+    "high": "↑ {{temp}}",
+    "low": "↓ {{temp}}",
+    "feelsLike": "体感 {{temp}}",
+    "highLowA11y": "最高 {{high}}，最低 {{low}}"
+  },
+  "rainRate": "{{value}} {{unit}}/h",
+  "alerts": {
+    "period": "{{sender}} · {{start}} 至 {{end}}",
+    "moreAlerts": "另有 {{count}} 条预警",
+    "timeRange": "{{start}} 至 {{end}}"
+  },
+  "offline": {
+    "banner": "离线 — 更新于 {{time}}",
+    "title": "正在显示最近保存的预报。",
+    "body": "连接网络即可获取最新天气和预警。"
+  },
+  "updateFailed": {
+    "banner": "更新失败 — 数据来自 {{time}}"
+  },
+  "noLocation": {
+    "title": "未选择地点",
+    "body": "定位权限已关闭，你还没有保存任何城市。",
+    "enableTitle": "开启定位权限",
+    "enableBody": "允许应用在使用期间访问位置信息，即可查看当地天气。",
+    "enableCta": "允许访问位置信息",
+    "pickTitle": "也可自行选择城市",
+    "pickBody": "浏览国家和城市，添加你的第一个地点。",
+    "pickCta": "选择城市"
+  }
+}

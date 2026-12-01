@@ -1,0 +1,19 @@
+{
+  "title": "Места",
+  "editList": "Изменить список",
+  "done": "Готово",
+  "useCurrentLocation": "Использовать текущее местоположение",
+  "searchPlaceholder": "Поиск города",
+  "gpsTag": "GPS",
+  "currentLocation": "Текущее местоположение",
+  "permissionOff": "Доступ к геопозиции отключён",
+  "turnOn": "ВКЛЮЧИТЬ",
+  "cardSubtitle": "{{country}} · {{localTime}}",
+  "empty": "Сохранённых мест пока нет. Нажмите +, чтобы добавить город.",
+  "addLocation": "Добавить место",
+  "deleteLocation": "Удалить {{name}}",
+  "deleted": "Место «{{name}}» удалено",
+  "reorderLocation": "Изменить позицию «{{name}}» в списке",
+  "moveUp": "Переместить «{{name}}» выше",
+  "moveDown": "Переместить «{{name}}» ниже"
+}

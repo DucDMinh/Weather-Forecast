@@ -1,0 +1,19 @@
+{
+  "back": "返回",
+  "close": "关闭",
+  "continue": "继续",
+  "done": "完成",
+  "retry": "重试",
+  "undo": "撤销",
+  "more": "更多",
+  "now": "现在",
+  "today": "今天",
+  "on": "开启",
+  "off": "关闭",
+  "view": "查看",
+  "open": "打开",
+  "loadingWeather": "正在加载天气",
+  "updatedAt": "更新于 {{time}}",
+  "version": "版本 {{version}}",
+  "rowHint": "已选择{{value}}。双击可更改。"
+}

@@ -1,0 +1,67 @@
+{
+  "title": "设置",
+  "section": {
+    "basics": "常规",
+    "units": "单位",
+    "other": "其他"
+  },
+  "notifications": {
+    "label": "通知",
+    "subtitle": "在状态栏显示通知",
+    "permissionDenied": "你已关闭此应用的通知",
+    "dailySummary": "每日摘要",
+    "dailySummarySubtitle": "在你选择的时间发送早间天气简报",
+    "rainAlert": "降雨提醒",
+    "rainAlertSubtitle": "未来 1-2 小时内降雨",
+    "severeAlert": "恶劣天气预警",
+    "severeAlertSubtitle": "接收官方发布的恶劣天气预警"
+  },
+  "autoRefresh": {
+    "label": "自动刷新",
+    "subtitle": "仅在应用打开时或返回应用时刷新",
+    "option": {
+      "off": "关闭",
+      "30m": "30 分钟",
+      "1h": "1 小时",
+      "3h": "3 小时",
+      "6h": "6 小时",
+      "12h": "12 小时",
+      "1d": "1 天"
+    }
+  },
+  "language": {
+    "label": "语言",
+    "auto": "自动",
+    "autoSubtitle": "自动 · 跟随设备语言（{{name}}）"
+  },
+  "theme": {
+    "label": "外观",
+    "system": "跟随系统",
+    "light": "浅色",
+    "dark": "深色"
+  },
+  "unitRow": {
+    "temperature": "温度",
+    "timeFormat": "时间格式",
+    "dateFormat": "日期格式",
+    "precipitation": "降水",
+    "windSpeed": "风速",
+    "pressure": "气压",
+    "visibility": "能见度"
+  },
+  "other": {
+    "removeAds": "移除广告",
+    "removeAdsSubtitle": "支持开发者",
+    "yourPlan": "你的套餐",
+    "restore": "恢复购买",
+    "restoreSubtitle": "恢复已购买的套餐",
+    "restoreButton": "恢复",
+    "restored": "套餐已恢复",
+    "restoreNotFound": "未找到已购买的套餐",
+    "adPrivacy": "广告隐私选项",
+    "adPrivacySubtitle": "仅适用于 GDPR 地区",
+    "legal": "条款和隐私",
+    "legalSubtitle": "法律信息"
+  },
+  "version": "版本 {{version}}"
+}

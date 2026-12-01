@@ -1,0 +1,19 @@
+{
+  "title": "地点",
+  "editList": "编辑列表",
+  "done": "完成",
+  "useCurrentLocation": "使用当前位置",
+  "searchPlaceholder": "搜索城市",
+  "gpsTag": "GPS",
+  "currentLocation": "当前位置",
+  "permissionOff": "定位权限已关闭",
+  "turnOn": "开启",
+  "cardSubtitle": "{{country}} · {{localTime}}",
+  "empty": "还没有保存的地点。点按 + 添加城市。",
+  "addLocation": "添加地点",
+  "deleteLocation": "删除{{name}}",
+  "deleted": "已删除{{name}}",
+  "reorderLocation": "调整{{name}}的顺序",
+  "moveUp": "上移{{name}}",
+  "moveDown": "下移{{name}}"
+}

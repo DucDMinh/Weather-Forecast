@@ -1,0 +1,67 @@
+{
+  "title": "सेटिंग्स",
+  "section": {
+    "basics": "सामान्य",
+    "units": "इकाइयाँ",
+    "other": "अन्य"
+  },
+  "notifications": {
+    "label": "सूचनाएँ",
+    "subtitle": "स्टेटस बार में सूचनाएँ दिखाएँ",
+    "permissionDenied": "आपने इस ऐप की सूचनाएँ बंद कर दी हैं",
+    "dailySummary": "दैनिक सारांश",
+    "dailySummarySubtitle": "सुबह अपने चुने हुए समय पर मौसम की जानकारी पाएँ",
+    "rainAlert": "बारिश की सूचना",
+    "rainAlertSubtitle": "अगले 1-2 घंटों में बारिश",
+    "severeAlert": "खराब मौसम की चेतावनी",
+    "severeAlertSubtitle": "खराब मौसम की आधिकारिक चेतावनियाँ"
+  },
+  "autoRefresh": {
+    "label": "अपने आप रीफ़्रेश करें",
+    "subtitle": "सिर्फ़ ऐप खुला होने पर या उसमें वापस आने पर",
+    "option": {
+      "off": "बंद",
+      "30m": "30 मिनट",
+      "1h": "1 घंटा",
+      "3h": "3 घंटे",
+      "6h": "6 घंटे",
+      "12h": "12 घंटे",
+      "1d": "1 दिन"
+    }
+  },
+  "language": {
+    "label": "भाषा",
+    "auto": "अपने आप",
+    "autoSubtitle": "अपने आप · डिवाइस की भाषा ({{name}})"
+  },
+  "theme": {
+    "label": "दिखावट",
+    "system": "सिस्टम के अनुसार",
+    "light": "हल्का",
+    "dark": "गहरा"
+  },
+  "unitRow": {
+    "temperature": "तापमान",
+    "timeFormat": "समय का फ़ॉर्मैट",
+    "dateFormat": "तारीख का फ़ॉर्मैट",
+    "precipitation": "वर्षण",
+    "windSpeed": "हवा की रफ़्तार",
+    "pressure": "वायुदाब",
+    "visibility": "दृश्यता"
+  },
+  "other": {
+    "removeAds": "विज्ञापन हटाएँ",
+    "removeAdsSubtitle": "डेवलपर का समर्थन करें",
+    "yourPlan": "आपका प्लान",
+    "restore": "खरीदारी बहाल करें",
+    "restoreSubtitle": "पहले खरीदा गया प्लान वापस पाएँ",
+    "restoreButton": "बहाल करें",
+    "restored": "प्लान बहाल हो गया",
+    "restoreNotFound": "कोई खरीदा हुआ प्लान नहीं मिला",
+    "adPrivacy": "विज्ञापन की निजता के विकल्प",
+    "adPrivacySubtitle": "सिर्फ़ GDPR वाले क्षेत्रों में",
+    "legal": "शर्तें और निजता",
+    "legalSubtitle": "कानूनी जानकारी"
+  },
+  "version": "वर्शन {{version}}"
+}
