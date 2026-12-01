@@ -54,3 +54,6 @@ R-60 (step 1), R-40, R-41, R-42, R-46
 ## Notes
 - Step 2–3 (billing, paywall) ở Layer 11 (layer-11-task-01); step 4 (thông báo) ở Layer 13 (layer-13-task-02).
 - Replan: `app/(drawer)/_layout.tsx` thêm vào Files (nếu BannerHost gắn ở layout). AC thủ công thiết bị thật vẫn thuộc task này (lane B).
+
+## Hand-off từ Layer 7 (phase validation G-6, 2026-12-01)
+- `useVipStore.refresh()` (`apps/mobile/src/premium/vipStore.ts`) chưa có nơi gọi. Startup sequence phải gọi lúc khởi động và khi app về foreground. Ads/paywall đọc trạng thái qua `selectVipStatus` / `selectAdsAllowed` (không đọc `.status` thô) (R-45).
