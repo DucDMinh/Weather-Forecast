@@ -8,7 +8,7 @@
 
 | ID | Tiêu đề | Loại | Trạng thái | Change file | Tạo | Xong |
 |----|---------|------|-----------|-------------|-----|------|
-| _(chưa có — auto-intake sẽ thêm dòng đầu tiên)_ |
+| CR-001 | Card trăng: hiển thị rõ khi trong ngày trăng không mọc/không lặn | feature (MODIFY) | pending | `spec/changes/2026-12-01-moon-no-rise-display.md` | 2026-12-01 | |
 
 ## Quy tắc tracking
 
