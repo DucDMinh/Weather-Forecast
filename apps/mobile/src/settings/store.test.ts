@@ -108,19 +108,21 @@ describe('settings store', () => {
     expect(useSettingsStore.getState().units).toEqual({ ...DEFAULT_SETTINGS.units, temperature: 'F' });
   });
 
-  it('preserves unreadable JSON until storage recovery restores settings', async () => {
-    const corrupt = '{"state": {corrupt';
-    await AsyncStorage.setItem(SETTINGS_STORAGE_KEY, corrupt);
+  it('keeps the disk value over a session change made while the read was failing', async () => {
+    const stored = { ...DEFAULT_PERSISTED_SETTINGS, units: { temperature: 'F' }, theme: 'dark' };
+    const disk = JSON.stringify({ state: stored, version: 0 });
+    await AsyncStorage.setItem(SETTINGS_STORAGE_KEY, disk);
+    // AsyncStorage.getItem is already a jest.fn: mockRestore() would blank it for later tests, so the
+    // Once-rejection is left to be consumed by the first read instead.
+    jest.spyOn(AsyncStorage, 'getItem').mockRejectedValueOnce(new Error('disk I/O error'));
     const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
     try {
       await useSettingsStore.persist.rehydrate();
       expect(useSettingsStore.persist.hasHydrated()).toBe(true);
       useSettingsStore.getState().setTheme('light');
       useSettingsStore.persist.clearStorage();
-      expect(await AsyncStorage.getItem(SETTINGS_STORAGE_KEY)).toBe(corrupt);
+      expect(await AsyncStorage.getItem(SETTINGS_STORAGE_KEY)).toBe(disk);
 
-      const stored = { ...DEFAULT_PERSISTED_SETTINGS, units: { temperature: 'F' }, theme: 'dark' };
-      await AsyncStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({ state: stored, version: 0 }));
       await useSettingsStore.persist.rehydrate();
       expect(useSettingsStore.getState()).toMatchObject({
         theme: 'dark',
@@ -128,6 +130,30 @@ describe('settings store', () => {
       });
       useSettingsStore.getState().setLanguage('ja');
       expect(await readStoredState()).toMatchObject({ theme: 'dark', language: 'ja' });
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
+  it('keeps a copy of unparseable JSON and lets the next write replace it', async () => {
+    const corrupt = '{"state": {corrupt';
+    await AsyncStorage.setItem(SETTINGS_STORAGE_KEY, corrupt);
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      await useSettingsStore.persist.rehydrate();
+      expect(useSettingsStore.persist.hasHydrated()).toBe(true);
+      expect(useSettingsStore.getState().onboardingDone).toBe(false);
+      await new Promise<void>((resolve) => setImmediate(resolve));
+
+      const keys = (await AsyncStorage.getAllKeys()).filter((key) => key.startsWith(`${SETTINGS_STORAGE_KEY}:corrupt:`));
+      expect(keys).toHaveLength(1);
+      expect(await AsyncStorage.getItem(keys[0])).toBe(corrupt);
+      expect(await readStoredState()).toEqual(DEFAULT_PERSISTED_SETTINGS);
+
+      useSettingsStore.getState().setLanguage('ja');
+      expect(await readStoredState()).toMatchObject({ language: 'ja' });
+      useSettingsStore.persist.clearStorage();
+      expect(await AsyncStorage.getItem(SETTINGS_STORAGE_KEY)).toBeNull();
     } finally {
       warn.mockRestore();
     }

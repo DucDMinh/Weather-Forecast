@@ -124,3 +124,43 @@ it('persists a healthy early mutation using the merged state with stored legacy 
   expect(store.getState()).toEqual({ value: 8, label: 'stored' });
   expect(await AsyncStorage.getItem(key)).toBe(JSON.stringify({ state: { value: 8, label: 'stored' }, version: 0 }));
 });
+
+it('copies unparseable JSON once, rewrites the key, and keeps later writes on disk', async () => {
+  const corrupt = '{"state": {value: 1';
+  await AsyncStorage.setItem(key, corrupt);
+  const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+  const copies = async () => (await AsyncStorage.getAllKeys()).filter((name) => name.startsWith(`${key}:corrupt:`));
+
+  const first = createCounter(key);
+  await first.persist.rehydrate();
+  expect(first.getState().value).toBe(0);
+  await new Promise<void>((resolve) => setImmediate(resolve));
+  expect(await copies()).toHaveLength(1);
+  const [copy] = await copies();
+  expect(await AsyncStorage.getItem(copy)).toBe(corrupt);
+
+  // Next launch: the key was rewritten with valid JSON, so nothing is copied again.
+  const restarted = createCounter(key);
+  await restarted.persist.rehydrate();
+  expect(await copies()).toHaveLength(1);
+
+  restarted.getState().setValue(9);
+  expect(await AsyncStorage.getItem(key)).toBe(JSON.stringify({ state: { value: 9 }, version: 0 }));
+  warn.mockRestore();
+});
+
+it('treats an empty stored string as an empty read: no copy, no warning, writes still work', async () => {
+  await AsyncStorage.setItem(key, '');
+  const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+  const store = createCounter(key);
+  await store.persist.rehydrate();
+
+  expect(store.persist.hasHydrated()).toBe(true);
+  expect(store.getState().value).toBe(0);
+  expect((await AsyncStorage.getAllKeys()).filter((name) => name.startsWith(`${key}:corrupt:`))).toHaveLength(0);
+  expect(warn).not.toHaveBeenCalled();
+
+  store.getState().setValue(4);
+  expect(await AsyncStorage.getItem(key)).toBe(JSON.stringify({ state: { value: 4 }, version: 0 }));
+  warn.mockRestore();
+});
