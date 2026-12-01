@@ -13,6 +13,7 @@ fn test_config(database_url: Option<&str>) -> Config {
         "GEONAMES_PATH" => Some("tests/fixtures/cities_sample.txt".to_owned()),
         "WEATHER_PROVIDER" => Some("fixture".to_owned()),
         "DATABASE_URL" => database_url.map(str::to_owned),
+        "BILLING_REF_SECRET" => Some("test-billing-ref-secret".to_owned()),
         _ => None,
     })
     .expect("fixture config")

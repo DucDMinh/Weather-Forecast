@@ -4,6 +4,7 @@
 //! |--------------------------|----------|-----------|
 //! | `GEONAMES_PATH`          | yes      | —         |
 //! | `DATABASE_URL`           | no       | — (secret, Postgres disabled when absent or blank) |
+//! | `BILLING_REF_SECRET`     | yes if `DATABASE_URL` | — (secret, HMAC key for `billingRef`, R-06) |
 //! | `WEATHER_PROVIDER`       | no       | `fixture` (`fixture` \| `owm`) |
 //! | `OWM_API_KEY`            | yes if `owm` | — (secret, never logged) |
 //! | `WEATHER_CACHE_TTL_SECS` | no       | `600`     |
@@ -65,6 +66,28 @@ impl fmt::Debug for DatabaseUrl {
     }
 }
 
+/// HMAC key deriving `billingRef` from `install_id` (`BILLING_REF_SECRET`, R-06).
+/// `Debug` is redacted; the raw value is only read by `installs::billing_ref`.
+#[derive(Clone, PartialEq, Eq)]
+pub struct BillingRefSecret(String);
+
+impl BillingRefSecret {
+    pub fn new(value: impl Into<String>) -> Self {
+        Self(value.into())
+    }
+
+    /// Raw key for the HMAC only. Never log or format this value.
+    pub(crate) fn expose(&self) -> &str {
+        &self.0
+    }
+}
+
+impl fmt::Debug for BillingRefSecret {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("BillingRefSecret(<redacted>)")
+    }
+}
+
 /// Which upstream serves weather data. `Fixture` lets the demo run without an OWM key.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum WeatherProviderKind {
@@ -83,6 +106,8 @@ pub struct Config {
     pub owm_api_key: Option<OwmApiKey>,
     pub geonames_path: PathBuf,
     pub database_url: Option<DatabaseUrl>,
+    /// Present whenever `database_url` is (checked in `from_lookup`).
+    pub billing_ref_secret: Option<BillingRefSecret>,
 }
 
 #[derive(Debug, PartialEq, Eq, thiserror::Error)]
@@ -114,6 +139,13 @@ impl Config {
             .map(|value| value.trim().to_owned())
             .filter(|value| !value.is_empty())
             .map(DatabaseUrl);
+        let billing_ref_secret = lookup("BILLING_REF_SECRET")
+            .map(|value| value.trim().to_owned())
+            .filter(|value| !value.is_empty())
+            .map(BillingRefSecret::new);
+        if database_url.is_some() && billing_ref_secret.is_none() {
+            return Err(ConfigError::Missing("BILLING_REF_SECRET"));
+        }
 
         let weather_provider = match lookup("WEATHER_PROVIDER").as_deref() {
             None | Some("fixture") => WeatherProviderKind::Fixture,
@@ -158,6 +190,7 @@ impl Config {
             owm_api_key,
             geonames_path,
             database_url,
+            billing_ref_secret,
         })
     }
 }
@@ -278,6 +311,49 @@ mod tests {
         let debug = format!("{config:?}");
         assert!(!debug.contains("super-secret-value"), "{debug}");
         assert!(debug.contains("<redacted>"), "{debug}");
+    }
+
+    #[test]
+    fn billing_ref_secret_is_required_only_when_database_url_is_set() {
+        let without_db = config_from(&[("GEONAMES_PATH", "g")]).unwrap();
+        assert!(without_db.billing_ref_secret.is_none());
+
+        let with_db = config_from(&[
+            ("GEONAMES_PATH", "g"),
+            ("DATABASE_URL", "postgres://localhost/db"),
+            ("BILLING_REF_SECRET", "  secret-value  "),
+        ])
+        .unwrap();
+        assert_eq!(
+            with_db.billing_ref_secret,
+            Some(BillingRefSecret::new("secret-value"))
+        );
+
+        for secret in [None, Some("   ")] {
+            let mut vars = vec![
+                ("GEONAMES_PATH", "g"),
+                ("DATABASE_URL", "postgres://localhost/db"),
+            ];
+            if let Some(value) = secret {
+                vars.push(("BILLING_REF_SECRET", value));
+            }
+            let err = config_from(&vars).unwrap_err();
+            assert_eq!(err, ConfigError::Missing("BILLING_REF_SECRET"));
+            assert!(err.to_string().contains("BILLING_REF_SECRET"));
+        }
+    }
+
+    #[test]
+    fn billing_ref_secret_is_redacted_in_debug_output() {
+        let config = config_from(&[
+            ("GEONAMES_PATH", "g"),
+            ("DATABASE_URL", "postgres://localhost/db"),
+            ("BILLING_REF_SECRET", "super-secret-billing"),
+        ])
+        .unwrap();
+        let debug = format!("{config:?}");
+        assert!(!debug.contains("super-secret-billing"), "{debug}");
+        assert!(debug.contains("BillingRefSecret(<redacted>)"), "{debug}");
     }
 
     #[test]

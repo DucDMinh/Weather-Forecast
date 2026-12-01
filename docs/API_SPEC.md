@@ -43,7 +43,7 @@ Ký hiệu nguồn của từng quy tắc:
 | `purchase_invalid` | 400 | Token mua không hợp lệ (`POST /v1/billing/verify`, Phase 4 — R-07) |
 | `not_found` | 404 | Tài nguyên không tồn tại (vd mã quốc gia không có trong dữ liệu) |
 | `rate_limited` | 429 | Vượt rate limit theo `X-Install-Id` hoặc trần theo IP nguồn trên `/v1/weather` (R-04, §3.3) |
-| `upstream_unavailable` | 503 | OWM lỗi/timeout và **không có cache** (R-03) |
+| `upstream_unavailable` | 503 | OWM lỗi/timeout và **không có cache** (R-03); `GET /v1/me` khi backend không có `DATABASE_URL` hoặc lỗi DB (§4A) |
 | `quota_exceeded` | 503 | OWM hết quota và **không có cache** (R-03) |
 
 - `message`: chuỗi tiếng Anh cho debug/log. **App không hiển thị `message`**; app map `code` → chuỗi i18n (design-spec S10b).
@@ -501,14 +501,45 @@ Số liệu trong ví dụ geo chỉ minh hoạ hình dạng, không phải giá
 
 ---
 
+## 4A. `GET /v1/me` **[spec R-06, R-10; decision #52]**
+
+Trạng thái VIP của install + `billingRef` để app/server đối chiếu. Đã triển khai ở layer-7-task-01 (as-built).
+
+- Header bắt buộc: `X-Install-Id` (UUID, dạng chuẩn `8-4-4-4-12`). Thiếu/sai định dạng → 400 `invalid_params`.
+- Install chưa có trong DB → upsert `installs` rồi trả `vip.active = false`, không có `productId`/`expiresAt`/`willRenew`.
+- Không có `DATABASE_URL` hoặc lỗi DB → 503 `upstream_unavailable`.
+
+Response 200 (camelCase, G6 đã chốt):
+
+```json
+{
+  "vip": { "active": true, "productId": "vip_yearly", "expiresAt": 1798761600, "willRenew": true },
+  "billingRef": "3f9c…64 ký tự hex…"
+}
+```
+
+| Field | Kiểu | Ghi chú |
+|---|---|---|
+| `vip.active` | bool | `true` khi subscription được chọn có `expires_at > now()` |
+| `vip.productId` | string, optional | Vắng khi install chưa có subscription |
+| `vip.expiresAt` | number, optional | Unix **giây** (`expires_at` của subscription được chọn) |
+| `vip.willRenew` | bool, optional | Vắng khi chưa biết (Play chưa trả) |
+| `billingRef` | string | `hex(HMAC-SHA256(BILLING_REF_SECRET, install_id))`, ổn định cho cùng install + secret |
+
+Chọn subscription: bản ghi `play_subscriptions` của install có `superseded_by IS NULL`, `expires_at` lớn nhất. Bản ghi có `superseded_by` (token Play cũ đã được thay bằng token mới qua `linkedPurchaseToken`) bị bỏ qua. Chuyển token sang install mới (OQ#8, decision #52) là `UPDATE install_id` trên chính bản ghi đó (token là khoá chính), không dùng `superseded_by`. Subscription hết hạn vẫn trả `productId`/`expiresAt` với `active = false`.
+
+Nguồn: `crates/api/src/me.rs`, `crates/api/src/installs.rs`, migration `crates/api/migrations/0002_billing.sql`. Test: `crates/api/tests/me_api.rs`, `crates/api/tests/installs_repo.rs` (DB cases cần `TEST_DATABASE_URL`).
+
+Phần gọi Play Developer API để re-query trạng thái (OQ#9) thuộc layer-8-task-01 — `/v1/me` hiện chỉ đọc subscription và ghi upsert `installs`, không gọi Play.
+
 ## 5. Endpoint chưa triển khai (Phase 4/5)
 
 Chỉ ghi điều spec đã nói; task tương ứng sẽ bổ sung schema đầy đủ vào file này.
 
 | Endpoint | Spec | Task bổ sung |
 |---|---|---|
-| `GET /v1/me` | `{ vip: {active, productId, expiresAt, willRenew}, billingRef }`; install mới → `vip.active = false` (R-06) | layer-7-task-01 |
-| `POST /v1/billing/verify` | Verify purchase Play trước acknowledge, trả VIP + `firstPurchase`; token sai → 400 `purchase_invalid` (R-07) | Phase 4 (OQ#8, OQ#9) |
+| `GET /v1/me` | Đã triển khai — xem §4A | layer-7-task-01 (done) |
+| `POST /v1/billing/verify` | Verify purchase Play trước acknowledge, trả VIP + `firstPurchase`; token sai → 400 `purchase_invalid` (R-07) | Phase 4 (decision #52) |
 | `PUT /v1/push`, `DELETE /v1/push` | Đăng ký/huỷ: FCM token, toạ độ làm tròn, timezone, lang, loại bật, giờ tóm tắt (R-08) | layer-12-task-01 |
 
 ---
@@ -617,4 +648,4 @@ Field có trong payload nhưng chưa có UI dùng (giữ cho R-02 "giữ đủ" 
 | G3 | Mapping OWM HTTP 401 → `quota_exceeded` hay `upstream_unavailable` | **Đã chốt** 2026-12-01 (`.context/decisions.md` #42): 401 → 503 `upstream_unavailable`, message cố định, chi tiết chỉ vào log (§3.2) |
 | G4 | `lang` thiếu/ngoài 9 → `en`; thiếu `X-Install-Id` → rate limit theo IP; geo không rate limit | **Đã chốt** 2026-11-29 — `.context/decisions.md` #6, #10 |
 | G5 | Header `Retry-After` cho 429 | Spec không yêu cầu — không có trong contract |
-| G6 | Casing field không thống nhất: weather/geo dùng snake_case (theo OWM), `/v1/me` theo R-06 dùng camelCase (`productId`, `expiresAt`, `willRenew`, `billingRef`) | Chốt ở layer-7-task-01 (giữ camelCase theo R-06 hay đổi qua Change Request) + cập nhật file này |
+| G6 | Casing field không thống nhất: weather/geo dùng snake_case (theo OWM), `/v1/me` dùng camelCase (`productId`, `expiresAt`, `willRenew`, `billingRef`) | **Đã chốt** 2026-12-01 (`.context/decisions.md` #52): giữ camelCase cho `/v1/me`, as-built ở §4A. Weather/geo giữ snake_case |
