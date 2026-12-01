@@ -215,3 +215,26 @@
 - **Decision:** Phần còn lại chia lại thành Layer 4–14 (tổng 15 layer, 0–14). Mỗi layer có 2 lane A/B độc lập, không chung file. Chia theo lát dọc tính năng. Thứ tự: core hoàn chỉnh (L4–L5) → nền móng không chặn OQ (L6) → ads ∥ billing (L7–L11) → push (L11–L13) → release (L14). Lane A: billing/VIP end-to-end + push server + audit/store listing. Lane B: ads/analytics + push client + AAB. Dependency trong cùng layer bị cấm (dispatcher chạy song song mọi task của layer), nên bước phụ thuộc được gộp task hoặc dời layer. Q1: gộp cũ L10-T01 + L11-T01 → layer-7-task-01; mọi native deps → layer-7-task-03; G8 → layer-5-task-02; G6 → layer-10-task-01; G7 → layer-13-task-02. Q2: task chỉ mang gate theo layer (layer-7-task-02, layer-11-task-02/03, layer-12-task-01, layer-12-task-03) chạy trước khi OQ chốt, gate cứng giữ nguyên. Q3: lane bị gate chặn → đóng layer một phần, lane kia đi tiếp. Q4: OQ#9 còn mở, phải chốt trước layer-8-task-01. Q5: sinh lại task file theo số mới (Layer 4 giữ số file 03/04/05). Q6: người cố định theo lane. Q7: không gộp L6 vào L5.
 - **Lưu ý ID:** Ref task trong Decision ≤ 34 dùng số cũ. Theo số mới: G8 (decision #32) ở layer-5-task-02; G7 (decision #33) ở layer-13-task-02. Bảng ánh xạ đầy đủ ở `docs/diagrams/layer-plan.md` §3.
 - **Ref:** `docs/diagrams/layer-plan.md`
+
+### Decision 36: OQ#3 đóng — key OWM One Call 3.0 hoạt động
+- **Date:** 2026-12-01 (user duyệt)
+- **Context:** OQ#3 chặn provider thật (layer-5-task-01). Key ở `.env.local` gốc repo (`OWM_API_KEY`, gitignored) ngày 2026-11-30 trả 401.
+- **Decision:** Thử lại 2026-12-01: One Call 3.0, Air Pollution, Geocoding, `/data/2.5/weather` đều HTTP 200 → OQ#3 đóng về kỹ thuật. Response One Call tại Hà Nội **không có `minutely`** (có `current`, `hourly` 48, `daily` 8; `alerts` vắng khi không có cảnh báo) → provider/normalize ở layer-5-task-01 phải chịu `minutely`/`alerts` vắng. Quota One Call by Call (mặc định 1.000 lượt/ngày miễn phí) user tự kiểm ở trang OWM.
+- **Ref:** layer-5-task-01, SPECIFICATIONS OQ#3
+
+### Decision 37: Mặc định chống lạm dụng backend — 300 request/phút/IP, 5000 entry cache
+- **Date:** 2026-12-01 (user duyệt)
+- **Context:** Decision #20 chọn trần theo IP + cap cache nhưng không nêu số; builder layer-4-task-04 đề xuất.
+- **Decision:** `RATE_LIMIT_IP_PER_MIN` mặc định 300 (5× bucket install id 60/phút, đủ rộng cho NAT nhà mạng), `WEATHER_CACHE_MAX_ENTRIES` mặc định 5000. Cả hai > 0, đổi qua env. Cache đầy → bỏ key không được hỏi trong 1 TTL rồi LRU; không evict slot đang fetch.
+- **Ref:** layer-4-task-04, `docs/API_SPEC.md` §3.2/§3.3
+
+### Decision 38: Chỉ ô tìm ở S4 mở S5 với bàn phím bật sẵn; cache app giới hạn 20 vị trí khi lưu
+- **Date:** 2026-12-01 (user duyệt)
+- **Decision:** Ô tìm ở S4 mở S5 với `focus=1` (khớp design-spec S4). Nút + (FAB) và nút "chọn thành phố" ở S11 mở S5 không focus. Cache thời tiết app: dọn entry mồ côi sau khi weather + locations hydrate xong (bỏ qua khi đọc locations lỗi); lúc persist giữ tối đa 20 entry, không bao giờ bỏ entry của vị trí đã lưu/GPS. Bộ nhớ trong phiên không giới hạn (chỉ cap khi lưu).
+- **Ref:** layer-4-task-05
+
+### Decision 39: Rủi ro reverse proxy / IPv6 của trần IP → task trước deploy
+- **Date:** 2026-12-01 (user duyệt)
+- **Context:** Trần IP dùng địa chỉ TCP peer (`ConnectInfo`). Sau reverse proxy/LB mọi client chung 1 IP → toàn dịch vụ chỉ còn 300 request/phút. IPv6 xoay địa chỉ trong /64 vượt được trần (reviewer L4-T04 MINOR-1/-2).
+- **Decision:** Tạo layer-14-task-04 (lane B, trước DevOps/deploy): IP client từ `X-Forwarded-For` chỉ khi peer thuộc danh sách proxy tin cậy (env), gom IPv6 theo /64. Chưa code tới khi chốt nơi deploy (OQ#2).
+- **Ref:** layer-14-task-04, layer-4-task-04
