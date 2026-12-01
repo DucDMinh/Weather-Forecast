@@ -38,9 +38,12 @@ pub fn app(config: &Config) -> anyhow::Result<Router> {
 /// Builds the server router and connects to Postgres when configured.
 pub async fn app_with_database(config: &Config) -> anyhow::Result<Router> {
     let router = app(config)?;
-    match &config.database_url {
-        Some(url) => Ok(router.layer(Extension(db::connect(url).await?))),
-        None => Ok(router),
+    match (&config.database_url, &config.billing_ref_secret) {
+        (Some(url), Some(secret)) => Ok(router
+            .layer(Extension(db::connect(url).await?))
+            .layer(Extension(secret.clone()))),
+        (Some(_), None) => anyhow::bail!("BILLING_REF_SECRET is required when DATABASE_URL is set"),
+        (None, _) => Ok(router),
     }
 }
 

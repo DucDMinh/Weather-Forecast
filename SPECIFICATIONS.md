@@ -1,5 +1,5 @@
 ---
-spec_version: 1.2.0
+spec_version: 1.3.0
 updated_at: 2026-12-01
 source: docs/specs/2026-11-28-weather-app-design.md (Approved 2026-11-28 · Amendment 2026-11-29 approved)
 status: greenfield — chưa có code app
@@ -76,8 +76,8 @@ Dữ liệu GeoNames `cities15000` nạp lúc khởi động (file data đi kèm
 ### R-07 Billing verify
 `POST /v1/billing/verify` → verify purchase qua Google Play Developer API (subscriptionsv2) **trước** khi acknowledge, gắn vào install, trả VIP + `firstPurchase`. Idempotent qua `billing_events`. Nguồn: design §Approach (playbook §6.5), §Backend endpoints.
 - AC (test với Play API mock): valid → VIP active; expired → không VIP; pending → không acknowledge; gửi lặp cùng token → không tạo bản ghi trùng.
-- Token đã gắn install khác / đã sở hữu (cài lại, đổi máy): chuyển sang install mới, từ chối, hay supersede `[cần xác nhận]` (OQ#8) — chốt trước task billing verify.
-- Cập nhật `expiresAt`/`willRenew` sau huỷ/gia hạn (RTDN Pub/Sub hay re-query Play API khi `/v1/me`/reconcile) `[cần xác nhận]` (OQ#9). Design chưa có endpoint RTDN — không tự thêm.
+- Token đã gắn install khác / đã sở hữu (cài lại, đổi máy): **chuyển sang install mới** — install verify/restore sau cùng sở hữu token, install cũ mất VIP ở lần `/v1/me` kế tiếp (OQ#8, decision #52). `superseded_by` dùng cho chuỗi token Play (`linkedPurchaseToken`: token mới thay token cũ).
+- Cập nhật `expiresAt`/`willRenew` sau huỷ/gia hạn: **re-query Play API** khi `/v1/me` gặp bản ghi đã hết hạn hoặc `last_verified_at` quá hạn, và khi app reconcile; **không** dùng RTDN (OQ#9, decision #52). Phần gọi Play nối ở layer-8-task-01.
 - Token không hợp lệ → `purchase_invalid`.
 
 ### R-08 Push registration
@@ -97,7 +97,7 @@ Cron 15': cảnh báo mưa (mưa trong 1–2h tới) + cảnh báo nguy hiểm (
 - Lỗi: `{ error: { code, message } }`, code ∈ `upstream_unavailable` (503), `quota_exceeded` (503), `invalid_params` (400), `purchase_invalid` (400), `not_found` (404), `rate_limited` (429). Nguồn: design §Backend endpoints; `rate_limited` + HTTP status là bổ sung của spec để R-04 nhất quán.
 
 ### R-11 Persistence (Postgres, migration versioned sqlx)
-Bảng: `installs(install_id, billing_ref, created_at)`, `play_subscriptions(token, product_id, install_id, expires_at, acknowledged, superseded_by)`, `billing_events` (idempotency RTDN/verify), `push_subscriptions(install_id, fcm_token, lat, lon, tz, lang, kinds, summary_time, last_rain_alert_at, last_summary_date, sent_alert_ids)`. Nguồn: design §Data Flow.
+Bảng: `installs(install_id, billing_ref, created_at)`, `play_subscriptions(token, product_id, install_id, expires_at, will_renew, acknowledged, superseded_by, last_verified_at)`, `billing_events` (idempotency verify; không RTDN — decision #52), `push_subscriptions(install_id, fcm_token, lat, lon, tz, lang, kinds, summary_time, last_rain_alert_at, last_summary_date, sent_alert_ids)`. Nguồn: design §Data Flow.
 - AC: `sqlx migrate run` sạch trên DB rỗng; migration gate theo `.context/project-config.md`.
 
 ---
@@ -276,4 +276,4 @@ Checklist playbook §11.11; AAB ký upload key; bundle đúng package ID; không
 | 6. Release | R-70, R-72 |
 
 ## 9. Open questions `[cần xác nhận]`
-1. Tên app + Android package (tạm `com.example.weather`) — trước Phase 3 (Firebase/Play Console). 2. Nơi deploy backend — bước DevOps. 3. Đăng ký OWM One Call 3.0 + quota Air Pollution — **chặn Phase 2**. 4. Bản địa hoá tên thành phố. 5. Trial weekly + giá (Play Console). 6. Copy GDPR, URL Privacy Policy / Terms. 7. Điều kiện cảnh báo mưa 1–2h + nội dung tóm tắt hàng ngày (R-09) — trước Phase 5. 8. Xử lý token Play đã gắn install khác (R-07) — trước Phase 4. 9. Cơ chế cập nhật trạng thái subscription sau huỷ/gia hạn: RTDN hay re-query (R-07) — trước Phase 4.
+1. Tên app + Android package (tạm `com.example.weather`) — trước Phase 3 (Firebase/Play Console). 2. Nơi deploy backend — bước DevOps. 3. Đăng ký OWM One Call 3.0 + quota Air Pollution — **chặn Phase 2**. 4. Bản địa hoá tên thành phố. 5. Trial weekly + giá (Play Console). 6. Copy GDPR, URL Privacy Policy / Terms. 7. Điều kiện cảnh báo mưa 1–2h + nội dung tóm tắt hàng ngày (R-09) — trước Phase 5. 8. ~~Xử lý token Play đã gắn install khác~~ — **đã chốt 2026-12-01: chuyển sang install mới** (decision #52). 9. ~~RTDN hay re-query~~ — **đã chốt 2026-12-01: re-query Play API** (decision #52).

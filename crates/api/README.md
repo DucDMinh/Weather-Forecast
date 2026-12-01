@@ -13,6 +13,7 @@ Chỉ ghi tên + mặc định. Secret (`OWM_API_KEY`, …) chỉ đặt qua env
 | `WEATHER_PROVIDER` | không | `fixture` | `fixture` \| `owm` |
 | `OWM_API_KEY` | có khi `WEATHER_PROVIDER=owm` | — | Secret, chỉ qua env; thiếu/rỗng → lỗi khởi động. Không bao giờ được log |
 | `DATABASE_URL` | không | — | Secret kết nối Postgres. Thiếu/rỗng → chạy không có DB. Có giá trị → kết nối trước khi phục vụ request, mặc định xác minh TLS và tên máy chủ |
+| `BILLING_REF_SECRET` | có khi `DATABASE_URL` được đặt | — | Secret HMAC-SHA256 để sinh `billingRef` từ `install_id` (R-06). Thiếu/rỗng khi có DB → lỗi khởi động. Đổi secret làm đổi mọi `billingRef` — không đổi tuỳ tiện. Không bao giờ được log |
 | `WEATHER_CACHE_TTL_SECS` | không | `600` | TTL cache thời tiết (giây) |
 | `BIND_ADDR` | không | `0.0.0.0` | IP lắng nghe |
 | `PORT` | không | `8080` | Cổng |
