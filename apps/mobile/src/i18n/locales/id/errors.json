@@ -1,0 +1,22 @@
+{
+  "noSavedDataOverline": "TIDAK ADA DATA TERSIMPAN",
+  "connectionStatus": "Status koneksi",
+  "connectionOffline": "Tidak terhubung",
+  "savedLocationsHint": "Anda masih bisa melihat lokasi yang tersimpan.",
+  "noConnection": {
+    "title": "Tidak ada koneksi internet",
+    "body": "Sambungkan ke internet dan coba lagi."
+  },
+  "upstreamUnavailable": {
+    "title": "Prakiraan tidak dapat dimuat",
+    "body": "Layanan cuaca sementara tidak tersedia. Coba lagi dalam beberapa menit."
+  },
+  "rateLimited": {
+    "title": "Anda terlalu sering memperbarui",
+    "body": "Tunggu sebentar, lalu coba lagi."
+  },
+  "generic": {
+    "title": "Prakiraan tidak dapat dimuat",
+    "body": "Terjadi kesalahan. Silakan coba lagi."
+  }
+}

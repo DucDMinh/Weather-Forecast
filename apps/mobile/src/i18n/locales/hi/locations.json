@@ -1,0 +1,19 @@
+{
+  "title": "स्थान",
+  "editList": "सूची संपादित करें",
+  "done": "हो गया",
+  "useCurrentLocation": "मौजूदा स्थान इस्तेमाल करें",
+  "searchPlaceholder": "शहर खोजें",
+  "gpsTag": "GPS",
+  "currentLocation": "मौजूदा स्थान",
+  "permissionOff": "स्थान की अनुमति बंद है",
+  "turnOn": "चालू करें",
+  "cardSubtitle": "{{country}} · {{localTime}}",
+  "empty": "अभी कोई स्थान सेव नहीं है। शहर जोड़ने के लिए + पर टैप करें।",
+  "addLocation": "स्थान जोड़ें",
+  "deleteLocation": "{{name}} हटाएँ",
+  "deleted": "{{name}} हटा दिया गया",
+  "reorderLocation": "{{name}} का क्रम बदलें",
+  "moveUp": "{{name}} को ऊपर ले जाएँ",
+  "moveDown": "{{name}} को नीचे ले जाएँ"
+}

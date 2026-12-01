@@ -1,0 +1,68 @@
+{
+  "feelsLike": "महसूस होने वाला तापमान",
+  "humidity": "आर्द्रता",
+  "uvIndex": "UV सूचकांक",
+  "uvValue": "{{index}} · {{level}}",
+  "uvLevel": {
+    "low": "कम",
+    "moderate": "मध्यम",
+    "high": "ज़्यादा",
+    "veryHigh": "बहुत ज़्यादा",
+    "extreme": "अत्यधिक"
+  },
+  "visibility": "दृश्यता",
+  "dewPoint": "ओसांक",
+  "cloudCover": "बादलों का फैलाव",
+  "wind": "हवा",
+  "windSpeed": "हवा की रफ़्तार",
+  "windGust": "हवा का झोंका",
+  "windDirection": "हवा की दिशा",
+  "windDirectionValue": "{{degrees}}° · {{direction}}",
+  "windHeading": "दिशा {{degrees}}° · {{direction}}",
+  "pressure": "वायुदाब",
+  "chanceOfRain": "बारिश की संभावना",
+  "rain": "बारिश",
+  "snow": "बर्फ़बारी",
+  "direction": {
+    "N": "उत्तर",
+    "NE": "उत्तर-पूर्व",
+    "E": "पूर्व",
+    "SE": "दक्षिण-पूर्व",
+    "S": "दक्षिण",
+    "SW": "दक्षिण-पश्चिम",
+    "W": "पश्चिम",
+    "NW": "उत्तर-पश्चिम"
+  },
+  "compass": {
+    "N": "उ",
+    "E": "पू",
+    "S": "द",
+    "W": "प"
+  },
+  "aqi": {
+    "title": "वायु गुणवत्ता",
+    "outOf": "/ 5",
+    "level": {
+      "1": "अच्छी",
+      "2": "ठीक",
+      "3": "मध्यम",
+      "4": "खराब",
+      "5": "बहुत खराब"
+    },
+    "scaleNote": "µg/m³ · OWM पैमाना 1-5",
+    "a11ySummary": "वायु गुणवत्ता 5 में से {{index}}, {{level}}",
+    "pollutant": {
+      "pm2_5": "PM2.5",
+      "pm10": "PM10",
+      "o3": "O₃",
+      "no2": "NO₂"
+    },
+    "pollutantSpoken": {
+      "pm2_5": "PM 2.5",
+      "pm10": "PM 10",
+      "o3": "ओज़ोन",
+      "no2": "नाइट्रोजन डाइऑक्साइड"
+    },
+    "pollutantA11y": "{{name}} {{value}} माइक्रोग्राम प्रति घन मीटर"
+  }
+}

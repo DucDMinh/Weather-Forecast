@@ -1,0 +1,68 @@
+{
+  "feelsLike": "Suhu terasa",
+  "humidity": "Kelembapan",
+  "uvIndex": "Indeks UV",
+  "uvValue": "{{index}} · {{level}}",
+  "uvLevel": {
+    "low": "Rendah",
+    "moderate": "Sedang",
+    "high": "Tinggi",
+    "veryHigh": "Sangat tinggi",
+    "extreme": "Ekstrem"
+  },
+  "visibility": "Jarak pandang",
+  "dewPoint": "Titik embun",
+  "cloudCover": "Tutupan awan",
+  "wind": "Angin",
+  "windSpeed": "Kecepatan angin",
+  "windGust": "Embusan angin",
+  "windDirection": "Arah angin",
+  "windDirectionValue": "{{degrees}}° · {{direction}}",
+  "windHeading": "Arah {{degrees}}° · {{direction}}",
+  "pressure": "Tekanan udara",
+  "chanceOfRain": "Peluang hujan",
+  "rain": "Hujan",
+  "snow": "Salju",
+  "direction": {
+    "N": "Utara",
+    "NE": "Timur laut",
+    "E": "Timur",
+    "SE": "Tenggara",
+    "S": "Selatan",
+    "SW": "Barat daya",
+    "W": "Barat",
+    "NW": "Barat laut"
+  },
+  "compass": {
+    "N": "U",
+    "E": "T",
+    "S": "S",
+    "W": "B"
+  },
+  "aqi": {
+    "title": "Kualitas udara",
+    "outOf": "/ 5",
+    "level": {
+      "1": "Baik",
+      "2": "Cukup baik",
+      "3": "Sedang",
+      "4": "Buruk",
+      "5": "Sangat buruk"
+    },
+    "scaleNote": "µg/m³ · Skala OWM 1-5",
+    "a11ySummary": "Kualitas udara {{index}} dari 5, {{level}}",
+    "pollutant": {
+      "pm2_5": "PM2.5",
+      "pm10": "PM10",
+      "o3": "O₃",
+      "no2": "NO₂"
+    },
+    "pollutantSpoken": {
+      "pm2_5": "PM 2.5",
+      "pm10": "PM 10",
+      "o3": "ozon",
+      "no2": "nitrogen dioksida"
+    },
+    "pollutantA11y": "{{name}} {{value}} mikrogram per meter kubik"
+  }
+}

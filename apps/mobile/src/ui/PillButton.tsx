@@ -42,6 +42,7 @@ type PillButtonProps = {
   noInterstitial?: boolean;
   accessibilityLabel?: string;
   style?: StyleProp<ViewStyle>;
+  labelStyle?: StyleProp<TextStyle>;
   testID?: string;
 };
 
@@ -88,6 +89,7 @@ export function PillButton({
   disabled = false,
   accessibilityLabel,
   style,
+  labelStyle,
   testID,
 }: PillButtonProps) {
   const theme = useTheme();
@@ -117,7 +119,7 @@ export function PillButton({
         numberOfLines={1}
         adjustsFontSizeToFit
         minimumFontScale={MIN_FONT_SCALE}
-        style={[look.label, loading && styles.hidden]}
+        style={[look.label, labelStyle, loading && styles.hidden]}
       >
         {label}
       </Text>

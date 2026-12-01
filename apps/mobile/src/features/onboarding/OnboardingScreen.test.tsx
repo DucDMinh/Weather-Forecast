@@ -134,6 +134,15 @@ describe('step 1: language (R-20, R-23)', () => {
     expect(isChecked('onboarding-language-auto')).toBe(true);
   });
 
+  it('shows the resolved device language in the Auto option when the UI uses a fixed language', async () => {
+    jest.mocked(getLocales).mockReturnValue([{ languageTag: 'pt-BR', regionCode: 'BR' } as Locale]);
+    useSettingsStore.setState({ language: 'en' });
+    await renderOnboarding();
+
+    expect(screen.getByTestId('onboarding-language-auto')).toHaveTextContent('Auto (Português)');
+    expect(screen.getByText('Choose a language')).toBeTruthy();
+  });
+
   it('saves a fixed language code and switches the screen to it in place', async () => {
     await renderOnboarding();
     await fireEvent.press(screen.getByTestId('onboarding-language-vi'));
@@ -143,6 +152,23 @@ describe('step 1: language (R-20, R-23)', () => {
     expect(isChecked('onboarding-language-auto')).toBe(false);
     expect(screen.getByText('Chọn ngôn ngữ')).toBeTruthy();
     expect(screen.getByText('Bước 1 trên 3')).toBeTruthy();
+  });
+
+  it('leaves at least 1.35× line height for Hindi text on the language screen', async () => {
+    await renderOnboarding();
+    await fireEvent.press(screen.getByTestId('onboarding-language-hi'));
+
+    for (const label of [
+      '3 में से चरण 1',
+      'भाषा चुनें',
+      'इसे बाद में कभी भी सेटिंग्स में बदल सकते हैं।',
+      'अपने आप (English)',
+      'हिन्दी',
+      'आगे बढ़ें',
+    ]) {
+      const { fontSize, lineHeight } = StyleSheet.flatten(screen.getByText(label).props.style);
+      expect(lineHeight / fontSize).toBeGreaterThanOrEqual(1.35);
+    }
   });
 
   it('keeps `auto` when the user continues without choosing', async () => {

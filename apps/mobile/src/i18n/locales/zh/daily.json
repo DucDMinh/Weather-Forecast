@@ -1,0 +1,9 @@
+{
+  "title": "每日预报",
+  "highLow": "{{high}} / {{low}}",
+  "feelsLikeDay": "体感温度（白天）",
+  "morning": "早晨",
+  "afternoon": "下午",
+  "evening": "傍晚",
+  "windValue": "{{speed}} · {{direction}}"
+}

@@ -1,0 +1,68 @@
+{
+  "feelsLike": "体感温度",
+  "humidity": "湿度",
+  "uvIndex": "紫外线指数",
+  "uvValue": "{{index}} · {{level}}",
+  "uvLevel": {
+    "low": "低",
+    "moderate": "中等",
+    "high": "高",
+    "veryHigh": "很高",
+    "extreme": "极高"
+  },
+  "visibility": "能见度",
+  "dewPoint": "露点",
+  "cloudCover": "云量",
+  "wind": "风",
+  "windSpeed": "风速",
+  "windGust": "阵风",
+  "windDirection": "风向",
+  "windDirectionValue": "{{degrees}}° · {{direction}}",
+  "windHeading": "方向 {{degrees}}° · {{direction}}",
+  "pressure": "气压",
+  "chanceOfRain": "降雨概率",
+  "rain": "降雨",
+  "snow": "降雪",
+  "direction": {
+    "N": "北",
+    "NE": "东北",
+    "E": "东",
+    "SE": "东南",
+    "S": "南",
+    "SW": "西南",
+    "W": "西",
+    "NW": "西北"
+  },
+  "compass": {
+    "N": "北",
+    "E": "东",
+    "S": "南",
+    "W": "西"
+  },
+  "aqi": {
+    "title": "空气质量",
+    "outOf": "/ 5",
+    "level": {
+      "1": "优",
+      "2": "良",
+      "3": "中等",
+      "4": "差",
+      "5": "很差"
+    },
+    "scaleNote": "µg/m³ · OWM 1-5 级",
+    "a11ySummary": "空气质量 {{index}} 级，共 5 级，{{level}}",
+    "pollutant": {
+      "pm2_5": "PM2.5",
+      "pm10": "PM10",
+      "o3": "O₃",
+      "no2": "NO₂"
+    },
+    "pollutantSpoken": {
+      "pm2_5": "PM 2.5",
+      "pm10": "PM 10",
+      "o3": "臭氧",
+      "no2": "二氧化氮"
+    },
+    "pollutantA11y": "{{name}}，每立方米 {{value}} 微克"
+  }
+}

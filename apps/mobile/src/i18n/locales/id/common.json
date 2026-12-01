@@ -1,0 +1,19 @@
+{
+  "back": "Kembali",
+  "close": "Tutup",
+  "continue": "Lanjutkan",
+  "done": "Selesai",
+  "retry": "Coba lagi",
+  "undo": "Urungkan",
+  "more": "Lainnya",
+  "now": "Sekarang",
+  "today": "Hari ini",
+  "on": "AKTIF",
+  "off": "NONAKTIF",
+  "view": "LIHAT",
+  "open": "BUKA",
+  "loadingWeather": "Memuat cuaca",
+  "updatedAt": "Diperbarui pukul {{time}}",
+  "version": "Versi {{version}}",
+  "rowHint": "{{value}} dipilih. Ketuk dua kali untuk mengubah."
+}

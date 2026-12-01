@@ -1,0 +1,9 @@
+{
+  "title": "दैनिक पूर्वानुमान",
+  "highLow": "{{high}} / {{low}}",
+  "feelsLikeDay": "महसूस होने वाला तापमान (दिन)",
+  "morning": "सुबह",
+  "afternoon": "दोपहर",
+  "evening": "शाम",
+  "windValue": "{{speed}} · {{direction}}"
+}

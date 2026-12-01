@@ -1,0 +1,30 @@
+{
+  "rainLine": {
+    "none": "अगले 60 मिनट में बारिश नहीं होगी",
+    "startsAt": "लगभग {{time}} बजे बारिश शुरू होगी",
+    "stopsAt": "बारिश हो रही है, लगभग {{time}} बजे रुकेगी",
+    "continues": "अगले 60 मिनट तक बारिश जारी रहेगी"
+  },
+  "minutely": {
+    "axisNow": "अभी",
+    "axisMinutes": "+{{minutes}} मि.",
+    "a11ySummary": "{{start}} से {{end}} तक बारिश, अधिकतम तीव्रता {{amount}}"
+  },
+  "hourlyColumnA11y": "{{time}}, {{temp}}, {{condition}}, बारिश की संभावना {{pop}}",
+  "dailyPrecip": "{{pop}} · {{amount}}",
+  "highLow": "{{high}} / {{low}}",
+  "period": {
+    "am": "पूर्वाह्न",
+    "pm": "अपराह्न"
+  },
+  "weekdayShort": {
+    "0": "रवि",
+    "1": "सोम",
+    "2": "मंगल",
+    "3": "बुध",
+    "4": "गुरु",
+    "5": "शुक्र",
+    "6": "शनि"
+  },
+  "popChance": "बारिश की संभावना {{pop}}"
+}

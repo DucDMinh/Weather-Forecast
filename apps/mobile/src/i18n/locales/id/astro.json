@@ -1,0 +1,17 @@
+{
+  "sunrise": "Matahari terbit",
+  "sunset": "Matahari terbenam",
+  "moonrise": "Bulan terbit",
+  "moonset": "Bulan terbenam",
+  "noSunToday": "Tidak ada matahari terbit atau terbenam hari ini",
+  "moonPhase": {
+    "newMoon": "Bulan baru",
+    "waxingCrescent": "Sabit muda",
+    "firstQuarter": "Kuartal pertama",
+    "waxingGibbous": "Cembung awal",
+    "fullMoon": "Bulan purnama",
+    "waningGibbous": "Cembung akhir",
+    "lastQuarter": "Kuartal terakhir",
+    "waningCrescent": "Sabit tua"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "title": "Prakiraan harian",
+  "highLow": "{{high}} / {{low}}",
+  "feelsLikeDay": "Suhu terasa (siang)",
+  "morning": "Pagi",
+  "afternoon": "Siang",
+  "evening": "Sore",
+  "windValue": "{{speed}} · {{direction}}"
+}
