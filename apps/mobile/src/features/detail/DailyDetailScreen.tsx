@@ -15,7 +15,15 @@ import { Tabs, type TabItem } from '@/ui/Tabs';
 import { WeatherBackdrop } from '@/ui/WeatherBackdrop';
 import { WeatherGlyph } from '@/ui/WeatherGlyph';
 import { backdropFor } from '@/weather/backdrop';
-import { compassPoint, formatShortDate, formatWindSpeed, locationWeekday, popPercent, uvLevel } from '@/weather/format';
+import {
+  compassPoint,
+  formatDecimal,
+  formatShortDate,
+  formatWindSpeed,
+  locationWeekday,
+  popPercent,
+  uvLevel,
+} from '@/weather/format';
 import type { Daily } from '@/weather/types';
 import {
   convertPrecipitation,
@@ -40,10 +48,10 @@ function temperatureRows(day: Daily, units: UnitSettings, t: TFunction): DetailR
   return entries.flatMap(([id, label, celsius]) => (celsius === undefined ? [] : [{ id, label, value: degrees(celsius) }]));
 }
 
-function precipitationRows(day: Daily, units: UnitSettings, t: TFunction): DetailRowData[] {
+function precipitationRows(day: Daily, units: UnitSettings, t: TFunction, language: string): DetailRowData[] {
   const rows: DetailRowData[] = [];
   const amount = (mm: number) =>
-    `${convertPrecipitation(mm, units.precipitation)} ${t(`units:precipitation.${units.precipitation}`)}`;
+    `${formatDecimal(convertPrecipitation(mm, units.precipitation), language)} ${t(`units:precipitation.${units.precipitation}`)}`;
   if (day.uvi !== undefined) {
     const level = t(`metrics:uvLevel.${uvLevel(day.uvi)}`);
     const value = t('metrics:uvValue', { index: roundForDisplay(day.uvi, 0), level });
@@ -58,9 +66,9 @@ function precipitationRows(day: Daily, units: UnitSettings, t: TFunction): Detai
 }
 
 // Wind without a direction still shows its speed; a direction without a speed has nothing to show.
-function windRow(day: Daily, units: UnitSettings, t: TFunction): DetailRowData[] {
+function windRow(day: Daily, units: UnitSettings, t: TFunction, language: string): DetailRowData[] {
   if (day.wind_speed === undefined) return [];
-  const speed = formatWindSpeed(day.wind_speed, units, t);
+  const speed = formatWindSpeed(day.wind_speed, units, t, language);
   const value =
     day.wind_deg === undefined
       ? speed
@@ -68,7 +76,7 @@ function windRow(day: Daily, units: UnitSettings, t: TFunction): DetailRowData[]
   return [{ id: 'wind', label: t('metrics:wind'), value }];
 }
 
-function atmosphereRows(day: Daily, units: UnitSettings, t: TFunction): DetailRowData[] {
+function atmosphereRows(day: Daily, units: UnitSettings, t: TFunction, language: string): DetailRowData[] {
   const rows: DetailRowData[] = [];
   const percent = (value: number) => t('units:percent', { value: roundForDisplay(value, 0) });
   if (day.humidity !== undefined) rows.push({ id: 'humidity', label: t('metrics:humidity'), value: percent(day.humidity) });
@@ -76,12 +84,13 @@ function atmosphereRows(day: Daily, units: UnitSettings, t: TFunction): DetailRo
     const value = t('units:degrees', { value: convertTemperature(day.dew_point, units.temperature) });
     rows.push({ id: 'dewPoint', label: t('metrics:dewPoint'), value });
   }
-  rows.push(...windRow(day, units, t));
+  rows.push(...windRow(day, units, t, language));
   if (day.wind_gust !== undefined) {
-    rows.push({ id: 'windGust', label: t('metrics:windGust'), value: formatWindSpeed(day.wind_gust, units, t) });
+    rows.push({ id: 'windGust', label: t('metrics:windGust'), value: formatWindSpeed(day.wind_gust, units, t, language) });
   }
   if (day.pressure !== undefined) {
-    const value = `${convertPressure(day.pressure, units.pressure)} ${t(`units:pressure.${units.pressure}`)}`;
+    const pressure = formatDecimal(convertPressure(day.pressure, units.pressure), language);
+    const value = `${pressure} ${t(`units:pressure.${units.pressure}`)}`;
     rows.push({ id: 'pressure', label: t('metrics:pressure'), value });
   }
   if (day.clouds !== undefined) rows.push({ id: 'clouds', label: t('metrics:cloudCover'), value: percent(day.clouds) });
@@ -89,8 +98,12 @@ function atmosphereRows(day: Daily, units: UnitSettings, t: TFunction): DetailRo
 }
 
 // Fixed order (design-spec S9 item 2).
-export function buildDailyDetailRows(day: Daily, units: UnitSettings, t: TFunction): DetailRowData[] {
-  return [...temperatureRows(day, units, t), ...precipitationRows(day, units, t), ...atmosphereRows(day, units, t)];
+export function buildDailyDetailRows(day: Daily, units: UnitSettings, t: TFunction, language: string): DetailRowData[] {
+  return [
+    ...temperatureRows(day, units, t),
+    ...precipitationRows(day, units, t, language),
+    ...atmosphereRows(day, units, t, language),
+  ];
 }
 
 function DayCard({ day, units }: { day: Daily; units: UnitSettings }) {
@@ -160,7 +173,7 @@ export function DailyDetailScreen({
   onBack,
 }: DailyDetailScreenProps) {
   const theme = useTheme();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const units = useSettingsStore((state) => state.units);
   const [selectedIndex, setSelectedIndex] = useState(initialDayIndex);
   const tabs = useDayTabs(daily, timezoneOffset, units);
@@ -168,7 +181,7 @@ export function DailyDetailScreen({
   const dayIndex = Math.max(0, Math.min(selectedIndex, daily.length - 1));
   const day: Daily | undefined = daily[dayIndex];
   const condition = day?.weather?.[0];
-  const rows = day ? buildDailyDetailRows(day, units, t) : [];
+  const rows = day ? buildDailyDetailRows(day, units, t, i18n.language) : [];
 
   return (
     <WeatherBackdrop

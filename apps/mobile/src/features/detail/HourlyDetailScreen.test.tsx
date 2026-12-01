@@ -39,7 +39,7 @@ const EXPECTED_LABELS_METRIC = [
   'Rain, 2.7 mm',
 ];
 
-function seedStores(hourly: Hourly[] = hourly48, units: Partial<UnitSettings> = {}) {
+function seedStores(hourly: Hourly[] = hourly48, units: Partial<UnitSettings> = {}, lang: 'en' | 'vi' = 'en') {
   const data: WeatherResponse = { ...fixture, hourly };
   useSettingsStore.setState({ units: { ...DEFAULT_SETTINGS.units, ...units } });
   useLocationsStore.setState({
@@ -49,7 +49,7 @@ function seedStores(hourly: Hourly[] = hourly48, units: Partial<UnitSettings> = 
     gpsDenied: false,
   });
   useWeatherStore.setState({
-    entries: { [weatherKey(fixture)]: { cached: { data, lang: 'en', fetchedAtMs: 0 }, status: 'ready', errorCode: null } },
+    entries: { [weatherKey(fixture)]: { cached: { data, lang, fetchedAtMs: 0 }, status: 'ready', errorCode: null } },
   });
 }
 
@@ -116,6 +116,17 @@ describe('HourlyDetailScreen (S8, R-26)', () => {
     // Backdrop follows the location's current weather, not the selected hour (design-spec §3.1).
     expect(screen.getByTestId('weather-backdrop-layer-rain')).toBeOnTheScreen();
     announce.mockRestore();
+  });
+
+  it('G8: decimal separator follows the app language (vi "0,11 in", en "0.11 in")', async () => {
+    seedStores(hourly48, { precipitation: 'in', visibility: 'mi' }, 'vi');
+    await i18n.changeLanguage('vi');
+    try {
+      await renderScreen();
+      expect(tileLabels()).toContain('Lượng mưa, 0,11 in');
+    } finally {
+      await i18n.changeLanguage('en');
+    }
   });
 
   it('formats every metric in the chosen imperial units and 12h clock', async () => {

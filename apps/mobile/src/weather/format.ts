@@ -119,10 +119,34 @@ export function compassPoint(degrees: number): CompassPoint {
 }
 
 // Beaufort shows "Force n" instead of a number + unit (design-spec §4.19).
-export function formatWindSpeed(metersPerSecond: number, units: UnitSettings, t: TFunction): string {
+export function formatWindSpeed(
+  metersPerSecond: number,
+  units: UnitSettings,
+  t: TFunction,
+  language: string,
+): string {
   const speed = convertWindSpeed(metersPerSecond, units.windSpeed);
   if (units.windSpeed === 'beaufort') return t('units:beaufortForce', { level: speed });
-  return `${speed} ${t(`units:windSpeed.${units.windSpeed}`)}`;
+  return `${formatDecimal(speed, language)} ${t(`units:windSpeed.${units.windSpeed}`)}`;
+}
+
+// G8 (decision #32): decimal separator follows the app language (vi "4,2", en "4.2").
+// Grouping is off so integers such as 1013 hPa keep their digits. Callers pass values already rounded by units.ts.
+// Hermes without Intl.NumberFormat would crash the screen, so fall back to a dot separator instead.
+// One formatter per language: formatDecimal runs on every row render, so reuse instead of rebuilding.
+const decimalFormatters = new Map<string, Intl.NumberFormat>();
+
+function decimalFormatterFor(language: string): Intl.NumberFormat {
+  const cached = decimalFormatters.get(language);
+  if (cached) return cached;
+  const formatter = new Intl.NumberFormat(language, { maximumFractionDigits: 2, useGrouping: false });
+  decimalFormatters.set(language, formatter);
+  return formatter;
+}
+
+export function formatDecimal(value: number, language: string): string {
+  if (typeof Intl === 'undefined' || typeof Intl.NumberFormat !== 'function') return String(value);
+  return decimalFormatterFor(language).format(value);
 }
 
 export function formatDegrees(celsius: number, units: UnitSettings, t: TFunction): string {

@@ -6,7 +6,7 @@ import { AccessibilityInfo, LayoutAnimation, Pressable, StyleSheet, Text, View }
 import type { PrecipitationUnit, TimeFormat } from '@/settings/schema';
 import { useTheme } from '@/theme/ThemeProvider';
 import { Card } from '@/ui/Card';
-import { formatTime } from '@/weather/format';
+import { formatDecimal, formatTime } from '@/weather/format';
 import type { Minutely } from '@/weather/types';
 import { convertPrecipitation } from '@/weather/units';
 
@@ -119,7 +119,7 @@ type MinutelyChartProps = {
 
 // design-spec §4.30: one bar per minute over a bg.raised track, axis Now · +15 … +60 min.
 function MinutelyChart({ samples, formatAt, precipitationUnit }: MinutelyChartProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { colors, type } = useTheme();
   const rainy = samples.filter((sample) => sample.precipitation > 0);
 
@@ -137,7 +137,7 @@ function MinutelyChart({ samples, formatAt, precipitationUnit }: MinutelyChartPr
     start: formatAt(rainy[0].dt),
     end: formatAt(rainy[rainy.length - 1].dt),
     amount: t('home:rainRate', {
-      value: convertPrecipitation(peak, precipitationUnit),
+      value: formatDecimal(convertPrecipitation(peak, precipitationUnit), i18n.language),
       unit: t(`units:precipitation.${precipitationUnit}`),
     }),
   });
