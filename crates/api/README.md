@@ -44,6 +44,8 @@ GEONAMES_PATH=crates/api/data/cities15000.txt WEATHER_PROVIDER=fixture PORT=8080
   cargo run -p weather-api
 ```
 
+Hoặc chạy cùng Expo bằng một lệnh ở root repo: `pnpm dev:api` (chỉ backend, cùng mặc định env ở trên) — xem `README.md` gốc.
+
 Thử:
 
 ```sh

@@ -21,7 +21,7 @@ DEV=dev
 ALLOW=(
   apps crates/api
   Cargo.toml Cargo.lock rust-toolchain.toml rustfmt.toml deny.toml
-  .github .dockerignore .gitignore README.md
+  .github .dockerignore .gitignore README.md package.json
   SPECIFICATIONS.md spec docs tasks scripts
   .context/decisions.md .context/design-spec.md .context/progress.json
 )

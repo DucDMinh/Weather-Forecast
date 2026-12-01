@@ -21,6 +21,27 @@
       "startedAt": "2026-12-01",
       "specValidation": ".context/review-reports/feature-moon-no-rise-display-spec-validation.md (PASS)",
       "completedAt": "2026-12-01"
+    },
+    {
+      "id": "CR-008",
+      "slug": "root-dev-script",
+      "workItem": "feature-root-dev-script",
+      "classification": "ADDITIVE",
+      "status": "done",
+      "pending": [],
+      "tasks": [
+        {
+          "task": "phase-1/task-01",
+          "review": "NORMAL PASS",
+          "round": 1,
+          "report": ".context/review-reports/feature-root-dev-script-phase-1-task-01-round-1-review.md"
+        }
+      ],
+      "changeFile": "spec/changes/archive/2026-12-01-root-dev-script.md",
+      "startedAt": "2026-12-01",
+      "specDelta": "none (tooling dev) — không spec-validator, không sinh test-scope (user duyệt plan 2026-12-01)",
+      "completedAt": "2026-12-01",
+      "residualRisk": "Ctrl+C thật / đóng cửa sổ terminal / PowerShell chưa nghiệm thu trực tiếp"
     }
   ],
   "bugs": [

@@ -15,6 +15,7 @@
 | CR-005 | Cuộn Home: nội dung chạy dưới thanh trạng thái, chữ đè lên giờ/icon | bug | done | `spec/changes/archive/2026-12-01-statusbar-overlap-scroll.md` | 2026-12-01 | 2026-12-01 |
 | CR-006 | docs/DEMO.md: hướng dẫn thử banner "Không thể cập nhật" sai cách tái hiện | bug (doc) | done | `spec/changes/archive/2026-12-01-demo-server-error-instruction.md` | 2026-12-01 | 2026-12-01 |
 | CR-007 | Dải theo giờ: nhãn "Bây giờ" xuống 2 dòng ở 360 dp làm cột now lệch dọc (lỗi đã biết từ CR-002) | bug | pending | `spec/changes/2026-12-01-hourly-now-label-360dp.md` | 2026-12-01 | |
+| CR-008 | Lệnh `pnpm dev` ở root chạy cả backend + app (script kiểu Node.js) | feature (ADDITIVE) | done | `spec/changes/archive/2026-12-01-root-dev-script.md` | 2026-12-01 | 2026-12-01 |
 
 ## Quy tắc tracking
 
