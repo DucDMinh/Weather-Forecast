@@ -1,7 +1,7 @@
 ---
 id: hourly-now-label-360dp
 type: bug
-status: pending
+status: done
 created: 2026-12-01
 ---
 

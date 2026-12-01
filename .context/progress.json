@@ -105,7 +105,8 @@
       "changeFile": "spec/changes/archive/2026-12-01-hourly-12h-label-overflow.md",
       "startedAt": "2026-12-01",
       "decision": "user 2026-12-01: nhãn 2 dòng giờ/buổi; user 2026-12-01 chấp nhận như hiện tại, F1/F3-F5 → CR-007",
-      "completedAt": "2026-12-01"
+      "completedAt": "2026-12-01",
+      "knownIssueResolvedBy": "CR-007 (code); device verify hoãn"
     },
     {
       "id": "CR-004",
@@ -159,10 +160,21 @@
     {
       "id": "CR-007",
       "slug": "hourly-now-label-360dp",
-      "status": "pending",
-      "changeFile": "spec/changes/2026-12-01-hourly-now-label-360dp.md",
+      "status": "done",
+      "changeFile": "spec/changes/archive/2026-12-01-hourly-now-label-360dp.md",
       "createdAt": "2026-12-01",
-      "source": "T02 reviewer round 2 F1 (user chấp nhận CR-002 kèm lỗi đã biết)"
+      "source": "T02 reviewer round 2 F1 (user chấp nhận CR-002 kèm lỗi đã biết)",
+      "workItem": "bug-hourly-now-label-360dp",
+      "classification": "BUG",
+      "risk": "LOW",
+      "startedAt": "2026-12-01",
+      "pending": [],
+      "review": "NORMAL PASS",
+      "round": 1,
+      "report": ".context/review-reports/bug-hourly-now-label-360dp-phase-1-task-01-round-1-review.md",
+      "testScope": "spec/test-scope/current.json scopeVersion 3 (bug-fix)",
+      "residualRisk": "device verify 360/411 dp hoãn theo user",
+      "completedAt": "2026-12-01"
     }
   ],
   "totalLayers": 15,

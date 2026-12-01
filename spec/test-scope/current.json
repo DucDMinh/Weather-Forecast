@@ -1,133 +1,50 @@
 {
   "specVersion": "1.2.0",
-  "scopeVersion": 2,
-  "generatedAt": "2026-12-01T16:10:45+07:00",
-  "trigger": "feature-update",
-  "workItem": "change/backlog-2026-12-01",
-  "note": "Gộp backlog 2026-12-01: CR-001 MODIFY R-21 (card trăng giữ ô, bump spec 1.1.4 -> 1.2.0) + bug-fix không đổi requirement CR-002 (nhãn 12h dải giờ 2 dòng), CR-003 (giờ 12h 1 helper theo ngôn ngữ app + header theo cụm), CR-004 (hàng Dự báo theo ngày 2 tầng), CR-005 (cuộn Home không đè status bar), CR-006 (docs/DEMO.md §3, chỉ tài liệu, kiểm tay). Thay scope v1 (R-03/R-04/R-70). Delta: spec/updates/2026-12-01-backlog-cr001-cr006.md. Quyết định: .context/decisions.md #48, #49, #50.",
+  "scopeVersion": 3,
+  "generatedAt": "2026-12-01T21:36:17+07:00",
+  "trigger": "bug-fix",
+  "workItem": "bug/hourly-now-label-360dp",
+  "note": "CR-007 bug-fix không đổi requirement (spec_version giữ 1.2.0, không có delta spec/updates/ hay dòng CHANGELOG vì SPECIFICATIONS.md không đổi). Sửa known issue của CR-002 ghi ở scope v2: nhãn 'Bây giờ' xuống 2 dòng ở ~360 dp làm cột now lệch dọc. Thay scope v2 (change/backlog-2026-12-01). Task: tasks/bug-hourly-now-label-360dp/phase-1-task-01.md. Review: .context/review-reports/bug-hourly-now-label-360dp-phase-1-task-01-round-1-review.md (NORMAL PASS). Quyết định: .context/decisions.md #51 (thay phần cột now của #50). Design: .context/design-spec.md §4.5.",
   "specRefs": [
-    "R-21",
-    "R-23",
-    "R-26"
-  ],
-  "specRefsChanged": [
     "R-21"
   ],
+  "specRefsChanged": [],
   "changed": {
     "files": [
+      ".context/decisions.md",
       ".context/design-spec.md",
-      "SPECIFICATIONS.md",
-      "apps/mobile/src/features/detail/HourlyDetailScreen.tsx",
-      "apps/mobile/src/features/home/AlertCard.tsx",
-      "apps/mobile/src/features/home/DailyList.tsx",
-      "apps/mobile/src/features/home/HomeHeader.tsx",
-      "apps/mobile/src/features/home/HomeScreen.test.tsx",
-      "apps/mobile/src/features/home/HomeScreen.tsx",
       "apps/mobile/src/features/home/HourlyStrip.tsx",
-      "apps/mobile/src/features/home/LocationPage.tsx",
-      "apps/mobile/src/features/home/RainNowcast.tsx",
-      "apps/mobile/src/features/home/SunMoonCard.tsx",
-      "apps/mobile/src/features/home/astro.test.tsx",
-      "apps/mobile/src/features/home/blocksA.test.tsx",
-      "apps/mobile/src/features/home/forecast.test.tsx",
-      "apps/mobile/src/features/locations/LocationCard.tsx",
-      "apps/mobile/src/features/settings/SettingsScreen.tsx",
-      "apps/mobile/src/i18n/locales/en/astro.json",
-      "apps/mobile/src/i18n/locales/en/forecast.json",
-      "apps/mobile/src/i18n/locales/en/home.json",
-      "apps/mobile/src/i18n/locales/es/astro.json",
-      "apps/mobile/src/i18n/locales/es/forecast.json",
-      "apps/mobile/src/i18n/locales/es/home.json",
-      "apps/mobile/src/i18n/locales/hi/astro.json",
-      "apps/mobile/src/i18n/locales/hi/forecast.json",
-      "apps/mobile/src/i18n/locales/hi/home.json",
-      "apps/mobile/src/i18n/locales/id/astro.json",
-      "apps/mobile/src/i18n/locales/id/forecast.json",
-      "apps/mobile/src/i18n/locales/id/home.json",
-      "apps/mobile/src/i18n/locales/ja/astro.json",
-      "apps/mobile/src/i18n/locales/ja/forecast.json",
-      "apps/mobile/src/i18n/locales/ja/home.json",
-      "apps/mobile/src/i18n/locales/pt/astro.json",
-      "apps/mobile/src/i18n/locales/pt/forecast.json",
-      "apps/mobile/src/i18n/locales/pt/home.json",
-      "apps/mobile/src/i18n/locales/ru/astro.json",
-      "apps/mobile/src/i18n/locales/ru/forecast.json",
-      "apps/mobile/src/i18n/locales/ru/home.json",
-      "apps/mobile/src/i18n/locales/vi/astro.json",
-      "apps/mobile/src/i18n/locales/vi/forecast.json",
-      "apps/mobile/src/i18n/locales/vi/home.json",
-      "apps/mobile/src/i18n/locales/zh/astro.json",
-      "apps/mobile/src/i18n/locales/zh/forecast.json",
-      "apps/mobile/src/i18n/locales/zh/home.json",
-      "apps/mobile/src/weather/format.test.ts",
-      "apps/mobile/src/weather/format.ts",
-      "docs/DEMO.md",
-      "docs/API_SPEC.md"
+      "apps/mobile/src/features/home/forecast.test.tsx"
     ],
     "modules": [
-      "mobile.weather.format",
-      "mobile.home.header",
-      "mobile.home.hourlyStrip",
-      "mobile.home.dailyList",
-      "mobile.home.sunMoonCard",
-      "mobile.home.alertCard",
-      "mobile.home.rainNowcast",
-      "mobile.home.locationPage",
-      "mobile.home.noLocationView",
-      "mobile.locations.locationCard",
-      "mobile.settings.timeFormatSubtitle",
-      "mobile.detail.hourly",
-      "mobile.i18n.locales",
-      "docs.demo"
+      "mobile.home.hourlyStrip"
     ]
   },
   "impact": {
     "direct": [
-      "mobile.home.sunMoonCard.moon (R-21, CR-001): vắng moonrise/moonset -> giữ ô + chữ astro:noMoonrise / astro:noMoonset, a11y 'Trăng mọc, Không mọc hôm nay'",
-      "mobile.weather.format.formatTime (R-23, CR-003): helper 12h duy nhất, buổi forecast:period.*, template forecast:time12h (ja/zh buổi đứng trước)",
-      "mobile.weather.format.formatHourStripParts (R-21, CR-002): nhãn dải giờ 12h { hour, period }",
-      "mobile.home.hourlyStrip (R-21, CR-002): nhãn 12h 2 dòng giờ/buổi, cột 'Bây giờ' cùng chiều cao, 24h 1 dòng",
-      "mobile.home.header (R-21, CR-003): dòng ngày giờ 3 cụm (ngày · giờ · home:headerUpdated), xuống dòng chỉ giữa cụm",
-      "mobile.home.dailyList (R-21, CR-004): hàng 2 tầng, mô tả tối đa 2 dòng + chip mưa nguyên khối",
-      "mobile.home.locationPage + noLocationView (R-21/R-28, CR-005): ScrollView cắt ở safe area top"
+      "mobile.home.hourlyStrip.nowLabel (R-21, CR-007): nhãn cột 'Bây giờ' luôn 1 dòng; mọi nhãn now (kể cả có khoảng trắng như vi 'Bây giờ') đi qua fitNowFontSize(natural, available, base), co 1 bước theo bề rộng đo, base = theme.type.label.fontSize, sàn 9 sp",
+      "mobile.home.hourlyStrip.nowLabel safety net (CR-007, F3): bước -1 sp chỉ chạy sau khi đã đo xong (measured + availableWidth có giá trị), không co thừa ở lần layout đầu",
+      "mobile.home.hourlyStrip now column (CR-007): 12h có đúng 1 dòng buổi giữ chỗ (hour-period-spacer), 24h không có — chiều cao khối nhãn cột now khớp các cột giờ"
     ],
-    "dependents": [
-      "mobile.home.alertCard (R-21): khoảng giờ cảnh báo dùng formatTime theo ngôn ngữ",
-      "mobile.home.rainNowcast (R-21): câu dự báo mưa 60' dùng formatTime",
-      "mobile.home.sunMoonCard.sun (R-21): giờ bình minh/hoàng hôn dùng formatTime",
-      "mobile.locations.locationCard (R-22): giờ địa phương của vị trí dùng formatTime",
-      "mobile.settings.timeFormatSubtitle (R-23): phụ đề 'Định dạng giờ' xem trước giờ hiện tại theo ngôn ngữ",
-      "mobile.detail.hourly S8 (R-26): tab giờ/nhãn giờ dạng đầy đủ qua formatTime (không dùng dạng gọn của dải giờ)",
-      "mobile.i18n.locales 9 ngôn ngữ (en es hi id ja pt ru vi zh): key mới forecast:time12h, forecast:hourOnly12h, home:headerUpdated, astro:noMoonrise, astro:noMoonset; key đã xoá forecast:hour12h, home:headerDateLine"
-    ],
+    "dependents": [],
     "regression": [
-      "Định dạng 24h ('07:05') không đổi ở mọi khối và S8",
-      "Thứ tự khối Home + khối cảnh báo chỉ hiện khi có alerts + đúng 2 link 'Thêm' (R-21)",
-      "Mặt trời vùng cực: vẫn dòng 'Không có mặt trời mọc/lặn hôm nay'; card trăng vẫn ẩn khi không có mọc, lặn lẫn pha",
-      "Kéo xuống làm mới Home (RefreshControl) và vuốt ngang đổi vị trí vẫn hoạt động sau đổi ScrollView",
-      "Nền gradient thời tiết vẫn tràn lên status bar ở đầu trang, giao diện Tối và Sáng (R-28)",
-      "S9 chi tiết theo ngày (R-27) không đổi bố cục",
-      "Màn hẹp 360 dp và 411 dp: không chuỗi nào bị cắt '…' ở Home (vi, ru, pt, es, id, hi, ja)",
-      "Parity key i18n đủ 9 ngôn ngữ"
+      "Nhãn giờ dải 'Dự báo theo giờ' 12h vẫn 2 dòng (giờ / buổi, vd vi '4' / 'CH', ja '4時' / '午後', mốc lẻ '3:30') và 24h vẫn 1 dòng ('15:00'); nhãn giờ thường không bị co chữ",
+      "Các cột giờ khác (glyph, nhiệt độ, xác suất mưa) thẳng hàng với cột now, đúng 6 hour-block hiển thị",
+      "Ngôn ngữ khác: ru 'Сейчас', id 'Sekarang' vẫn fit 1 dòng như trước; en/ja/zh/hi/pt/es không đổi",
+      "A11y các cột dải giờ: TalkBack đọc nhãn now và giờ đầy đủ (formatTime, vd '4:00 SA') như trước"
     ]
   },
   "acceptance": [
-    "CR-001: thiếu moonrise -> ô 'Trăng mọc' vẫn hiện với chữ 'Không mọc hôm nay' (vi); thiếu moonset -> 'Không lặn hôm nay'; thiếu cả hai (còn pha) -> card vẫn 3 phần; nhãn a11y đọc đúng trạng thái",
-    "CR-001: 2 key astro:noMoonrise / astro:noMoonset có đủ 9 ngôn ngữ, parity test PASS; card trăng không nhảy layout giữa ngày có/không có sự kiện",
-    "CR-002: 12h, nhãn dải 'Dự báo theo giờ' Home không tràn/chồng sang cột khác ở vi, en, ja, ru, hi trên 360 dp và 411 dp; dạng 2 dòng (vi '4' / 'CH', ja '4時' / '午後', mốc lẻ phút '3:30')",
-    "CR-002: 24h giữ nguyên 1 dòng như trước",
-    "CR-003: 12h, header Home, dải giờ, bình minh/hoàng hôn/trăng mọc/trăng lặn, cảnh báo, dự báo mưa 60', LocationCard, phụ đề Cài đặt và S8 dùng cùng cách ghi buổi theo ngôn ngữ app (vi '3:00 CH', en '3:00 PM', ja '午後3:00', zh '下午3:00')",
-    "CR-003: header Home ở 12h không ngắt dòng giữa từ (ja '更新', vi 'Cập nhật lúc'); TalkBack đọc cả dòng ngày · giờ · cập nhật theo thứ tự",
-    "CR-003: test unit formatTime 12h cho vi/en/ja + test render ít nhất 1 khối dùng helper",
-    "CR-004: nhãn ngày (vd 'Hôm nay', 'Сегодня') không bị cắt ở vi/ru/pt/es/id; mô tả dài xuống dòng tối đa 2 dòng, không đẩy cột nhiệt độ; chip mưa không tách khỏi giọt nước; kiểm 360 dp vi + ru",
-    "CR-005: cuộn Home, không chữ nào đè giờ/icon hệ thống trên status bar; gradient thời tiết vẫn tràn lên status bar ở đầu trang; kiểm Tối và Sáng (Home có vị trí và NoLocationView)",
-    "CR-006 (kiểm tay, tài liệu): docs/DEMO.md §3 'Lỗi server có cache' hướng dẫn backend trả 503 bằng key OWM giả -> banner 'Không thể cập nhật — dữ liệu lúc …'; tắt hẳn backend -> banner 'Ngoại tuyến' là đúng"
+    "CR-007: nhãn now luôn 1 dòng, tự co 1 bước (Text ẩn đo bề rộng tự nhiên 1 dòng, sàn 9 sp) cho cả nhãn có khoảng trắng; dòng buổi giữ chỗ chỉ có ở 12h",
+    "CR-007: 360 dp và 411 dp, vi/ru/id, 12h và 24h: top nhiệt độ của 6 cột bằng nhau (đo uiautomator) + ảnh",
+    "CR-007 (F3): safety net chỉ chạy sau khi đã đo xong — nhãn now không bị co nhỏ hơn cỡ fit đã tính 1 sp (reviewer M2)",
+    "CR-007 (F5): cỡ chữ gốc nhãn now lấy từ token theme.type.label.fontSize, không số cứng",
+    "CR-007: unit test — vi 'Bây giờ' natural 60 / available 50 -> 10 sp; layout đầu xuống dòng khi chưa đo -> không co; 12h đúng 1 spacer, 24h không spacer; ru/id fit, sàn 9 sp giữ nguyên"
   ],
   "knownLimitations": [
-    "CR-002: đã kiểm trên máy (device verify #5, ảnh .context/review-reports/device-2026-12-01-backlog/31..46). LỖI ĐÃ BIẾT (user chấp nhận 2026-12-01): màn ~360 dp, vi — nhãn \"Bây giờ\" xuống 2 dòng làm cột now lệch dọc (12h và 24h) → backlog CR-007. Test template nên ghi nhận là known issue, không fail CR-002.",
-    "CR-004: đã kiểm trên máy (device verify #3: vi/ru 360+411 dp, hi 411 dp — PASS). Font scale hệ thống > 1.0 chưa kiểm.",
-    "CR-005: S11 NoLocationView chưa chụp Tối/Sáng trên máy (cần xoá 3 vị trí đã lưu) — residual risk user chấp nhận 2026-12-01; chỉ có render test home-no-location-frame",
-    "CR-006 không có test tự động (chỉ tài liệu)"
+    "CR-007: CHƯA kiểm trên máy — user hoãn device verify (2026-12-01, 'bỏ qua cũng được, test sau'). Tiêu chí 360/411 dp × vi/ru/id × 12h/24h (top nhiệt độ 6 cột bằng nhau, nhãn now không nhỏ hơn cỡ fit 1 sp) chưa chứng minh trên Android thật; test template nên ưu tiên kiểm trên thiết bị.",
+    "CR-007: test Jest mô phỏng textLayout bằng fireEvent, không có layout thật; độ chính xác của bước co 1 lần trên Android là giả định (dựa device verify #4 của CR-002).",
+    "Kế thừa scope v2 (chưa đổi): CR-004 font scale hệ thống > 1.0 chưa kiểm; CR-005 S11 NoLocationView chưa chụp Tối/Sáng trên máy; CR-006 chỉ tài liệu, không có test tự động."
   ],
-  "risk": "medium"
+  "risk": "low"
 }

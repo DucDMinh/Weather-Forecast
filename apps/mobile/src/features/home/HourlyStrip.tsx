@@ -27,7 +27,7 @@ const STRIP_HOURS = 6;
 const TEMP_LINE_HEIGHT = 22;
 const TEMP_DOT_RADIUS = 3.5;
 // "now" label: Android does not shrink text, so the label is sized from its measured width (device verify #4).
-const NOW_LABEL_BASE_SIZE = 13;
+// The base size comes from theme.type.label at render time; only the floor is a constant.
 const NOW_LABEL_MIN_SIZE = 9;
 
 function TemperatureLine({ temps }: { temps: (number | undefined)[] }) {
@@ -85,9 +85,9 @@ function hourA11yLabel(time: string, temp: string | undefined, condition: string
 
 // One-step fit: scale the base size by available/natural width, floored and clamped to the minimum.
 // Text width is near-linear in font size, so a single step lands on the fit (no retry loop on Android).
-export function fitNowFontSize(naturalWidth: number, availableWidth: number): number {
-  if (naturalWidth <= availableWidth) return NOW_LABEL_BASE_SIZE;
-  const scaled = Math.floor((NOW_LABEL_BASE_SIZE * availableWidth) / naturalWidth);
+export function fitNowFontSize(naturalWidth: number, availableWidth: number, baseSize: number): number {
+  if (naturalWidth <= availableWidth) return baseSize;
+  const scaled = Math.floor((baseSize * availableWidth) / naturalWidth);
   return Math.max(NOW_LABEL_MIN_SIZE, scaled);
 }
 
@@ -98,26 +98,25 @@ function totalLineWidth(lines: TextLayoutEvent['nativeEvent']['lines']): number 
 
 type NowLabelProps = { text: string; color: string };
 
-// Now label: a one-word label (no space) is shrunk to fit its column, because Android cannot break a
-// word cleanly and does not shrink text. A label with a space keeps its size and wraps at the space.
+// Now label: every now label (with or without a space) is shrunk in one step to fit its column, so it stays
+// on one line. Android does not shrink text and a capped Text clips its second line, so the fit is by measurement.
 function NowLabel({ text, color }: NowLabelProps) {
   const theme = useTheme();
+  const baseSize = theme.type.label.fontSize;
   const [naturalWidth, setNaturalWidth] = useState<{ text: string; width: number } | undefined>(undefined);
   const [availableWidth, setAvailableWidth] = useState<number | undefined>(undefined);
-  // Safety net: a one-word label still wrapping after the fit drops one more sp per pass, down to the minimum.
+  // Safety net: a now label still wrapping after the fit drops one more sp per pass, down to the minimum.
   const [extraSteps, setExtraSteps] = useState<{ text: string; steps: number }>({ text, steps: 0 });
-  const hasSpace = /\s/.test(text);
   const measured = naturalWidth?.text === text ? naturalWidth.width : undefined;
-  const fitted =
-    hasSpace || measured === undefined || availableWidth === undefined
-      ? NOW_LABEL_BASE_SIZE
-      : fitNowFontSize(measured, availableWidth);
+  const isMeasured = measured !== undefined && availableWidth !== undefined;
+  const fitted = isMeasured ? fitNowFontSize(measured, availableWidth, baseSize) : baseSize;
   const steps = extraSteps.text === text ? extraSteps.steps : 0;
-  const size = hasSpace ? fitted : Math.max(NOW_LABEL_MIN_SIZE, fitted - steps);
+  const size = Math.max(NOW_LABEL_MIN_SIZE, fitted - steps);
 
+  // A wrap before measurement says nothing about the fit yet, so the safety net only counts after the fit.
   const onWrapCheck = (event: TextLayoutEvent) => {
     const wraps = event.nativeEvent.lines.length > 1;
-    if (!hasSpace && wraps && size > NOW_LABEL_MIN_SIZE) setExtraSteps({ text, steps: steps + 1 });
+    if (isMeasured && wraps && size > NOW_LABEL_MIN_SIZE) setExtraSteps({ text, steps: steps + 1 });
   };
 
   return (
