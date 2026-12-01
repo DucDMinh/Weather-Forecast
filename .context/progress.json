@@ -295,7 +295,7 @@
     },
     {
       "task": "layer-5/task-04",
-      "review": "NORMAL PASS",
+      "review": "STRICT PASS",
       "round": 1,
       "report": ".context/review-reports/build-weather-app-layer-5-task-04-round-1-review.md",
       "completedAt": "2026-12-01"
@@ -310,8 +310,8 @@
     {
       "task": "layer-5/task-06",
       "review": "STRICT PASS",
-      "round": 1,
-      "report": ".context/review-reports/build-weather-app-layer-5-task-06-round-1-review.md",
+      "round": 2,
+      "report": ".context/review-reports/build-weather-app-layer-5-task-06-round-2-review.md",
       "completedAt": "2026-12-01"
     }
   ],

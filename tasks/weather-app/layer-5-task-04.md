@@ -26,9 +26,9 @@ Dịch toàn bộ namespace demo (14 namespace) sang id, hi, zh từ bản en, �
 - layer-4 (copy en/vi đã ổn định sau demo, gồm key a11y chất ô nhiễm của layer-4-task-05)
 
 ## Acceptance Criteria
-- [ ] Parity test pass cho id, hi, zh (đủ key so với en ở mọi namespace)
-- [ ] Placeholder `{{…}}` giữ nguyên; chuỗi R-30 giữ dấu gạch dài; chữ हिन्दी lineHeight ≥ 1.35 (nếu hi trong nhóm) — kiểm trên 1 màn
-- [ ] Không dịch tên riêng/đơn vị (°C, hPa…)
+- [x] Parity test pass cho id, hi, zh (đủ key so với en ở mọi namespace)
+- [x] Placeholder `{{…}}` giữ nguyên; chuỗi R-30 giữ dấu gạch dài; chữ हिन्दी lineHeight ≥ 1.35 (nếu hi trong nhóm) — kiểm trên 1 màn
+- [x] Không dịch tên riêng/đơn vị (°C, hPa…)
 
 ## Verify
 - `pnpm --dir apps/mobile typecheck` (web_typecheck)
@@ -37,11 +37,11 @@ Dịch toàn bộ namespace demo (14 namespace) sang id, hi, zh từ bản en, �
 - Sau merge layer: dispatcher chạy đủ `test_command` = `cargo test -p weather-api && pnpm --dir apps/mobile test`
 
 ## DoD (Definition of Done)
-- [ ] Code written (chỉ trong scope)
-- [ ] Tests added + pass
-- [ ] Check commands pass (theo `.context/project-config.md` — xem mục Verify)
-- [ ] Reviewer độc lập PASS
-- [ ] committed (chỉ khi user duyệt)
+- [x] Code written (chỉ trong scope)
+- [x] Tests added + pass
+- [x] Check commands pass (theo `.context/project-config.md` — xem mục Verify)
+- [x] Reviewer độc lập PASS
+- [x] committed (chỉ khi user duyệt)
 
 ## Files to Create/Modify
 - `apps/mobile/src/i18n/locales/id/index.ts`
@@ -99,3 +99,8 @@ Dịch toàn bộ namespace demo (14 namespace) sang id, hi, zh từ bản en, �
 ## Notes
 - Bản dịch máy cần người bản ngữ soát trước Release (Layer 14) — ghi residual risk.
 - Replan: task này sở hữu `src/i18n/languages.ts` + `parity.test.ts` trong Layer 5 (chỉ sửa nếu cần); task dịch khác không đụng.
+
+## Verification summary (dispatcher, 2026-12-01)
+- Code: team (PR #2, commit cfa6f3f), import vào staging @369edd2.
+- Review độc lập: STRICT PASS round 1 (`.context/review-reports/build-weather-app-layer-5-task-04-round-1-review.md`) — parity id/hi/zh, zh giản thể, hi lineHeight ≥ 1.35 trên màn onboarding ngôn ngữ. MINOR: lineHeight hi mới áp 1 màn (design-spec §0.8 yêu cầu toàn app → cần task theme); `PillButton.labelStyle` chưa có comment giới hạn.
+- Verify cây gộp: typecheck 0, lint 0, jest 32/32 suite 740/740.
