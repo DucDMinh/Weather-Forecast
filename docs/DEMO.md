@@ -4,7 +4,22 @@ Mốc DEMO = human checkpoint Layer 4 và Layer 5 ("core hoàn chỉnh"). Demo c
 
 ## 1. Chạy demo
 
-Mọi lệnh chạy từ root repo, trong Git Bash / shell POSIX.
+Mọi lệnh chạy từ root repo, trong Git Bash / shell POSIX (riêng `pnpm dev` có thêm ví dụ PowerShell).
+
+**Cách nhanh — một terminal:** từ root repo chạy `pnpm dev` (backend + Expo Go LAN) hoặc `pnpm dev:client` (backend + dev build). Chế độ backend đổi bằng env như sau:
+
+```powershell
+# PowerShell — thời tiết thật OWM (key chỉ truyền qua env của shell; KHÔNG commit, KHÔNG in ra log)
+$env:WEATHER_PROVIDER='owm'; $env:OWM_API_KEY='...'; pnpm dev
+```
+
+```sh
+# Bash (Git Bash) — cùng ý nghĩa; hoặc nạp key từ .env.local ở root như mục b) bên dưới
+WEATHER_PROVIDER=owm OWM_API_KEY=... pnpm dev
+# hoặc: set -a; . ./.env.local; set +a; WEATHER_PROVIDER=owm pnpm dev
+```
+
+Không set env nào thì mặc định là `fixture`. Trên PowerShell, `$env:...` giữ nguyên tới khi đóng cửa sổ: muốn quay lại `fixture` thì chạy `Remove-Item Env:WEATHER_PROVIDER, Env:OWM_API_KEY`. `apps/mobile/.env.local` vẫn cần `EXPO_PUBLIC_API_URL` trỏ tới IP LAN (bảng bên dưới). Cách chạy từng terminal như dưới vẫn dùng được; chi tiết: `README.md` gốc.
 
 **Backend** (terminal 1) — chọn 1 trong 2 chế độ:
 

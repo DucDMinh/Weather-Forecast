@@ -27,6 +27,36 @@
 - Android SDK / emulator để chạy app bằng dev build; hoặc Expo Go (SDK 58) trên máy thật, dùng được tới trước Layer 7 — xem `apps/mobile/README.md`
 - `curl`, `unzip` để tải dữ liệu GeoNames
 
+## Chạy nhanh bằng `pnpm dev`
+
+Từ root repo, một lệnh chạy backend (`cargo run -p weather-api`, cổng 8080) và Expo trong cùng một terminal:
+
+```sh
+pnpm dev            # backend + Expo Go LAN (expo start --go --lan)
+pnpm dev:api        # chỉ backend
+pnpm dev:app        # chỉ Expo Go LAN
+pnpm dev:client     # backend + Expo dev build (expo start --dev-client)
+```
+
+Script (`scripts/dev.mjs`) chỉ dùng module có sẵn của Node, không cài thêm package. Backend có mặc định `GEONAMES_PATH=crates/api/data/cities15000.txt`, `WEATHER_PROVIDER=fixture`, `PORT=8080`; biến đã có sẵn trong shell được ưu tiên:
+
+```powershell
+# PowerShell
+$env:WEATHER_PROVIDER='owm'; $env:OWM_API_KEY='...'; pnpm dev
+```
+
+```sh
+# Bash (Git Bash)
+WEATHER_PROVIDER=owm OWM_API_KEY=... pnpm dev
+```
+
+- Thiếu file GeoNames → script in lệnh tải `sh crates/api/scripts/fetch-geonames.sh` rồi thoát, không chạy cargo. Thiếu `apps/mobile/node_modules` → chạy `pnpm --dir apps/mobile install`.
+- Cổng backend đang bận (thường do `weather-api` cũ) → script báo lỗi kèm cách tìm và tắt process đó, rồi thoát.
+- Ctrl+C, hoặc backend/Expo thoát trước → script tắt cả hai.
+- `apps/mobile/.env.local` vẫn giữ `EXPO_PUBLIC_API_URL` trỏ tới IP LAN của máy dev (xem `apps/mobile/README.md`).
+
+Các lệnh chạy thủ công từng bước bên dưới vẫn dùng được.
+
 ## Backend (`crates/api`)
 
 ```sh

@@ -24,6 +24,22 @@ cp apps/mobile/.env.example apps/mobile/.env.local
 - Đổi `.env.local` xong phải **dừng và chạy lại Metro** (giá trị đọc lúc khởi động, `app.config.ts`).
 - Máy thật không gọi được backend → kiểm tra firewall Windows có chặn cổng 8080 không (backend mặc định nghe `0.0.0.0`).
 
+## Chạy nhanh bằng `pnpm dev` (từ root repo)
+
+`pnpm dev` ở root chạy backend (`crates/api`, cổng 8080) và Expo Go LAN trong cùng một terminal. Dùng `pnpm dev:api` (chỉ backend), `pnpm dev:app` (chỉ Expo Go) hoặc `pnpm dev:client` (Expo dev build). Override env backend như sau:
+
+```powershell
+# PowerShell
+$env:WEATHER_PROVIDER='owm'; $env:OWM_API_KEY='...'; pnpm dev
+```
+
+```sh
+# Bash (Git Bash)
+WEATHER_PROVIDER=owm OWM_API_KEY=... pnpm dev
+```
+
+`EXPO_PUBLIC_API_URL` vẫn đặt trong `apps/mobile/.env.local` (IP LAN của máy dev, xem bảng bên dưới); đổi file này thì dừng và chạy lại `pnpm dev`. Chi tiết hành vi script: `README.md` gốc, mục "Chạy nhanh bằng `pnpm dev`".
+
 ## Cách 1 — Expo Go (nhanh, không cần build)
 
 Dùng được **tới trước Layer 7**: từ layer-7-task-03 app thêm SDK native (ads, Firebase, Adjust, Billing) mà Expo Go không có → khi đó chỉ chạy được bằng dev build.
