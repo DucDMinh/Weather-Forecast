@@ -313,6 +313,34 @@
       "round": 2,
       "report": ".context/review-reports/build-weather-app-layer-5-task-06-round-2-review.md",
       "completedAt": "2026-12-01"
+    },
+    {
+      "task": "layer-6/task-08",
+      "review": "NORMAL PASS",
+      "round": 1,
+      "report": ".context/review-reports/build-weather-app-layer-6-task-08-round-1-review.md",
+      "completedAt": "2026-12-01"
+    },
+    {
+      "task": "layer-6/task-05",
+      "review": "STRICT PASS",
+      "round": 1,
+      "report": ".context/review-reports/build-weather-app-layer-6-task-05-round-1-review.md",
+      "completedAt": "2026-12-01"
+    },
+    {
+      "task": "layer-6/task-03",
+      "review": "STRICT PASS",
+      "round": 1,
+      "report": ".context/review-reports/build-weather-app-layer-6-task-03-round-1-review.md",
+      "completedAt": "2026-12-01"
+    },
+    {
+      "task": "layer-6/task-04",
+      "review": "NORMAL PASS",
+      "round": 1,
+      "report": ".context/review-reports/build-weather-app-layer-6-task-04-round-1-review.md",
+      "completedAt": "2026-12-01"
     }
   ],
   "inProgressTask": null
