@@ -3,7 +3,7 @@
 > **File tự sinh — đừng sửa tay.** Nguồn: `.context/progress.json` (sự thật về trạng thái) + `tasks/weather-app/` + `docs/diagrams/layer-plan.md`.
 > Sinh lại: `node scripts/gen-progress.mjs`. Quy ước cập nhật tiến độ: xem `README.md` § Tiến độ.
 
-- **Task xong:** 44/78
+- **Task xong:** 51/78
 - **Layer đang mở:** 6 / 14 (layer 0–14)
 - Mỗi layer kết thúc bằng checkpoint duyệt; layer N+1 chỉ bắt đầu khi layer N xong + được duyệt.
 
@@ -17,7 +17,7 @@
 | 3 |  | ✅ xong |
 | 4 |  | ✅ xong |
 | 5 |  | ✅ xong |
-| 6 |  | ⏳ chưa làm ← đang mở |
+| 6 |  | ✅ xong ← đang mở |
 | 7 |  | ⏳ chưa làm |
 | 8 |  | ⏳ chưa làm |
 | 9 |  | ⏳ chưa làm |
@@ -101,17 +101,17 @@
 | [layer-5/task-06](../tasks/weather-app/layer-5-task-06.md) | Không ghi đè dữ liệu đã lưu khi lần đọc storage lỗi (m6) + tách AddLocationScreen ≤ 300 dòng | ✅ | STRICT PASS (round 2) | 2026-12-01 |
 | [layer-5/task-07](../tasks/weather-app/layer-5-task-07.md) | i18n: chuẩn hoá bản dịch es về es-ES (decision #44) | ✅ | NORMAL PASS (round 2) | 2026-12-01 |
 
-## Layer 6 — ⏳ chưa làm
+## Layer 6 — ✅ xong
 
 | Task | Nội dung | Trạng thái | Review | Ngày |
 |---|---|---|---|---|
-| [layer-6/task-01](../tasks/weather-app/layer-6-task-01.md) | Postgres foundation (sqlx) + migration `installs` + stub module Phase 4/5 | ⏳ |  |  |
-| [layer-6/task-02](../tasks/weather-app/layer-6-task-02.md) | Paywall triggers never-when (logic thuần) | ⏳ |  |  |
-| [layer-6/task-03](../tasks/weather-app/layer-6-task-03.md) | Interstitial policy + ads-user tap-gate policy (logic thuần) | ⏳ |  |  |
-| [layer-6/task-04](../tasks/weather-app/layer-6-task-04.md) | Banner policy (logic thuần) | ⏳ |  |  |
-| [layer-6/task-05](../tasks/weather-app/layer-6-task-05.md) | External-activity tracker | ⏳ |  |  |
-| [layer-6/task-06](../tasks/weather-app/layer-6-task-06.md) | Hardening storage trước release (dọn key corrupt, chống treo cổng khởi động, giới hạn đọc lại) | ⏳ |  |  |
-| [layer-6/task-08](../tasks/weather-app/layer-6-task-08.md) | Parity test khoá đủ 9 ngôn ngữ complete | ⏳ |  |  |
+| [layer-6/task-01](../tasks/weather-app/layer-6-task-01.md) | Postgres foundation (sqlx) + migration `installs` + stub module Phase 4/5 | ✅ | NORMAL PASS (round 3) | 2026-12-01 |
+| [layer-6/task-02](../tasks/weather-app/layer-6-task-02.md) | Paywall triggers never-when (logic thuần) | ✅ | NORMAL PASS (round 1) | 2026-12-01 |
+| [layer-6/task-03](../tasks/weather-app/layer-6-task-03.md) | Interstitial policy + ads-user tap-gate policy (logic thuần) | ✅ | STRICT PASS (round 1) | 2026-12-01 |
+| [layer-6/task-04](../tasks/weather-app/layer-6-task-04.md) | Banner policy (logic thuần) | ✅ | NORMAL PASS (round 1) | 2026-12-01 |
+| [layer-6/task-05](../tasks/weather-app/layer-6-task-05.md) | External-activity tracker | ✅ | STRICT PASS (round 1) | 2026-12-01 |
+| [layer-6/task-06](../tasks/weather-app/layer-6-task-06.md) | Hardening storage trước release (dọn key corrupt, chống treo cổng khởi động, giới hạn đọc lại) | ✅ | STRICT PASS (round 4) | 2026-12-01 |
+| [layer-6/task-08](../tasks/weather-app/layer-6-task-08.md) | Parity test khoá đủ 9 ngôn ngữ complete | ✅ | NORMAL PASS (round 1) | 2026-12-01 |
 
 ## Layer 7 — ⏳ chưa làm
 

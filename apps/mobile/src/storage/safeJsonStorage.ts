@@ -1,117 +1,194 @@
 // Persisted stores on AsyncStorage (decisions #28, #45).
-// Why writes are blocked while a read is failing: the store then holds defaults, and writing them
-// would replace the saved data on disk. Writes resume once a read succeeds, and a foreground retry
-// tries again. Why unparseable JSON is handled differently: it never heals by itself, so the raw
-// text is copied to a side key (`<key>:corrupt:<ts>`) and the key is rewritten with defaults.
-// Zustand still hydrates in both cases, so the app opens instead of showing a blank screen.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create, type StateCreator } from 'zustand';
-import { createJSONStorage, persist, type PersistOptions, type PersistStorage, type StorageValue } from 'zustand/middleware';
+import { persist, type PersistOptions, type PersistStorage, type StorageValue } from 'zustand/middleware';
 
 const failedReads = new Set<string>();
+const MAX_READ_RETRIES = 3;
 
 export function lastReadFailed(name: string): boolean {
   return failedReads.has(name);
 }
 
-function corruptCopyKey(key: string): string {
-  return `${key}:corrupt:${Date.now()}`;
-}
+class CorruptBackups {
+  private cleanup: Promise<void>;
+  private newest?: string;
+  private copying?: string;
+  private deleting: string[] = [];
 
-// A failed copy is ignored: the app must still start, and the key is rewritten either way.
-async function keepCorruptCopy(key: string, raw: string): Promise<void> {
-  try {
-    await AsyncStorage.setItem(corruptCopyKey(key), raw);
-  } catch (error) {
-    console.warn(`[storage] Could not keep a copy of corrupt "${key}"`, error);
-  }
-}
-
-function createSafeJSONStorage<S>(name: string) {
-  const jsonStorage = createJSONStorage<S>(() => AsyncStorage);
-  const pendingWrites = new Set<Promise<unknown>>();
-  let canWrite = false;
-  let readSucceeded = false;
-  let persistAfterHydration = false;
-
-  function writeIfReady(write: () => unknown): void | Promise<unknown> {
-    if (!canWrite) return;
-    const pending = Promise.resolve(write());
-    pendingWrites.add(pending);
-    const done = () => { pendingWrites.delete(pending); };
-    void pending.then(done, done);
-    return pending;
+  constructor(private readonly key: string) {
+    this.cleanup = this.prune();
   }
 
-  // Corrupt JSON counts as a successful, empty read; the rewrite of defaults is queued for after hydration.
-  // An empty string is an empty value, not corrupt JSON: no copy, no rewrite, same as a missing key.
-  async function parseStored(key: string, raw: string | null): Promise<StorageValue<S> | null> {
-    if (raw === null || raw === '') return null;
+  private async prune(): Promise<void> {
+    const prefix = `${this.key}:corrupt:`;
     try {
-      return JSON.parse(raw) as StorageValue<S>;
+      const copies = (await AsyncStorage.getAllKeys()).filter(
+        (name) => name.startsWith(prefix) && /^\d+$/.test(name.slice(prefix.length)),
+      );
+      const keep = this.newest ?? copies.sort((a, b) => Number(b.slice(prefix.length)) - Number(a.slice(prefix.length)))[0];
+      this.deleting = copies.filter((name) => name !== keep && name !== this.copying);
+      if (this.deleting.length) await AsyncStorage.multiRemove(this.deleting);
     } catch (error) {
-      persistAfterHydration = true;
-      console.warn(`[storage] "${key}" holds invalid JSON, starting from defaults`, error);
-      await keepCorruptCopy(key, raw);
+      console.warn(`[storage] Could not prune corrupt copies of "${this.key}"`, error);
+    } finally {
+      this.deleting = [];
+    }
+  }
+
+  async save(raw: string): Promise<boolean> {
+    let timestamp = Date.now();
+    // A clock rollback may reuse a name already sent to native storage for removal.
+    while (this.deleting.includes(`${this.key}:corrupt:${timestamp}`)) timestamp++;
+    const copy = `${this.key}:corrupt:${timestamp}`;
+    this.copying = copy;
+    try {
+      await AsyncStorage.setItem(copy, raw);
+      this.newest = copy;
+      this.cleanup = this.cleanup.then(() => this.prune());
+      return true;
+    } catch (error) {
+      console.warn(`[storage] Could not keep a copy of corrupt "${this.key}"`, error);
+      return false;
+    } finally {
+      this.copying = undefined;
+    }
+  }
+}
+
+class SafeJSONStorage<S> implements PersistStorage<S> {
+  private readonly pendingWrites = new Set<Promise<unknown>>();
+  private readonly backups: CorruptBackups;
+  copy: Promise<void> | undefined;
+  private raw: string | null = null;
+  private readSucceeded = false;
+  private requiresBackup = false;
+  private persistAfterHydration = false;
+  canWrite = false;
+
+  constructor(private readonly name: string) {
+    this.backups = new CorruptBackups(name);
+  }
+
+  startHydration(): void {
+    this.canWrite = false;
+    this.readSucceeded = false;
+    this.persistAfterHydration = false;
+    this.raw = null;
+  }
+
+  finishHydration(): boolean {
+    const recovered = failedReads.has(this.name);
+    if (this.readSucceeded && !this.requiresBackup) failedReads.delete(this.name);
+    this.canWrite = this.readSucceeded;
+    this.raw = null;
+    return this.canWrite && (this.persistAfterHydration || recovered);
+  }
+
+  quarantine(reason: 'invalid-json' | 'incompatible-state'): void {
+    console.warn(`[storage] Could not restore "${this.name}", keeping in-memory state`);
+    const raw = this.raw;
+    if (!raw) return;
+    this.raw = null;
+    this.persistAfterHydration = true;
+    // Other stores must not prune their data using fallback state while valid bytes are still at risk.
+    this.requiresBackup = reason === 'incompatible-state';
+    if (this.requiresBackup) failedReads.add(this.name);
+    this.copy = this.backups.save(raw).then((saved) => {
+      if (!this.requiresBackup) return;
+      this.requiresBackup = false;
+      if (!saved) {
+        this.readSucceeded = false;
+        this.canWrite = false;
+      } else if (this.canWrite) {
+        failedReads.delete(this.name);
+      }
+    });
+    void this.copy.then(() => { this.copy = undefined; });
+  }
+
+  async getItem(key: string): Promise<StorageValue<S> | null> {
+    if (this.pendingWrites.size) await Promise.allSettled(this.pendingWrites);
+    try {
+      this.raw = await AsyncStorage.getItem(key);
+    } catch (error) {
+      failedReads.add(this.name);
+      console.warn(`[storage] Could not read "${this.name}", starting from defaults`, error);
+      return null;
+    }
+    this.readSucceeded = true;
+    if (!this.raw) return null;
+    try {
+      return JSON.parse(this.raw) as StorageValue<S>;
+    } catch {
+      this.quarantine('invalid-json');
       return null;
     }
   }
 
-  const storage: PersistStorage<S> = {
-    async getItem(key) {
-      // Read after any writes already sent to AsyncStorage. New writes are blocked by the hydration gate.
-      if (pendingWrites.size > 0) await Promise.allSettled(pendingWrites);
-      let raw: string | null;
-      try {
-        raw = await AsyncStorage.getItem(key);
-      } catch (error) {
-        failedReads.add(name);
-        console.warn(`[storage] Could not read "${name}", starting from defaults`, error);
-        // Zustand completes hydration from in-memory state, allowing the app to start.
-        return null;
-      }
-      readSucceeded = true;
-      return parseStored(key, raw);
-    },
-    setItem(key, value) {
-      // A healthy startup can still receive an early mutation. Persist the merged state after
-      // hydration, since this pre-hydration snapshot may be missing stored fields.
-      if (!canWrite && !lastReadFailed(name)) persistAfterHydration = true;
-      return writeIfReady(() => jsonStorage?.setItem(key, value));
-    },
-    removeItem: (key) => writeIfReady(() => jsonStorage?.removeItem(key)),
-  };
+  private writeIfReady(write: () => Promise<void>): void | Promise<void> {
+    if (!this.canWrite) return;
+    // Copy the original bytes before replacing the primary key, including on synchronous merge failures.
+    const pending = this.copy ? this.copy.then(() => this.canWrite ? write() : undefined) : write();
+    this.pendingWrites.add(pending);
+    const done = () => { this.pendingWrites.delete(pending); };
+    void pending.then(done, done);
+    return pending;
+  }
 
+  setItem(key: string, value: StorageValue<S>): void | Promise<void> {
+    if (!this.canWrite && !lastReadFailed(this.name)) this.persistAfterHydration = true;
+    return this.writeIfReady(() => AsyncStorage.setItem(key, JSON.stringify(value)));
+  }
+
+  removeItem(key: string): void | Promise<void> {
+    return this.writeIfReady(() => AsyncStorage.removeItem(key));
+  }
+}
+
+type StoreOptions<T, S> = Omit<PersistOptions<T, S>, 'storage' | 'skipHydration'>;
+
+function guardedOptions<T, S>(options: StoreOptions<T, S>, storage: SafeJSONStorage<S | undefined>) {
+  const { merge, migrate } = options;
+  let migrationFailed = false;
   return {
+    ...options,
     storage,
-    canWrite: () => canWrite,
-    startHydration() {
-      canWrite = false;
-      readSucceeded = false;
-      persistAfterHydration = false;
-    },
-    finishHydration() {
-      const recoveredFromFailure = failedReads.has(name);
-      if (readSucceeded) failedReads.delete(name);
-      canWrite = readSucceeded;
-      // After a recovered read the merged state (disk + this session's changes) is written back at once,
-      // so those changes survive an app kill before the next mutation.
-      return canWrite && (persistAfterHydration || recoveredFromFailure);
+    skipHydration: true,
+    migrate: migrate && (async (stored: unknown, version: number) => {
+      try {
+        return await migrate(stored, version);
+      } catch {
+        storage.quarantine('incompatible-state');
+        migrationFailed = true;
+        return undefined;
+      }
+    }),
+    merge: (stored: unknown, current: T) => {
+      if (migrationFailed) {
+        migrationFailed = false;
+        return current;
+      }
+      try {
+        return merge ? merge(stored, current) : { ...current, ...(stored as Partial<T>) };
+      } catch {
+        storage.quarantine('incompatible-state');
+        return current;
+      }
     },
   };
 }
 
 export function createSafelyPersistedStore<T>() {
-  return <S>(
-    config: StateCreator<T, [['zustand/persist', unknown]]>,
-    options: Omit<PersistOptions<T, S>, 'storage' | 'skipHydration'>,
-  ) => {
-    const safe = createSafeJSONStorage<S>(options.name);
-    const store = create<T>()(persist(config, { ...options, storage: safe.storage, skipHydration: true }));
+  return <S>(config: StateCreator<T, [['zustand/persist', unknown]]>, options: StoreOptions<T, S>) => {
+    const safe = new SafeJSONStorage<S | undefined>(options.name);
+    const store = create<T>()(persist(config, guardedOptions(options, safe)));
     const { rehydrate, clearStorage, hasHydrated } = store.persist;
+    let stateHydration: Promise<void> | undefined;
     let hydration: Promise<void> | undefined;
     let committed = false;
     let recovering = false;
+    let retries = 0;
 
     store.persist.onFinishHydration(() => {
       const persistMergedState = safe.finishHydration();
@@ -121,21 +198,31 @@ export function createSafelyPersistedStore<T>() {
     store.persist.rehydrate = () => {
       if (hydration) return hydration;
       recovering = hasHydrated() && lastReadFailed(options.name);
+      if (recovering && retries >= MAX_READ_RETRIES) return Promise.resolve();
+      if (recovering) retries++;
       committed = false;
       safe.startHydration();
-      hydration = Promise.resolve().then(rehydrate).finally(() => { hydration = undefined; });
+      stateHydration = Promise.resolve().then(rehydrate);
+      hydration = stateHydration
+        .then(() => safe.copy)
+        .finally(() => {
+          if (safe.canWrite) retries = 0;
+          stateHydration = undefined;
+          hydration = undefined;
+        });
       return hydration;
     };
     // A retry keeps the shell mounted. Only the initial load gates startup.
     store.persist.hasHydrated = () => hydration && !committed ? recovering : hasHydrated();
     store.persist.clearStorage = () => {
       // Zustand's clearStorage would also cancel a pending hydration, even if the adapter ignores removal.
-      if (safe.canWrite()) clearStorage();
+      if (safe.canWrite) clearStorage();
     };
     void store.persist.rehydrate();
-
     return Object.assign(store, {
-      waitForHydration: () => hydration,
+      // Fetches can use in-memory fallback while the backup still guards disk writes.
+      waitForHydration: () => stateHydration,
+      waitForStorageRecovery: () => hydration,
       retryStorageRead: () => lastReadFailed(options.name) ? store.persist.rehydrate() : undefined,
     });
   };

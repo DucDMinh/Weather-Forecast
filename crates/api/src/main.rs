@@ -16,7 +16,9 @@ async fn main() -> anyhow::Result<()> {
 
     // Returning the error (instead of panicking) prints a clear "missing required env var X".
     let config = Config::from_env().context("invalid configuration")?;
-    let app = weather_api::app(&config).context("failed to build application")?;
+    let app = weather_api::app_with_database(&config)
+        .await
+        .context("failed to build application")?;
 
     let listener = tokio::net::TcpListener::bind(config.bind_addr)
         .await
