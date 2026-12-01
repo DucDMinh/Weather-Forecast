@@ -3,7 +3,7 @@
 > **File tự sinh — đừng sửa tay.** Nguồn: `.context/progress.json` (sự thật về trạng thái) + `tasks/weather-app/` + `docs/diagrams/layer-plan.md`.
 > Sinh lại: `node scripts/gen-progress.mjs`. Quy ước cập nhật tiến độ: xem `README.md` § Tiến độ.
 
-- **Task xong:** 37/75
+- **Task xong:** 40/75
 - **Layer đang mở:** 5 / 14 (layer 0–14)
 - Mỗi layer kết thúc bằng checkpoint duyệt; layer N+1 chỉ bắt đầu khi layer N xong + được duyệt.
 
@@ -16,7 +16,7 @@
 | 2 |  | ✅ xong |
 | 3 |  | ✅ xong |
 | 4 |  | ✅ xong |
-| 5 |  | ⏳ chưa làm ← đang mở |
+| 5 |  | 🔄 3/6 ← đang mở |
 | 6 |  | ⏳ chưa làm |
 | 7 |  | ⏳ chưa làm |
 | 8 |  | ⏳ chưa làm |
@@ -89,13 +89,13 @@
 | [layer-4/task-04](../tasks/weather-app/layer-4-task-04.md) | Chống lạm dụng `/v1/weather`: trần theo IP + giới hạn cache server | ✅ | STRICT PASS (round 1) | 2026-12-01 |
 | [layer-4/task-05](../tasks/weather-app/layer-4-task-05.md) | Dọn dẹp sau Layer 3 — IconButton màu, autofocus S5, a11y chất ô nhiễm, giới hạn cache, test chập chờn | ✅ | STRICT PASS (round 1) | 2026-12-01 |
 
-## Layer 5 — ⏳ chưa làm
+## Layer 5 — 🔄 3/6
 
 | Task | Nội dung | Trạng thái | Review | Ngày |
 |---|---|---|---|---|
-| [layer-5/task-01](../tasks/weather-app/layer-5-task-01.md) | OWM provider thật (One Call 3.0 + Air Pollution song song, timeout 8 s) | ⏳ |  |  |
-| [layer-5/task-02](../tasks/weather-app/layer-5-task-02.md) | G8: số thập phân theo locale ngôn ngữ app (vi "4,2 km", en "4.2 km") | ⏳ |  |  |
-| [layer-5/task-03](../tasks/weather-app/layer-5-task-03.md) | i18n: dịch đủ pt, es (mọi namespace demo) | ⏳ |  |  |
+| [layer-5/task-01](../tasks/weather-app/layer-5-task-01.md) | OWM provider thật (One Call 3.0 + Air Pollution song song, timeout 8 s) | ✅ | STRICT PASS (round 2) | 2026-12-01 |
+| [layer-5/task-02](../tasks/weather-app/layer-5-task-02.md) | G8: số thập phân theo locale ngôn ngữ app (vi "4,2 km", en "4.2 km") | ✅ | STRICT PASS (round 2) | 2026-12-01 |
+| [layer-5/task-03](../tasks/weather-app/layer-5-task-03.md) | i18n: dịch đủ pt, es (mọi namespace demo) | ✅ | NORMAL PASS (round 1) | 2026-12-01 |
 | [layer-5/task-04](../tasks/weather-app/layer-5-task-04.md) | i18n: dịch đủ id, hi, zh (mọi namespace demo) | ⏳ |  |  |
 | [layer-5/task-05](../tasks/weather-app/layer-5-task-05.md) | i18n: dịch đủ ru, ja (mọi namespace demo) | ⏳ |  |  |
 | [layer-5/task-06](../tasks/weather-app/layer-5-task-06.md) | Không ghi đè dữ liệu đã lưu khi lần đọc storage lỗi (m6) + tách AddLocationScreen ≤ 300 dòng | ⏳ |  |  |
