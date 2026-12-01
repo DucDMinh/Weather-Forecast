@@ -220,10 +220,12 @@ Mỗi component: props chính · token · trạng thái · a11y. Tên gợi ý c
 - Dưới: đường nhiệt độ (polyline `accent.violet` 2 dp + chấm `text.primary` r 3.5, cao 22) · hàng xác suất mưa (`caption`, `accent.sky`, giọt nước 10×12).
 - Light: mẫu HomeLight bỏ đường nhiệt độ và đặt xác suất mưa trong cột; spec giữ **một** cấu trúc cho cả 2 theme (có đường nhiệt độ) để không phân nhánh component (**ĐX**).
 - a11y: mỗi cột 1 phần tử đọc "10:00, 24 độ, nắng, khả năng mưa 0 phần trăm"; đường nhiệt độ ẩn.
+- **12h (CR-002, user chốt 2026-12-01):** nhãn giờ **2 dòng** — dòng trên số giờ (`label`, i18n: vi "4", ja "4時", zh "4时"; mốc lẻ phút "3:30"), dòng dưới buổi (`caption`, cùng màu nhãn; vi "CH", ja "午後"). Cột "Bây giờ" giữ 2 dòng chiều cao (dòng dưới trống hoặc tự xuống dòng) để các cột thẳng hàng. Không dựa vào tự co chữ (Android không co tin cậy). 24h giữ 1 dòng như cũ.
 
 ### 4.6 `DailyRow`
 - Hàng min 58, gap 12, divider `border.divider` (trừ hàng cuối). Cột ngày rộng 52: tên thứ `label` (hàng đầu "Hôm nay" màu `accent.sky`) + ngày `caption` `text.secondary` · glyph 30 · khối giữa (flex): mô tả `body` + "{pop}% · {lượng mưa}" `caption` `accent.sky` có giọt nước · cao/thấp `bodyL`/500 "27° / 19°".
 - Home hiện đủ 8 ngày (R-21).
+- **Bố cục 2 tầng (CR-004, user chốt 2026-12-01 — thay bố cục 4 cột ở trên cho Home):** tầng trên: cột ngày (bề rộng chung = nhãn dài nhất trong danh sách, nhãn không cắt) · glyph 30 · (flex) · cao/thấp `bodyL`/500; tầng dưới: thụt thẳng mép glyph, mô tả `body` (tối đa 2 dòng) rồi chip mưa "{pop}% · {lượng mưa}" `caption` `accent.sky` có giọt nước (chip nguyên khối, cách mô tả bằng gap; không vừa thì xuống dòng riêng — tầng dưới tối đa 3 dòng), trải tới mép phải, ngắt theo từ (không ngắt giữa từ ở 360 dp với vi/ru). Ngày ("01/12") nằm dưới tên thứ ở cột ngày như cũ. a11y hàng không đổi.
 
 ### 4.7 `DetailRow`
 - Hàng min 52, gap 12, divider. Icon slot 22 (`text.secondary`) · nhãn `body` `text.secondaryStrong` (flex) · giá trị `bodyL`/500.
@@ -277,6 +279,7 @@ Mỗi component: props chính · token · trạng thái · a11y. Tên gợi ý c
 - Card 1: cung đứt `accent.violet` + phần đã đi `glyph.sun` + chấm mặt trời 9 theo tỉ lệ thời gian giữa mọc/lặn; đường chân trời `border.decor`. Dưới: "Bình minh" / "Hoàng hôn" (`label` `text.secondary` + giờ `screenTitle`).
 - Ngoài khoảng mọc-lặn: ẩn chấm mặt trời, giữ cung (**ĐX**). Thiếu sunrise/sunset (vùng cực) → thay cung bằng dòng "Không có mặt trời mọc/lặn hôm nay" (**ĐX**).
 - Card 2: Trăng mọc · glyph pha trăng 56 + tên pha (8 tên theo `moon_phase`, i18n) · Trăng lặn.
+- Thiếu `moonrise`/`moonset` (trong ngày trăng không mọc/không lặn): **giữ ô**, thay giờ bằng chữ "Không mọc hôm nay" / "Không lặn hôm nay" (`bodyS` `text.secondary`, i18n 9 ngôn ngữ), bố cục 3 phần không đổi (CR-001, 2026-12-01).
 
 ### 4.19 `WindCompass`
 - Card content: la bàn 120 (đĩa `bg.raised`, vòng chấm `border.decor`, chữ hướng 11 `text.secondary`, hướng Bắc `accent.sky`; chữ hướng i18n: vi = B/N/T/Đ) + kim `accent.violet` xoay theo `wind_deg`. Phải: tốc độ `headline` + đơn vị `bodyS` `text.secondary` · "Hướng {deg}° · {tên hướng}" `label` `text.secondaryStrong` · divider · Gió giật / Áp suất (`bodyS`, nhãn `text.secondary`).

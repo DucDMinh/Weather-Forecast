@@ -2,7 +2,7 @@
   "openMenu": "Buka menu",
   "closeMenu": "Tutup menu",
   "addLocation": "Tambah lokasi",
-  "headerDateLine": "{{date}} · {{time}} · Diperbarui pukul {{updated}}",
+  "headerUpdated": "Diperbarui pukul {{updated}}",
   "headerA11y": "{{name}}, lokasi ke-{{index}} dari {{total}}",
   "headerDay": "{{weekday}}, {{date}}",
   "weekday": {

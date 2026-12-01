@@ -2,7 +2,7 @@
   "openMenu": "Mở menu",
   "closeMenu": "Đóng menu",
   "addLocation": "Thêm vị trí",
-  "headerDateLine": "{{date}} · {{time}} · Cập nhật lúc {{updated}}",
+  "headerUpdated": "Cập nhật lúc {{updated}}",
   "headerA11y": "{{name}}, vị trí {{index}} trên {{total}}",
   "headerDay": "{{weekday}}, {{date}}",
   "weekday": {

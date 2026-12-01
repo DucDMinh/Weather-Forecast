@@ -3,6 +3,8 @@
   "sunset": "Sunset",
   "moonrise": "Moonrise",
   "moonset": "Moonset",
+  "noMoonrise": "No moonrise today",
+  "noMoonset": "No moonset today",
   "noSunToday": "No sunrise or sunset today",
   "moonPhase": {
     "newMoon": "New moon",

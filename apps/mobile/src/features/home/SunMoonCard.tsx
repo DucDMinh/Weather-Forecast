@@ -1,5 +1,6 @@
 // Home block 9 "Sun & Moon" (R-21, design-spec §4.18): SectionHeader + sun-arc card + moon card (gap 12).
-// Times are shown in the location's time zone; a field missing from `daily[0]` hides its row (never "--").
+// Times are shown in the location's time zone. Missing sun times → "no sun today" card; missing moonrise/moonset
+// keeps its slot with a status line (CR-001) so the moon row never changes layout between days.
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Line, Path } from 'react-native-svg';
@@ -115,11 +116,28 @@ type TimeStatProps = { label: string; unixSeconds: number; timezoneOffset: numbe
 
 function TimeStat({ label, unixSeconds, timezoneOffset, timeFormat, testID }: TimeStatProps) {
   const theme = useTheme();
-  const time = formatTime(unixSeconds, timezoneOffset, timeFormat);
+  const { t } = useTranslation();
+  const time = formatTime(unixSeconds, timezoneOffset, timeFormat, t);
   return (
     <View testID={testID} accessible accessibilityLabel={`${label}, ${time}`} style={styles.stat}>
       <Text style={[theme.type.label, { color: theme.colors.text.secondary }]}>{label}</Text>
       <Text style={[theme.type.screenTitle, { color: theme.colors.text.primary }]}>{time}</Text>
+    </View>
+  );
+}
+
+// OWM omits moonrise/moonset on days the moon does not rise/set; the slot stays with a status line
+// so the 3-part moon row keeps its layout. Wraps within MISSING_TEXT_MAX_WIDTH to keep the card height.
+const MISSING_TEXT_MAX_WIDTH = 96;
+
+type MissingStatProps = { label: string; text: string; testID: string };
+
+function MissingStat({ label, text, testID }: MissingStatProps) {
+  const theme = useTheme();
+  return (
+    <View testID={testID} accessible accessibilityLabel={`${label}, ${text}`} style={styles.stat}>
+      <Text style={[theme.type.label, { color: theme.colors.text.secondary }]}>{label}</Text>
+      <Text style={[theme.type.bodyS, styles.missingText, { color: theme.colors.text.secondary }]}>{text}</Text>
     </View>
   );
 }
@@ -159,8 +177,10 @@ function MoonCard({ today, timezoneOffset, timeFormat }: CardBodyProps) {
   if (moonrise === undefined && moonset === undefined && phaseKey === undefined) return null;
   return (
     <Card testID="moon-card" style={[styles.statRow, { gap: theme.space.md }]}>
-      {moonrise !== undefined && (
+      {moonrise !== undefined ? (
         <TimeStat testID="moonrise" label={t('moonrise')} unixSeconds={moonrise} timezoneOffset={timezoneOffset} timeFormat={timeFormat} />
+      ) : (
+        <MissingStat testID="moonrise" label={t('moonrise')} text={t('noMoonrise')} />
       )}
       {phase !== undefined && phaseKey !== undefined && (
         <View style={[styles.phase, { gap: theme.space.xs }]}>
@@ -170,8 +190,10 @@ function MoonCard({ today, timezoneOffset, timeFormat }: CardBodyProps) {
           </Text>
         </View>
       )}
-      {moonset !== undefined && (
+      {moonset !== undefined ? (
         <TimeStat testID="moonset" label={t('moonset')} unixSeconds={moonset} timezoneOffset={timezoneOffset} timeFormat={timeFormat} />
+      ) : (
+        <MissingStat testID="moonset" label={t('moonset')} text={t('noMoonset')} />
       )}
     </Card>
   );
@@ -204,6 +226,7 @@ export function SunMoonCard({ today, now, timezoneOffset }: SunMoonCardProps) {
 const styles = StyleSheet.create({
   statRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   stat: { alignItems: 'center', gap: 2 },
+  missingText: { textAlign: 'center', maxWidth: MISSING_TEXT_MAX_WIDTH },
   phase: { flex: 1, alignItems: 'center' },
   phaseName: { textAlign: 'center' },
 });

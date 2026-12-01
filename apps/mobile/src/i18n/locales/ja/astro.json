@@ -3,6 +3,8 @@
   "sunset": "日の入り",
   "moonrise": "月の出",
   "moonset": "月の入り",
+  "noMoonrise": "今日は月の出がありません",
+  "noMoonset": "今日は月の入りがありません",
   "noSunToday": "今日は日の出または日の入りがありません",
   "moonPhase": {
     "newMoon": "新月",

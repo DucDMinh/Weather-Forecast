@@ -27,7 +27,7 @@ type CardWeather = { temp?: string; highLow?: string; localTime: string; data: W
 function cardWeather(data: WeatherResponse, units: UnitSettings, t: TFunction): CardWeather {
   const nowSeconds = Math.floor(Date.now() / 1000);
   const weekday = t(`forecast:weekdayShort.${locationWeekday(nowSeconds, data.timezone_offset)}`);
-  const localTime = `${weekday} ${formatTime(nowSeconds, data.timezone_offset, units.timeFormat)}`;
+  const localTime = `${weekday} ${formatTime(nowSeconds, data.timezone_offset, units.timeFormat, t)}`;
   const today = data.daily[0]?.temp;
   const highLow =
     today?.max === undefined || today.min === undefined

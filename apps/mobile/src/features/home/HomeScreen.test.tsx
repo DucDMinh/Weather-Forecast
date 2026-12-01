@@ -1,5 +1,5 @@
 import { act, fireEvent, render, renderHook, screen, within } from '@testing-library/react-native';
-import { AccessibilityInfo, AppState, type AppStateStatus } from 'react-native';
+import { AccessibilityInfo, AppState, StyleSheet, type AppStateStatus } from 'react-native';
 
 import { ApiError, apiRequest } from '@/api/client';
 import { enableGps } from '@/features/locations/LocationsScreen';
@@ -50,10 +50,10 @@ function setLocations(saved: SavedLocation[], selectedId: string | null = null) 
 
 const openMenu = jest.fn();
 
-async function renderHome() {
+async function renderHome(topInset = 0) {
   await render(
     <ThemeProvider mode="dark">
-      <HomeScreen topInset={0} onOpenMenu={openMenu} />
+      <HomeScreen topInset={topInset} onOpenMenu={openMenu} />
     </ThemeProvider>,
   );
 }
@@ -242,6 +242,35 @@ describe('Home refresh and states (R-30)', () => {
     expect(mockPush).toHaveBeenCalledWith('/locations');
     await fireEvent.press(error.getByRole('button', { name: 'Thử lại' }));
     expect(apiRequestMock).toHaveBeenCalledTimes(2);
+  });
+});
+
+// CR-005: the status bar is transparent and the weather backdrop runs under it, so the scroll view
+// must start below the inset. Padding the content instead lets scrolled text pass under the icons.
+describe('Home scroll keeps clear of the status bar (CR-005)', () => {
+  it('page scroll starts below the top inset; content has no top padding', async () => {
+    seed(SAIGON, { data: rain });
+    await renderHome(44);
+    const scroll = screen.getByTestId('home-page-scroll');
+    expect(StyleSheet.flatten(scroll.props.style)).toMatchObject({ marginTop: 44 });
+    expect(StyleSheet.flatten(scroll.props.contentContainerStyle).paddingTop ?? 0).toBe(0);
+  });
+
+  it('no-location scroll starts below the top inset; content has no top padding', async () => {
+    setLocations([]);
+    await renderHome(44);
+    const scroll = screen.getByTestId('home-no-location');
+    expect(StyleSheet.flatten(scroll.props.style)).toMatchObject({ marginTop: 44 });
+    expect(StyleSheet.flatten(scroll.props.contentContainerStyle).paddingTop ?? 0).toBe(0);
+  });
+
+  it('no-location frame paints the app background under the status bar (not the nav default)', async () => {
+    setLocations([]);
+    await renderHome(44);
+    const frame = StyleSheet.flatten(screen.getByTestId('home-no-location-frame').props.style);
+    const scroll = StyleSheet.flatten(screen.getByTestId('home-no-location').props.style);
+    expect(frame).toMatchObject({ flex: 1, backgroundColor: scroll.backgroundColor });
+    expect(frame.backgroundColor).toEqual(expect.any(String));
   });
 });
 

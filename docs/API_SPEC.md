@@ -151,10 +151,10 @@ Giờ địa phương của vị trí = `dt + timezone_offset` (hoặc dùng IAN
 - `hourly` tối đa 48 phần tử, `daily` tối đa 8, `minutely` tối đa 61 (theo OWM) — **có thể ít hơn**, app không giả định độ dài.
   `daily[0]` = ngày hôm nay theo timezone của vị trí; `hourly[0]` = giờ hiện tại.
 - OWM trả `moonrise`/`moonset`/`sunrise`/`sunset` = `0` khi không có sự kiện trong ngày (vùng cực, trăng không mọc) →
-  backend **bỏ field** (vắng mặt) [contract]. App: thiếu → ẩn (design-spec §4.18).
+  backend **bỏ field** (vắng mặt) [contract]. App: sunrise/sunset thiếu → thay cung bằng dòng "Không có mặt trời mọc/lặn hôm nay"; moonrise/moonset thiếu → **giữ ô**, hiện "Không mọc hôm nay"/"Không lặn hôm nay" (CR-001, design-spec §4.18, decision #49).
 - `weather[]`: mảng điều kiện của OWM; app dùng phần tử `[0]`. Mảng rỗng/vắng → app dùng fallback (design-spec §3.1 dòng 5).
 - Client đọc thiếu `stale` (server cũ) → coi `false`.
-- App ẩn ô/dòng/khối khi field vắng (R-26/R-27 AC, design-spec S2 "không hiện `--`").
+- App ẩn ô/dòng/khối khi field vắng (R-26/R-27 AC, design-spec S2 "không hiện `--`") — **ngoại lệ:** card trăng Home giữ ô mọc/lặn với chữ trạng thái (CR-001, R-21).
 
 ### 3.6 Schema response 200
 

@@ -1,8 +1,149 @@
 {
   "mode": "maintenance",
   "activeWorkItem": "start/weather-app",
-  "features": [],
-  "bugs": [],
+  "features": [
+    {
+      "id": "CR-001",
+      "slug": "moon-no-rise-display",
+      "workItem": "feature-moon-no-rise-display",
+      "classification": "MODIFY",
+      "status": "done",
+      "pending": [],
+      "tasks": [
+        {
+          "task": "phase-1/task-01",
+          "review": "NORMAL PASS",
+          "round": 1,
+          "report": ".context/review-reports/feature-moon-no-rise-display-phase-1-task-01-round-1-review.md"
+        }
+      ],
+      "changeFile": "spec/changes/archive/2026-12-01-moon-no-rise-display.md",
+      "startedAt": "2026-12-01",
+      "specValidation": ".context/review-reports/feature-moon-no-rise-display-spec-validation.md (PASS)",
+      "completedAt": "2026-12-01"
+    }
+  ],
+  "bugs": [
+    {
+      "id": "CR-006",
+      "slug": "demo-server-error-instruction",
+      "status": "done",
+      "classification": "BUG (doc-only)",
+      "risk": "LOW",
+      "changeFile": "spec/changes/archive/2026-12-01-demo-server-error-instruction.md",
+      "startedAt": "2026-12-01",
+      "review": "FAST PASS",
+      "round": 1,
+      "report": ".context/review-reports/bug-demo-server-error-instruction-phase-1-task-01-round-1-review.md",
+      "docImpact": "docs/DEMO.md §3 (doc-only)",
+      "testScope": "không sinh lại — doc-only, không đổi code/behavior",
+      "completedAt": "2026-12-01"
+    },
+    {
+      "id": "CR-003",
+      "slug": "12h-time-format (T01 helper + T03 header)",
+      "workItem": "bug-12h-time-format",
+      "status": "done",
+      "tasks": [
+        {
+          "task": "phase-1/task-01",
+          "review": "STRICT PASS",
+          "round": 1,
+          "report": ".context/review-reports/bug-12h-time-format-phase-1-task-01-round-1-review.md"
+        },
+        {
+          "task": "phase-1/task-03",
+          "review": "NORMAL PASS",
+          "round": 1,
+          "report": ".context/review-reports/bug-12h-time-format-phase-1-task-03-round-1-review.md"
+        }
+      ],
+      "changeFile": "spec/changes/archive/2026-12-01-12h-ampm-inconsistent.md",
+      "startedAt": "2026-12-01",
+      "completedAt": "2026-12-01"
+    },
+    {
+      "id": "CR-002",
+      "slug": "hourly-12h-label-overflow (T02)",
+      "workItem": "bug-12h-time-format",
+      "status": "done_with_known_issue",
+      "tasks": [
+        {
+          "task": "phase-1/task-02",
+          "review": "FAIL (unverifiable)",
+          "round": 1,
+          "report": ".context/review-reports/bug-12h-time-format-phase-1-task-02-round-1-review.md"
+        },
+        {
+          "task": "phase-1/task-02",
+          "review": "STRICT FAIL (F1 vi 360dp now-column)",
+          "round": 2,
+          "report": ".context/review-reports/bug-12h-time-format-phase-1-task-02-round-2-review.md"
+        }
+      ],
+      "changeFile": "spec/changes/archive/2026-12-01-hourly-12h-label-overflow.md",
+      "startedAt": "2026-12-01",
+      "decision": "user 2026-12-01: nhãn 2 dòng giờ/buổi; user 2026-12-01 chấp nhận như hiện tại, F1/F3-F5 → CR-007",
+      "completedAt": "2026-12-01"
+    },
+    {
+      "id": "CR-004",
+      "slug": "daily-list-truncation",
+      "workItem": "bug-daily-list-truncation",
+      "status": "done",
+      "changeFile": "spec/changes/archive/2026-12-01-daily-list-truncation.md",
+      "startedAt": "2026-12-01",
+      "decision": "user 2026-12-01: hàng 2 tầng",
+      "tasks": [
+        {
+          "task": "phase-1/task-01",
+          "review": "FAIL",
+          "round": 1,
+          "report": ".context/review-reports/bug-daily-list-truncation-phase-1-task-01-round-1-review.md"
+        },
+        {
+          "task": "phase-1/task-01",
+          "review": "FAST PASS",
+          "round": 2,
+          "report": ".context/review-reports/bug-daily-list-truncation-phase-1-task-01-round-2-review.md"
+        }
+      ],
+      "residualRisk": "font scale > 1.0 chưa kiểm; MINOR tách DailyDetail + test marginLeft/đổi ngôn ngữ",
+      "completedAt": "2026-12-01"
+    },
+    {
+      "id": "CR-005",
+      "slug": "statusbar-overlap-scroll",
+      "workItem": "bug-statusbar-overlap-scroll",
+      "status": "done",
+      "tasks": [
+        {
+          "task": "phase-1/task-01",
+          "review": "FAIL",
+          "round": 1,
+          "report": ".context/review-reports/bug-statusbar-overlap-scroll-phase-1-task-01-round-1-review.md"
+        },
+        {
+          "task": "phase-1/task-01",
+          "review": "NORMAL PASS",
+          "round": 2,
+          "report": ".context/review-reports/bug-statusbar-overlap-scroll-phase-1-task-01-round-2-review.md"
+        }
+      ],
+      "changeFile": "spec/changes/archive/2026-12-01-statusbar-overlap-scroll.md",
+      "startedAt": "2026-12-01",
+      "residualRisk": "S11 chưa chụp trên máy (user chấp nhận)",
+      "completedAt": "2026-12-01"
+    },
+    {
+      "id": "CR-007",
+      "slug": "hourly-now-label-360dp",
+      "status": "pending",
+      "changeFile": "spec/changes/2026-12-01-hourly-now-label-360dp.md",
+      "createdAt": "2026-12-01",
+      "source": "T02 reviewer round 2 F1 (user chấp nhận CR-002 kèm lỗi đã biết)"
+    }
+  ],
   "totalLayers": 15,
   "currentLayer": 6,
   "completedTasks": [
@@ -364,5 +505,10 @@
       "completedAt": "2026-12-01"
     }
   ],
-  "inProgressTask": null
+  "inProgressTask": null,
+  "spec": {
+    "specVersion": "1.2.0",
+    "scopeVersion": 2,
+    "update": "spec/updates/2026-12-01-backlog-cr001-cr006.md"
+  }
 }

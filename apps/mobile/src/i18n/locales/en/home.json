@@ -2,7 +2,7 @@
   "openMenu": "Open menu",
   "closeMenu": "Close menu",
   "addLocation": "Add location",
-  "headerDateLine": "{{date}} · {{time}} · Updated {{updated}}",
+  "headerUpdated": "Updated {{updated}}",
   "headerA11y": "{{name}}, location {{index}} of {{total}}",
   "headerDay": "{{weekday}}, {{date}}",
   "weekday": {

@@ -3,6 +3,8 @@
   "sunset": "सूर्यास्त",
   "moonrise": "चंद्रोदय",
   "moonset": "चंद्रास्त",
+  "noMoonrise": "आज चंद्रोदय नहीं",
+  "noMoonset": "आज चंद्रास्त नहीं",
   "noSunToday": "आज सूर्योदय या सूर्यास्त नहीं होगा",
   "moonPhase": {
     "newMoon": "अमावस्या",

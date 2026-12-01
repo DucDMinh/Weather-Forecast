@@ -76,7 +76,7 @@ export function RainNowcast({ minutely, timezoneOffsetSeconds, timeFormat, preci
   const nowcast = deriveRainNowcast(samples);
   if (!nowcast) return null;
 
-  const time = (at: number) => formatTime(at, timezoneOffsetSeconds, timeFormat);
+  const time = (at: number) => formatTime(at, timezoneOffsetSeconds, timeFormat, t);
   const sentence =
     nowcast.kind === 'startsAt' || nowcast.kind === 'stopsAt'
       ? t(`forecast:rainLine.${nowcast.kind}`, { time: time(nowcast.at) })

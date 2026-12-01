@@ -64,7 +64,9 @@ describe('HomeHeader', () => {
     await renderHeader(1);
     expect(screen.getByText('Thành phố Hồ Chí Minh').props.numberOfLines).toBe(1);
     // current.dt is 03:00 UTC = 10:00 Sunday in Ho Chi Minh City; fetched_at is 2 minutes later.
-    expect(screen.getByText('CN, 29/11/2026 · 10:00 · Cập nhật lúc 10:02')).toBeTruthy();
+    expect(screen.getByText('CN, 29/11/2026 ·')).toBeTruthy();
+    expect(screen.getByText('10:00 ·')).toBeTruthy();
+    expect(screen.getByText('Cập nhật lúc 10:02')).toBeTruthy();
     expect(screen.getByTestId('home-header-gps-pin', { includeHiddenElements: true })).toBeTruthy();
   });
 
@@ -90,8 +92,58 @@ describe('HomeHeader', () => {
     await fireEvent.press(screen.getByLabelText('Thêm vị trí'));
     expect(onOpenMenu).toHaveBeenCalledTimes(1);
     expect(onAddLocation).toHaveBeenCalledTimes(1);
-    expect(screen.getByText('CN, 2026-11-29 · 3:00 AM · Cập nhật lúc 3:02 AM')).toBeTruthy();
+    expect(screen.getByText('CN, 2026-11-29 ·')).toBeTruthy();
+    expect(screen.getByText('3:00 SA ·')).toBeTruthy();
+    expect(screen.getByText('Cập nhật lúc 3:02 SA')).toBeTruthy();
     expect(screen.queryByTestId('home-header-gps-pin', { includeHiddenElements: true })).toBeNull();
+  });
+
+  describe('12h date line keeps each cluster whole (CR-003)', () => {
+    const HOUR_S = 3600;
+    // 15:00 UTC on 2026-11-29 (offset 0): an afternoon time so the period word shows.
+    const afternoonNow = rain.current.dt + 12 * HOUR_S;
+    const afternoonUpdated = rain.fetched_at + 12 * HOUR_S;
+
+    function renderAfternoonHeader() {
+      return renderInTheme(
+        <HomeHeader
+          locationName="Hà Nội"
+          isGps={false}
+          pageIndex={0}
+          pageCount={1}
+          nowSeconds={afternoonNow}
+          updatedAtSeconds={afternoonUpdated}
+          timezoneOffsetSeconds={0}
+          timeFormat="12h"
+          dateFormat="YYYY-MM-DD"
+          onOpenMenu={jest.fn()}
+          onAddLocation={jest.fn()}
+        />,
+      );
+    }
+
+    afterEach(async () => {
+      await i18n.changeLanguage('vi');
+    });
+
+    it('vi: "Cập nhật lúc 3:02 CH" is one Text, time and date are separate clusters', async () => {
+      await renderAfternoonHeader();
+      expect(screen.getByText('Cập nhật lúc 3:02 CH')).toBeTruthy();
+      expect(screen.getByText('3:00 CH ·')).toBeTruthy();
+      expect(screen.getByText('CN, 2026-11-29 ·')).toBeTruthy();
+    });
+
+    it('ja: "午後3:02に更新" is one Text (never split at 更新)', async () => {
+      await i18n.changeLanguage('ja');
+      await renderAfternoonHeader();
+      expect(screen.getByText('午後3:02に更新')).toBeTruthy();
+      expect(screen.getByText('午後3:00 ·')).toBeTruthy();
+    });
+
+    it('keeps the full sentence in the accessibility label, in reading order', async () => {
+      await renderAfternoonHeader();
+      expect(screen.getByLabelText('Hà Nội, CN, 2026-11-29 · 3:00 CH · Cập nhật lúc 3:02 CH')).toBeTruthy();
+    });
   });
 
   it('renders no page dots for a single location', async () => {

@@ -3,6 +3,8 @@
   "sunset": "Pôr do sol",
   "moonrise": "Nascer da Lua",
   "moonset": "Pôr da Lua",
+  "noMoonrise": "Sem nascer da Lua hoje",
+  "noMoonset": "Sem pôr da Lua hoje",
   "noSunToday": "Sem nascer ou pôr do sol hoje",
   "moonPhase": {
     "newMoon": "Lua nova",

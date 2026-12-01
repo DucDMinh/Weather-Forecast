@@ -114,28 +114,32 @@ type NoLocationViewProps = { topInset: number; onOpenMenu: () => void; onAddLoca
 function NoLocationView({ topInset, onOpenMenu, onAddLocation }: NoLocationViewProps) {
   const { t } = useTranslation();
   const theme = useTheme();
+  // The frame paints the app background under the status bar: the navigation default background
+  // would otherwise show there (light grey in Dark theme), making the white status icons unreadable.
   return (
-    <ScrollView
-      testID="home-no-location"
-      style={{ backgroundColor: theme.colors.bg.app }}
-      contentContainerStyle={{ paddingTop: topInset, paddingBottom: 24 }}
-    >
-      <View style={styles.bareHeader}>
-        <IconButton icon={Menu} accessibilityLabel={t('home:openMenu')} onPress={onOpenMenu} />
-        <IconButton icon={Plus} iconSize={theme.icon.action} accessibilityLabel={t('home:addLocation')} onPress={onAddLocation} />
-      </View>
-      <StateView icon={MapPin} iconTone="violet" title={t('home:noLocation.title')} description={t('home:noLocation.body')}>
-        <Card style={styles.choiceCard}>
-          <ChoiceSection title={t('home:noLocation.enableTitle')} body={t('home:noLocation.enableBody')}>
-            <PillButton label={t('home:noLocation.enableCta')} onPress={() => void enableGps()} noInterstitial />
-          </ChoiceSection>
-          <View style={[styles.divider, { backgroundColor: theme.colors.border.divider }]} />
-          <ChoiceSection title={t('home:noLocation.pickTitle')} body={t('home:noLocation.pickBody')}>
-            <PillButton variant="tonal" label={t('home:noLocation.pickCta')} onPress={onAddLocation} style={styles.start} />
-          </ChoiceSection>
-        </Card>
-      </StateView>
-    </ScrollView>
+    <View testID="home-no-location-frame" style={{ flex: 1, backgroundColor: theme.colors.bg.app }}>
+      <ScrollView
+        testID="home-no-location"
+        style={{ backgroundColor: theme.colors.bg.app, marginTop: topInset }}
+        contentContainerStyle={{ paddingBottom: 24 }}
+      >
+        <View style={styles.bareHeader}>
+          <IconButton icon={Menu} accessibilityLabel={t('home:openMenu')} onPress={onOpenMenu} />
+          <IconButton icon={Plus} iconSize={theme.icon.action} accessibilityLabel={t('home:addLocation')} onPress={onAddLocation} />
+        </View>
+        <StateView icon={MapPin} iconTone="violet" title={t('home:noLocation.title')} description={t('home:noLocation.body')}>
+          <Card style={styles.choiceCard}>
+            <ChoiceSection title={t('home:noLocation.enableTitle')} body={t('home:noLocation.enableBody')}>
+              <PillButton label={t('home:noLocation.enableCta')} onPress={() => void enableGps()} noInterstitial />
+            </ChoiceSection>
+            <View style={[styles.divider, { backgroundColor: theme.colors.border.divider }]} />
+            <ChoiceSection title={t('home:noLocation.pickTitle')} body={t('home:noLocation.pickBody')}>
+              <PillButton variant="tonal" label={t('home:noLocation.pickCta')} onPress={onAddLocation} style={styles.start} />
+            </ChoiceSection>
+          </Card>
+        </StateView>
+      </ScrollView>
+    </View>
   );
 }
 

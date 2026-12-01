@@ -13,10 +13,12 @@
   "hourlyColumnA11y": "{{time}}, {{temp}}, {{condition}}, вероятность дождя {{pop}}",
   "dailyPrecip": "{{pop}} · {{amount}}",
   "highLow": "{{high}} / {{low}}",
+  "hourOnly12h": "{{hour}}",
   "period": {
     "am": "AM",
     "pm": "PM"
   },
+  "time12h": "{{time}} {{period}}",
   "weekdayShort": {
     "0": "Вс",
     "1": "Пн",

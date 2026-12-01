@@ -4,6 +4,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react-native
 import i18n from '@/i18n';
 import { DEFAULT_SETTINGS, type UnitSettings } from '@/settings/schema';
 import { useSettingsStore } from '@/settings/store';
+import { space } from '@/theme/tokens';
 import { ThemeProvider } from '@/theme/ThemeProvider';
 import rainFixture from '@/weather/__fixtures__/rain.json';
 import type { Daily, Hourly, WeatherResponse } from '@/weather/types';
@@ -73,19 +74,130 @@ describe('HourlyStrip', () => {
   it.each([
     [0, '24h', '04:00'],
     [-18000, '24h', '23:00'],
-    [0, '12h', '4:00 SA'],
-    [-18000, '12h', '11:00 CH'],
+    [0, '24h', '04:00'],
   ] as const)('offset %i with %s clock labels the 2nd hour %s', async (offset, timeFormat, label) => {
     setUnits({ timeFormat });
     await renderDark(<HourlyStrip hourly={hourly48} timezoneOffset={offset} />);
     expect(within(screen.getAllByTestId('hourly-column')[1]).getByText(label)).toBeOnTheScreen();
   });
 
-  it('12h period follows the app language (en → PM)', async () => {
-    await i18n.changeLanguage('en');
+  // Decision 50 (CR-002 round 3): 12h splits into an hour line over a period line, so neither part needs to fit beside the other.
+  it.each([
+    [0, 'vi', '4', 'SA'],
+    [-18000, 'vi', '11', 'CH'],
+    [-18000, 'en', '11', 'PM'],
+  ] as const)('12h offset %i in %s: hour "%s" sits over period "%s"', async (offset, language, hour, period) => {
+    await i18n.changeLanguage(language);
+    setUnits({ timeFormat: '12h' });
+    await renderDark(<HourlyStrip hourly={hourly48} timezoneOffset={offset} />);
+    const column = screen.getAllByTestId('hourly-column')[1];
+    expect(within(column).getByText(hour)).toBeOnTheScreen();
+    expect(within(column).getByTestId('hour-period')).toHaveTextContent(period);
+  });
+
+  it('12h ja puts 時 on the hour line and 午後 on the period line', async () => {
+    await i18n.changeLanguage('ja');
     setUnits({ timeFormat: '12h' });
     await renderDark(<HourlyStrip hourly={hourly48} timezoneOffset={-18000} />);
-    expect(within(screen.getAllByTestId('hourly-column')[1]).getByText('11:00 PM')).toBeOnTheScreen();
+    const column = screen.getAllByTestId('hourly-column')[1];
+    expect(within(column).getByText('11時')).toBeOnTheScreen();
+    expect(within(column).getByText('午後')).toBeOnTheScreen();
+  });
+
+  // Device verify #2 (2026-12-01): "Bây giờ" clipped to "Bây" and 2-line labels touched. No shrink, no
+  // single-line cap: the hour Text wraps freely and the period has its own row.
+  it('12h hour Text is stretched and centred, without the Android shrink props', async () => {
+    setUnits({ timeFormat: '12h' });
+    await renderDark(<HourlyStrip hourly={hourly48} timezoneOffset={0} />);
+    const hourText = within(screen.getAllByTestId('hourly-column')[1]).getByText('4');
+    expect(hourText).toHaveStyle({ alignSelf: 'stretch', textAlign: 'center' });
+    expect(hourText.props.adjustsFontSizeToFit).toBeUndefined();
+    expect(hourText.props.numberOfLines).toBeUndefined();
+    expect(within(screen.getAllByTestId('hourly-column')[1]).getByTestId('hour-period')).toHaveStyle({ fontSize: 12 });
+  });
+
+  it('12h: the 5 clock columns have a period line; "Bây giờ" has none (its block keeps the same height)', async () => {
+    setUnits({ timeFormat: '12h' });
+    await renderDark(<HourlyStrip hourly={hourly48} timezoneOffset={0} />);
+    expect(screen.getAllByTestId('hour-period')).toHaveLength(5);
+  });
+
+  it('24h: no period line', async () => {
+    setUnits({ timeFormat: '24h' });
+    await renderDark(<HourlyStrip hourly={hourly48} timezoneOffset={0} />);
+    expect(screen.queryAllByTestId('hour-period')).toHaveLength(0);
+  });
+
+  // Spoken label keeps the full clock (formatTime), not the split display parts.
+  it('12h spoken label is the full clock "4:00 SA", not the split hour', async () => {
+    setUnits({ timeFormat: '12h' });
+    await renderDark(<HourlyStrip hourly={hourly48} timezoneOffset={0} />);
+    expect(screen.getAllByTestId('hourly-column')[1].props.accessibilityLabel).toBe('4:00 SA, 21°, mưa nhẹ, khả năng mưa 86%');
+  });
+
+  // Device verify #4: a one-word "now" label is fitted in one step from its measured width (Android does not shrink).
+  const nowColumn = () => screen.getAllByTestId('hourly-column')[0];
+  const fireNowMeasure = (width: number) =>
+    fireEvent(within(nowColumn()).getByTestId('now-measure', { includeHiddenElements: true }), 'textLayout', { nativeEvent: { lines: [{ width }] } });
+  const fireNowAvailable = (width: number) =>
+    fireEvent(within(nowColumn()).getByTestId('now-label'), 'layout', { nativeEvent: { layout: { width } } });
+
+  it('12h now label, one word: natural width 60 in a 50 dp column fits in one step to 10 sp', async () => {
+    await i18n.changeLanguage('ru');
+    setUnits({ timeFormat: '12h' });
+    await renderDark(<HourlyStrip hourly={hourly48} timezoneOffset={0} />);
+    await fireNowMeasure(60);
+    await fireNowAvailable(50);
+    // floor(13 × 50 / 60) = floor(10.83) = 10.
+    expect(within(nowColumn()).getByTestId('now-label')).toHaveStyle({ fontSize: 10 });
+  });
+
+  it('a one-word now label never shrinks below 9 sp', async () => {
+    await i18n.changeLanguage('ru');
+    setUnits({ timeFormat: '12h' });
+    await renderDark(<HourlyStrip hourly={hourly48} timezoneOffset={0} />);
+    await fireNowMeasure(200);
+    await fireNowAvailable(50);
+    // floor(13 × 50 / 200) = 3, clamped to the 9 sp floor.
+    expect(within(nowColumn()).getByTestId('now-label')).toHaveStyle({ fontSize: 9 });
+  });
+
+  it('a one-word now label that already fits keeps the base 13 sp', async () => {
+    await i18n.changeLanguage('ru');
+    setUnits({ timeFormat: '12h' });
+    await renderDark(<HourlyStrip hourly={hourly48} timezoneOffset={0} />);
+    await fireNowMeasure(40);
+    await fireNowAvailable(50);
+    expect(within(nowColumn()).getByTestId('now-label')).toHaveStyle({ fontSize: 13 });
+  });
+
+  it('12h now label with a space ("Bây giờ") keeps 13 sp and wraps at the space', async () => {
+    setUnits({ timeFormat: '12h' });
+    await renderDark(<HourlyStrip hourly={hourly48} timezoneOffset={0} />);
+    await fireNowMeasure(60);
+    await fireNowAvailable(50);
+    expect(within(nowColumn()).getByTestId('now-label')).toHaveStyle({ fontSize: 13 });
+  });
+
+  it('safety net: a one-word label still wrapping after the fit drops one more sp', async () => {
+    await i18n.changeLanguage('ru');
+    setUnits({ timeFormat: '12h' });
+    await renderDark(<HourlyStrip hourly={hourly48} timezoneOffset={0} />);
+    await fireNowMeasure(40);
+    await fireNowAvailable(50);
+    await fireEvent(within(nowColumn()).getByTestId('now-label'), 'textLayout', { nativeEvent: { lines: [{}, {}] } });
+    expect(within(nowColumn()).getByTestId('now-label')).toHaveStyle({ fontSize: 12 });
+  });
+
+  // Device verify #3/#4: the now column gets a blank caption line in 12h, so its block matches the clock columns.
+  it('12h: the now column has a blank caption spacer line; the clock columns have their period line', async () => {
+    setUnits({ timeFormat: '12h' });
+    await renderDark(<HourlyStrip hourly={hourly48} timezoneOffset={0} />);
+    const spacer = within(nowColumn()).getByTestId('hour-period-spacer');
+    expect(spacer).toHaveStyle({ fontSize: 12 });
+    expect(spacer).toHaveProp('importantForAccessibility', 'no');
+    expect(screen.getAllByTestId('hour-period')).toHaveLength(5);
+    expect(screen.getAllByTestId('hour-block')).toHaveLength(6);
   });
 
   it('"Thêm" navigates to /hourly', async () => {
@@ -145,6 +257,53 @@ describe('DailyList', () => {
     await renderDark(<DailyList daily={daily8} timezoneOffset={fixture.timezone_offset} />);
     await fireEvent.press(screen.getAllByTestId('daily-row')[2]);
     expect(mockPush).toHaveBeenCalledWith('/daily?day=2');
+  });
+
+  // CR-004: long day labels and descriptions must wrap, not be cut to one line with "…".
+  it.each([
+    ['ru', 'Сегодня', 'облачно с прояснениями'],
+    ['vi', 'Hôm nay', 'bầu trời quang đãng'],
+  ])('%s: long day label and description are not cut to one line (CR-004)', async (language, today, description) => {
+    await i18n.changeLanguage(language);
+    const firstWeather = fixture.daily[0].weather?.[0];
+    const longDaily: Daily[] = daily8.map((day, i) =>
+      i === 0 && firstWeather ? { ...day, weather: [{ ...firstWeather, description }] } : day,
+    );
+    await renderDark(<DailyList daily={longDaily} timezoneOffset={fixture.timezone_offset} />);
+    const row = screen.getAllByTestId('daily-row')[0];
+    expect(within(row).getByText(today).props.numberOfLines).toBeUndefined();
+    expect(within(row).getByText(description).props.numberOfLines).toBe(2);
+    // The temperature column must not be squeezed by the wrapping description.
+    expect(within(row).getByText('30° / 10°')).toHaveStyle({ flexShrink: 0 });
+  });
+
+  // Decision 50 (CR-004 round 3): tier 1 = day, glyph, temperature; tier 2 = description + rain, indented to the glyph.
+  it('two tiers: day and temperature on top, description and rain chip below, indented to the glyph', async () => {
+    await renderDark(<DailyList daily={daily8} timezoneOffset={fixture.timezone_offset} />);
+    const row = screen.getAllByTestId('daily-row')[0];
+    const top = within(row).getByTestId('daily-top');
+    const detail = within(row).getByTestId('daily-detail');
+    expect(within(top).getByText('Hôm nay')).toBeOnTheScreen();
+    expect(within(top).getByText('30° / 10°')).toBeOnTheScreen();
+    expect(within(top).queryByText('100% · 18,6 mm')).toBeNull();
+    expect(within(detail).getByText(fixture.daily[0].weather?.[0]?.description ?? '')).toBeOnTheScreen();
+    expect(within(detail).getByText('100% · 18,6 mm')).toBeOnTheScreen();
+    // Indent = day column minimum (60, before any measurement) + gap md (12) = glyph left edge.
+    expect(detail).toHaveStyle({ marginLeft: 60 + space.md });
+  });
+
+  // Device verify #1 (vi/ru): "Hôm nay"/"Сегодня" were wider than the other labels, so the rows were misaligned.
+  // Every day label must take the widest measured label width so all rows share one column.
+  it('all day labels share the widest measured column width so rows line up', async () => {
+    await renderDark(<DailyList daily={daily8} timezoneOffset={fixture.timezone_offset} />);
+    const labels = screen.getAllByTestId('day-label');
+    const measuredWidths = [52, 72, 48, 50, 46, 44, 48, 50];
+    for (const [index, label] of labels.entries()) {
+      await fireEvent(label, 'layout', { nativeEvent: { layout: { width: measuredWidths[index] } } });
+    }
+    for (const label of labels) {
+      expect(label).toHaveStyle({ width: 72 });
+    }
   });
 
   it('each row is one TalkBack button read as a single sentence', async () => {

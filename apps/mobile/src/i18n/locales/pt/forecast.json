@@ -13,10 +13,12 @@
   "hourlyColumnA11y": "{{time}}, {{temp}}, {{condition}}, {{pop}} de chance de chuva",
   "dailyPrecip": "{{pop}} · {{amount}}",
   "highLow": "{{high}} / {{low}}",
+  "hourOnly12h": "{{hour}}",
   "period": {
     "am": "AM",
     "pm": "PM"
   },
+  "time12h": "{{time}} {{period}}",
   "weekdayShort": {
     "0": "Dom",
     "1": "Seg",
