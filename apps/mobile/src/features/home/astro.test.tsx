@@ -90,17 +90,49 @@ describe('SunMoonCard (R-21, design-spec §4.18)', () => {
   it('follows the 12h setting', async () => {
     useSettingsStore.setState({ units: { ...DEFAULT_SETTINGS.units, timeFormat: '12h' } });
     await renderDark(<SunMoonCard today={rainToday} now={rainWeather.current.dt} timezoneOffset={rainWeather.timezone_offset} />);
-    expect(screen.getByLabelText('Hoàng hôn, 5:30 PM')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Hoàng hôn, 5:30 CH')).toBeOnTheScreen();
   });
 
-  it('fixture night: no moonrise → the moonrise row is hidden; after sunset → no sun dot, arc kept', async () => {
+  it('fixture night: no moonrise → the moonrise slot stays with "no moonrise today"; after sunset → no sun dot, arc kept', async () => {
     const today = nightWeather.daily[0];
     await renderDark(<SunMoonCard today={today} now={nightWeather.current.dt} timezoneOffset={nightWeather.timezone_offset} />);
-    expect(screen.queryByTestId('moonrise')).toBeNull();
-    expect(screen.queryByText('Trăng mọc')).toBeNull();
+    expect(screen.getByTestId('moonrise')).toBeOnTheScreen();
+    expect(screen.getByText('Không mọc hôm nay')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Trăng mọc, Không mọc hôm nay')).toBeOnTheScreen();
     expect(screen.getByLabelText('Trăng lặn, 03:05')).toBeOnTheScreen();
     expect(screen.queryByTestId('sun-dot', HIDDEN)).toBeNull();
     expect(screen.getByLabelText('Bình minh, 06:17')).toBeOnTheScreen();
+  });
+
+  it('missing moonrise → keeps the moonrise slot with "Không mọc hôm nay", moonset time and phase unchanged', async () => {
+    const noRise = { ...rainToday, moonrise: undefined };
+    await renderDark(<SunMoonCard today={noRise} now={rainWeather.current.dt} timezoneOffset={rainWeather.timezone_offset} />);
+    const moonCard = screen.getByTestId('moon-card');
+    expect(within(moonCard).getByTestId('moonrise')).toBeOnTheScreen();
+    expect(within(moonCard).getByText('Không mọc hôm nay')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Trăng mọc, Không mọc hôm nay')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Trăng lặn, 03:15')).toBeOnTheScreen();
+    expect(screen.getByText('Trăng lồi cuối tháng')).toBeOnTheScreen();
+  });
+
+  it('missing moonset → keeps the moonset slot with "Không lặn hôm nay", moonrise time and phase unchanged', async () => {
+    const noSet = { ...rainToday, moonset: undefined };
+    await renderDark(<SunMoonCard today={noSet} now={rainWeather.current.dt} timezoneOffset={rainWeather.timezone_offset} />);
+    const moonCard = screen.getByTestId('moon-card');
+    expect(within(moonCard).getByTestId('moonset')).toBeOnTheScreen();
+    expect(within(moonCard).getByText('Không lặn hôm nay')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Trăng lặn, Không lặn hôm nay')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Trăng mọc, 15:45')).toBeOnTheScreen();
+    expect(screen.getByText('Trăng lồi cuối tháng')).toBeOnTheScreen();
+  });
+
+  it('missing both moonrise and moonset (phase kept) → both slots show their status, the phase stays', async () => {
+    const noBoth = { ...rainToday, moonrise: undefined, moonset: undefined };
+    await renderDark(<SunMoonCard today={noBoth} now={rainWeather.current.dt} timezoneOffset={rainWeather.timezone_offset} />);
+    expect(screen.getByLabelText('Trăng mọc, Không mọc hôm nay')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Trăng lặn, Không lặn hôm nay')).toBeOnTheScreen();
+    expect(screen.getByText('Trăng lồi cuối tháng')).toBeOnTheScreen();
+    expect(screen.getByTestId('moon-card')).toBeOnTheScreen();
   });
 
   it('missing sunrise/sunset (polar) → replaces the arc with the "no sun today" line', async () => {

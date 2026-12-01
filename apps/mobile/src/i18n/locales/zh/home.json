@@ -2,7 +2,7 @@
   "openMenu": "打开菜单",
   "closeMenu": "关闭菜单",
   "addLocation": "添加地点",
-  "headerDateLine": "{{date}} · {{time}} · 更新于 {{updated}}",
+  "headerUpdated": "更新于 {{updated}}",
   "headerA11y": "{{name}}，第 {{index}} 个地点，共 {{total}} 个",
   "headerDay": "{{date}} {{weekday}}",
   "weekday": {

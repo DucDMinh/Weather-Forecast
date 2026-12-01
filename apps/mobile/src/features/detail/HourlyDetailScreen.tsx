@@ -25,7 +25,7 @@ import {
   formatDate,
   formatDecimal,
   formatDegrees,
-  formatHourLabel,
+  formatTime,
   formatWindSpeed,
   popPercent,
   uvLevel,
@@ -97,7 +97,7 @@ function tabA11yLabel(time: string, temp: string | undefined, condition: string 
 
 function buildTabs(hourly: Hourly[], timezoneOffset: number, units: UnitSettings, t: TFunction): TabItem[] {
   return hourly.map((hour) => {
-    const label = formatHourLabel(hour.dt, timezoneOffset, units.timeFormat, t);
+    const label = formatTime(hour.dt, timezoneOffset, units.timeFormat, t);
     const temp = hour.temp === undefined ? undefined : formatDegrees(hour.temp, units, t);
     return { key: String(hour.dt), label, accessibilityLabel: tabA11yLabel(label, temp, hour.weather?.[0]?.description, t) };
   });
@@ -111,7 +111,7 @@ function HourCard({ hour, timezoneOffset, units }: HourCardProps) {
   const condition = hour.weather?.[0];
   const header = t('hourly:cardHeader', {
     date: formatDate(hour.dt, timezoneOffset, units.dateFormat),
-    time: formatHourLabel(hour.dt, timezoneOffset, units.timeFormat, t),
+    time: formatTime(hour.dt, timezoneOffset, units.timeFormat, t),
   });
 
   return (

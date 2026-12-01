@@ -1,7 +1,7 @@
 ---
 id: demo-server-error-instruction
 type: bug
-status: pending
+status: done
 created: 2026-12-01
 ---
 

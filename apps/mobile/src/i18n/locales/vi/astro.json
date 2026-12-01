@@ -3,6 +3,8 @@
   "sunset": "Hoàng hôn",
   "moonrise": "Trăng mọc",
   "moonset": "Trăng lặn",
+  "noMoonrise": "Không mọc hôm nay",
+  "noMoonset": "Không lặn hôm nay",
   "noSunToday": "Không có mặt trời mọc/lặn hôm nay",
   "moonPhase": {
     "newMoon": "Trăng non",

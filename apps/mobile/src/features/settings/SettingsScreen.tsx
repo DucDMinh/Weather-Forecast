@@ -1,6 +1,7 @@
 // Settings (S6, R-23/R-28/R-31), demo scope: Basics (auto refresh, language, appearance) + Units.
 // Notifications (Phase 5), Remove ads / Restore / Ad privacy (Phase 3-4) and Terms & Privacy (OQ#6)
 // are hidden, not disabled; later tasks add those rows. The ad banner lives at the app root.
+import type { TFunction } from 'i18next';
 import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -176,11 +177,16 @@ function AppearanceRow() {
 }
 
 // Subtitle lists the choices; Time format instead previews the current time in the chosen format.
-function unitSubtitle<K extends UnitKey>(unitKey: K, units: UnitSettings, options: readonly SheetOption<string>[]): string {
+function unitSubtitle<K extends UnitKey>(
+  unitKey: K,
+  units: UnitSettings,
+  options: readonly SheetOption<string>[],
+  t: TFunction,
+): string {
   if (unitKey !== 'timeFormat') return options.map((option) => option.label).join(' · ');
   const nowSeconds = Math.floor(Date.now() / 1000);
   const deviceOffsetSeconds = -new Date().getTimezoneOffset() * 60;
-  return formatTime(nowSeconds, deviceOffsetSeconds, units.timeFormat);
+  return formatTime(nowSeconds, deviceOffsetSeconds, units.timeFormat, t);
 }
 
 function UnitRow<K extends UnitKey>({ unitKey, divider }: { unitKey: K; divider: boolean }) {
@@ -192,7 +198,7 @@ function UnitRow<K extends UnitKey>({ unitKey, divider }: { unitKey: K; divider:
   return (
     <OptionSettingRow
       label={t(labelKey)}
-      subtitle={unitSubtitle(unitKey, units, options)}
+      subtitle={unitSubtitle(unitKey, units, options, t)}
       valueLabel={unitValueLabel(unitKey, units[unitKey], t)}
       options={options}
       selected={units[unitKey]}

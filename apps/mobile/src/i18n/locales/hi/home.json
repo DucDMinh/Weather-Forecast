@@ -2,7 +2,7 @@
   "openMenu": "मेन्यू खोलें",
   "closeMenu": "मेन्यू बंद करें",
   "addLocation": "स्थान जोड़ें",
-  "headerDateLine": "{{date}} · {{time}} · {{updated}} बजे अपडेट हुआ",
+  "headerUpdated": "{{updated}} बजे अपडेट हुआ",
   "headerA11y": "{{name}}, कुल {{total}} में से स्थान {{index}}",
   "headerDay": "{{weekday}}, {{date}}",
   "weekday": {

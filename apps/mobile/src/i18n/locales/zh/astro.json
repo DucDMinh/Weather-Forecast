@@ -3,6 +3,8 @@
   "sunset": "日落",
   "moonrise": "月出",
   "moonset": "月落",
+  "noMoonrise": "今天无月出",
+  "noMoonset": "今天无月落",
   "noSunToday": "今天无日出或日落",
   "moonPhase": {
     "newMoon": "新月",

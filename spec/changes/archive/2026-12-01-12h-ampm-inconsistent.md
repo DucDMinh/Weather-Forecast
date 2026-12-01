@@ -1,7 +1,7 @@
 ---
 id: 12h-ampm-inconsistent
 type: bug
-status: pending
+status: done
 created: 2026-12-01
 ---
 
@@ -18,10 +18,11 @@ created: 2026-12-01
 - Thiết bị: Samsung A51, Expo Go, 2026-12-01. Ghi chú: `.context/review-reports/device-test-2026-12-01.md` (B2).
 
 ## Acceptance (bắt buộc)
-- [ ] 12h: header Home, dải theo giờ, bình minh/hoàng hôn/trăng mọc/trăng lặn, S8, S9 dùng cùng helper format giờ theo ngôn ngữ app (vi, en, ja, ru, hi…)
-- [ ] Header Home ở 12h không ngắt dòng giữa từ (ja "更新", vi "Cập nhật lúc")
-- [ ] Test unit helper format giờ 12h cho vi/en/ja + test render ít nhất 1 khối dùng helper
+- [x] 12h: header Home, dải theo giờ, bình minh/hoàng hôn/trăng mọc/trăng lặn, S8, S9 dùng cùng helper format giờ theo ngôn ngữ app (vi, en, ja, ru, hi…)
+- [x] Header Home ở 12h không ngắt dòng giữa từ (ja "更新", vi "Cập nhật lúc")
+- [x] Test unit helper format giờ 12h cho vi/en/ja + test render ít nhất 1 khối dùng helper
 
 ## Ghi chú
 - Liên quan CR-002 (nhãn 12h tràn ở dải theo giờ).
 - Ref: decision #29 (helper format dùng chung ở `@/weather/format`), R-21.
+- **Quyết định user 2026-12-01 (resume):** vị trí buổi theo chuẩn ngôn ngữ qua template i18n (ja "午後3:00", ngôn ngữ khác "3:00 CH"). Gộp với CR-002 thành work item `bug-12h-time-format`. Root cause: `apps/mobile/src/weather/format.ts:42` `formatTime` hardcode AM/PM; shared helper (~7 chỗ dùng) → review STRICT.

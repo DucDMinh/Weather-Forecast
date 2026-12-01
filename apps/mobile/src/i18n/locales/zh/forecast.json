@@ -13,10 +13,12 @@
   "hourlyColumnA11y": "{{time}}，{{temp}}，{{condition}}，降雨概率 {{pop}}",
   "dailyPrecip": "{{pop}} · {{amount}}",
   "highLow": "{{high}} / {{low}}",
+  "hourOnly12h": "{{hour}}时",
   "period": {
     "am": "上午",
     "pm": "下午"
   },
+  "time12h": "{{period}}{{time}}",
   "weekdayShort": {
     "0": "周日",
     "1": "周一",

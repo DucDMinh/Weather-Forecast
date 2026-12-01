@@ -2,7 +2,7 @@
   "openMenu": "Открыть меню",
   "closeMenu": "Закрыть меню",
   "addLocation": "Добавить место",
-  "headerDateLine": "{{date}} · {{time}} · Обновлено в {{updated}}",
+  "headerUpdated": "Обновлено в {{updated}}",
   "headerA11y": "{{name}}, место {{index}} из {{total}}",
   "headerDay": "{{weekday}}, {{date}}",
   "weekday": {

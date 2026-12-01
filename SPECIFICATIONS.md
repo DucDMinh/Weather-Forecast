@@ -1,5 +1,5 @@
 ---
-spec_version: 1.1.4
+spec_version: 1.2.0
 updated_at: 2026-12-01
 source: docs/specs/2026-11-28-weather-app-design.md (Approved 2026-11-28 · Amendment 2026-11-29 approved)
 status: greenfield — chưa có code app
@@ -118,7 +118,7 @@ Theo vị trí đang chọn; vuốt ngang đổi vị trí; kéo xuống làm m�
 - Theo giờ 48h: nhiệt độ, icon, xác suất mưa. Theo ngày 8 ngày: cao/thấp, icon, xác suất + lượng mưa.
 - Dự báo mưa: lượng mưa 60 phút tới (minutely), xác suất/lượng mưa hôm nay.
 - Chi tiết: AQI (1–5 + PM2.5/PM10/O₃/NO₂; ẩn thẻ khi `air: null`), độ ẩm, UV, tầm nhìn, điểm sương, mây che phủ %.
-- Mặt trời/mặt trăng: mọc/lặn, pha trăng (`moon_phase`).
+- Mặt trời/mặt trăng: mọc/lặn, pha trăng (`moon_phase`). Card trăng **luôn đủ 3 phần** "Trăng mọc · pha trăng · Trăng lặn": ngày không có sự kiện trăng mọc (hoặc lặn) — API vắng `moonrise`/`moonset` — vẫn giữ ô đó và hiện chữ trạng thái theo ngôn ngữ app (vi "Không mọc hôm nay" / "Không lặn hôm nay"), không ẩn ô; nhãn a11y đọc đúng trạng thái. AC: test render thiếu `moonrise`, thiếu `moonset`, thiếu cả hai (còn pha) → card đủ 3 phần, đúng chữ. Không đổi contract API (CR-001, 2026-12-01).
 - Gió & áp suất (widget, **không bản đồ**): la bàn hướng gió, tốc độ, gió giật, áp suất.
 - Cảnh báo nguy hiểm khi có `alerts` — khối nằm ngay dưới header.
 - AC: mọi chỉ số hiển thị đúng đơn vị đang chọn.

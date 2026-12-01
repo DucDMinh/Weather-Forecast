@@ -8,12 +8,13 @@
 
 | ID | Tiêu đề | Loại | Trạng thái | Change file | Tạo | Xong |
 |----|---------|------|-----------|-------------|-----|------|
-| CR-001 | Card trăng: hiển thị rõ khi trong ngày trăng không mọc/không lặn | feature (MODIFY) | pending | `spec/changes/2026-12-01-moon-no-rise-display.md` | 2026-12-01 | |
-| CR-002 | Giờ 12h: nhãn dải "Dự báo theo giờ" ở Home tràn và dính nhau | bug | pending | `spec/changes/2026-12-01-hourly-12h-label-overflow.md` | 2026-12-01 | |
-| CR-003 | Giờ 12h: ký hiệu sáng/chiều không thống nhất giữa các khối (AM/PM vs CH/午後), header ngắt dòng | bug | pending | `spec/changes/2026-12-01-12h-ampm-inconsistent.md` | 2026-12-01 | |
-| CR-004 | Dự báo theo ngày (Home) cắt chữ nhãn ngày và mô tả thời tiết | bug | pending | `spec/changes/2026-12-01-daily-list-truncation.md` | 2026-12-01 | |
-| CR-005 | Cuộn Home: nội dung chạy dưới thanh trạng thái, chữ đè lên giờ/icon | bug | pending | `spec/changes/2026-12-01-statusbar-overlap-scroll.md` | 2026-12-01 | |
-| CR-006 | docs/DEMO.md: hướng dẫn thử banner "Không thể cập nhật" sai cách tái hiện | bug (doc) | pending | `spec/changes/2026-12-01-demo-server-error-instruction.md` | 2026-12-01 | |
+| CR-001 | Card trăng: hiển thị rõ khi trong ngày trăng không mọc/không lặn | feature (MODIFY) | done | `spec/changes/archive/2026-12-01-moon-no-rise-display.md` | 2026-12-01 | 2026-12-01 |
+| CR-002 | Giờ 12h: nhãn dải "Dự báo theo giờ" ở Home tràn và dính nhau | bug | done | `spec/changes/archive/2026-12-01-hourly-12h-label-overflow.md` | 2026-12-01 | 2026-12-01 |
+| CR-003 | Giờ 12h: ký hiệu sáng/chiều không thống nhất giữa các khối (AM/PM vs CH/午後), header ngắt dòng | bug | done | `spec/changes/archive/2026-12-01-12h-ampm-inconsistent.md` | 2026-12-01 | 2026-12-01 |
+| CR-004 | Dự báo theo ngày (Home) cắt chữ nhãn ngày và mô tả thời tiết | bug | done | `spec/changes/archive/2026-12-01-daily-list-truncation.md` | 2026-12-01 | 2026-12-01 |
+| CR-005 | Cuộn Home: nội dung chạy dưới thanh trạng thái, chữ đè lên giờ/icon | bug | done | `spec/changes/archive/2026-12-01-statusbar-overlap-scroll.md` | 2026-12-01 | 2026-12-01 |
+| CR-006 | docs/DEMO.md: hướng dẫn thử banner "Không thể cập nhật" sai cách tái hiện | bug (doc) | done | `spec/changes/archive/2026-12-01-demo-server-error-instruction.md` | 2026-12-01 | 2026-12-01 |
+| CR-007 | Dải theo giờ: nhãn "Bây giờ" xuống 2 dòng ở 360 dp làm cột now lệch dọc (lỗi đã biết từ CR-002) | bug | pending | `spec/changes/2026-12-01-hourly-now-label-360dp.md` | 2026-12-01 | |
 
 ## Quy tắc tracking
 

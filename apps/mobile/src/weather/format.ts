@@ -31,17 +31,31 @@ function pad2(value: number): string {
   return String(value).padStart(2, '0');
 }
 
-// 24h → "07:05"; 12h → "7:05 AM" (midnight = "12:00 AM", noon = "12:00 PM").
+// 12-hour face of a 24-hour clock value: 0 and 12 both read as 12.
+function twelveHourFace(hours: number): number {
+  return hours % 12 === 0 ? 12 : hours % 12;
+}
+
+// Period word for the app language (vi SA/CH, en AM/PM, ja 午前/午後).
+function periodLabel(hours: number, t: TFunction): string {
+  return t(hours < 12 ? 'forecast:period.am' : 'forecast:period.pm');
+}
+
+// 24h → "07:05". 12h → the translated template forecast:time12h, so the period sits where the
+// app language puts it (vi "7:05 SA", en "7:05 AM", ja "午前7:05"). Midnight = 12, noon = 12.
+// This is the only place a full 12h clock label is built; every block calls it.
 export function formatTime(
   unixSeconds: number,
   timezoneOffsetSeconds: number,
   timeFormat: TimeFormat,
+  t: TFunction,
 ): string {
   const { hours, minutes } = toLocationClock(unixSeconds, timezoneOffsetSeconds);
   if (timeFormat === '24h') return `${pad2(hours)}:${pad2(minutes)}`;
-  const period = hours < 12 ? 'AM' : 'PM';
-  const hours12 = hours % 12 === 0 ? 12 : hours % 12;
-  return `${hours12}:${pad2(minutes)} ${period}`;
+  return t('forecast:time12h', {
+    time: `${twelveHourFace(hours)}:${pad2(minutes)}`,
+    period: periodLabel(hours, t),
+  });
 }
 
 export function formatDate(
@@ -64,20 +78,27 @@ export function formatDate(
   }
 }
 
-// formatTime hard-codes English AM/PM, so the 12h label is rebuilt from the 24h clock with translated periods.
-export function formatHourLabel(
+export type HourStripParts = {
+  hour: string;
+  // Undefined in 24h (one line). In 12h it is the period word, drawn on its own line under the hour.
+  period?: string;
+};
+
+// Home hour strip (decision 50, CR-002 round 3): the label is split over two lines so each part fits a
+// ~50 dp column without shrinking. Hour on top ("4", ja "4時", minute zones "3:30"), period below ("CH", "午後").
+// The full 12h form stays in formatTime, which the hourly detail screen and spoken labels use.
+export function formatHourStripParts(
   unixSeconds: number,
   timezoneOffsetSeconds: number,
   timeFormat: TimeFormat,
   t: TFunction,
-): string {
-  const clock24 = formatTime(unixSeconds, timezoneOffsetSeconds, '24h');
-  if (timeFormat === '24h') return clock24;
-  const [hoursText, minutes] = clock24.split(':');
-  const hours = Number(hoursText);
-  const hours12 = hours % 12 === 0 ? 12 : hours % 12;
-  const period = t(hours < 12 ? 'forecast:period.am' : 'forecast:period.pm');
-  return `${hours12}:${minutes} ${period}`;
+): HourStripParts {
+  const { hours, minutes } = toLocationClock(unixSeconds, timezoneOffsetSeconds);
+  if (timeFormat === '24h') return { hour: `${pad2(hours)}:${pad2(minutes)}` };
+  const face = twelveHourFace(hours);
+  const period = periodLabel(hours, t);
+  if (minutes !== 0) return { hour: `${face}:${pad2(minutes)}`, period };
+  return { hour: t('forecast:hourOnly12h', { hour: face }), period };
 }
 
 // 0 = Sunday, read on the location's clock (offset-shifted, UTC getters) so the device zone never leaks in.

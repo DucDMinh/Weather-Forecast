@@ -2,7 +2,7 @@
   "openMenu": "メニューを開く",
   "closeMenu": "メニューを閉じる",
   "addLocation": "場所を追加",
-  "headerDateLine": "{{date}} · {{time}} · {{updated}}に更新",
+  "headerUpdated": "{{updated}}に更新",
   "headerA11y": "{{name}}、{{total}}件中{{index}}件目",
   "headerDay": "{{date}}（{{weekday}}）",
   "weekday": {

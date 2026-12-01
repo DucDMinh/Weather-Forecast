@@ -3,6 +3,8 @@
   "sunset": "Matahari terbenam",
   "moonrise": "Bulan terbit",
   "moonset": "Bulan terbenam",
+  "noMoonrise": "Tidak ada bulan terbit hari ini",
+  "noMoonset": "Tidak ada bulan terbenam hari ini",
   "noSunToday": "Tidak ada matahari terbit atau terbenam hari ini",
   "moonPhase": {
     "newMoon": "Bulan baru",

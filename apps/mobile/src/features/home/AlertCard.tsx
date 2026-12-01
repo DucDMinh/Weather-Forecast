@@ -22,8 +22,8 @@ function usePeriodLine(alert: NamedAlert, timezoneOffsetSeconds: number, timeFor
   const { t } = useTranslation();
   const sender = alert.sender_name;
   if (alert.start === undefined || alert.end === undefined) return sender ?? null;
-  const start = formatTime(alert.start, timezoneOffsetSeconds, timeFormat);
-  const end = formatTime(alert.end, timezoneOffsetSeconds, timeFormat);
+  const start = formatTime(alert.start, timezoneOffsetSeconds, timeFormat, t);
+  const end = formatTime(alert.end, timezoneOffsetSeconds, timeFormat, t);
   return sender ? t('home:alerts.period', { sender, start, end }) : t('home:alerts.timeRange', { start, end });
 }
 

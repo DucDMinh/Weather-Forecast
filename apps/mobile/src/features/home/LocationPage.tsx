@@ -117,9 +117,12 @@ function PageScroll({ location, pageIndex, pageCount, topInset, onOpenMenu, onAd
   };
 
   return (
+    // marginTop, not content padding: the backdrop runs under the transparent status bar, and
+    // scrolled content must be clipped at the inset so it never passes under the system icons.
     <ScrollView
       testID="home-page-scroll"
-      contentContainerStyle={{ paddingTop: topInset, paddingBottom: BOTTOM_PADDING }}
+      style={{ marginTop: topInset }}
+      contentContainerStyle={{ paddingBottom: BOTTOM_PADDING }}
       refreshControl={
         <RefreshControl
           refreshing={pulling}
@@ -188,7 +191,7 @@ type RefreshNoticeProps = {
 function RefreshNotice({ status, data, units, onRetry }: RefreshNoticeProps) {
   const { t } = useTranslation();
   const theme = useTheme();
-  const time = formatTime(data.fetched_at, data.timezone_offset, units.timeFormat);
+  const time = formatTime(data.fetched_at, data.timezone_offset, units.timeFormat, t);
   if (status === 'error') return <StatusBanner kind="updateFailed" updatedTime={time} />;
   if (status !== 'offline') return null;
   return (

@@ -34,19 +34,21 @@ type HomeHeaderProps = {
 export function HomeHeader(props: HomeHeaderProps) {
   const { t } = useTranslation();
   const { colors, type, icon } = useTheme();
-  const dateLine = useHeaderDateLine(props);
+  const dateParts = useHeaderDateLine(props);
   // "i of n" only means something when there is a pager to swipe (≥ 2 locations).
   const nameLabel =
     props.pageCount >= 2
       ? t('home:headerA11y', { name: props.locationName, index: props.pageIndex + 1, total: props.pageCount })
       : props.locationName;
+  // Screen readers get the whole line in reading order, not the visual clusters.
+  const dateLineA11y = dateParts === undefined ? undefined : [dateParts.day, dateParts.time, dateParts.updated].join(' · ');
 
   return (
     <View style={styles.row}>
       <IconButton icon={Menu} accessibilityLabel={t('home:openMenu')} onPress={props.onOpenMenu} onWeather />
       <View
         accessible
-        accessibilityLabel={dateLine === undefined ? nameLabel : `${nameLabel}, ${dateLine}`}
+        accessibilityLabel={dateLineA11y === undefined ? nameLabel : `${nameLabel}, ${dateLineA11y}`}
         style={styles.center}
       >
         <View style={styles.titleRow}>
@@ -57,9 +59,7 @@ export function HomeHeader(props: HomeHeaderProps) {
             {props.locationName}
           </Text>
         </View>
-        {dateLine === undefined ? null : (
-          <Text style={[type.caption, { color: colors.onWeather.secondary }]}>{dateLine}</Text>
-        )}
+        {dateParts === undefined ? null : <DateLineClusters parts={dateParts} />}
         {props.pageCount >= 2 ? <PageDots index={props.pageIndex} count={props.pageCount} /> : null}
       </View>
       <IconButton
@@ -73,21 +73,37 @@ export function HomeHeader(props: HomeHeaderProps) {
   );
 }
 
+type DateLineParts = { day: string; time: string; updated: string };
+
 // "{weekday}, {date} · {time} · Updated {HH:MM}", every part in the location's time zone (R-21).
-function useHeaderDateLine(props: HomeHeaderProps): string | undefined {
+// Returned as three clusters: each translated cluster stays whole ("Cập nhật lúc 3:02 CH", "午後3:02に更新").
+function useHeaderDateLine(props: HomeHeaderProps): DateLineParts | undefined {
   const { t } = useTranslation();
   const { nowSeconds, updatedAtSeconds, timezoneOffsetSeconds: offset, timeFormat, dateFormat } = props;
   if (updatedAtSeconds === undefined || offset === undefined) return undefined;
   const weekdayIndex = new Date((nowSeconds + offset) * 1000).getUTCDay();
-  const day = t('home:headerDay', {
-    weekday: t(`home:weekday.${WEEKDAY_KEYS[weekdayIndex]}`),
-    date: formatDate(nowSeconds, offset, dateFormat),
-  });
-  return t('home:headerDateLine', {
-    date: day,
-    time: formatTime(nowSeconds, offset, timeFormat),
-    updated: formatTime(updatedAtSeconds, offset, timeFormat),
-  });
+  return {
+    day: t('home:headerDay', {
+      weekday: t(`home:weekday.${WEEKDAY_KEYS[weekdayIndex]}`),
+      date: formatDate(nowSeconds, offset, dateFormat),
+    }),
+    time: formatTime(nowSeconds, offset, timeFormat, t),
+    updated: t('home:headerUpdated', { updated: formatTime(updatedAtSeconds, offset, timeFormat, t) }),
+  };
+}
+
+// Each cluster is its own Text that never breaks inside itself; the row wraps only between clusters,
+// so a 12h line that is too long moves whole clusters to the next line instead of splitting "更新" or "Cập nhật lúc".
+function DateLineClusters({ parts }: { parts: DateLineParts }) {
+  const { colors, type } = useTheme();
+  const textStyle = [type.caption, { color: colors.onWeather.secondary }, styles.cluster];
+  return (
+    <View testID="home-header-date-line" importantForAccessibility="no" style={styles.dateLine}>
+      <Text numberOfLines={1} style={textStyle}>{`${parts.day} · `}</Text>
+      <Text numberOfLines={1} style={textStyle}>{`${parts.time} · `}</Text>
+      <Text numberOfLines={1} style={textStyle}>{parts.updated}</Text>
+    </View>
+  );
 }
 
 // Non-interactive pager indicator (OQ-D5); hidden from TalkBack, the header label already says "i of n".
@@ -119,5 +135,7 @@ const styles = StyleSheet.create({
   center: { flex: 1, minWidth: 0, paddingTop: 2 },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   shrink: { flexShrink: 1 },
+  dateLine: { flexDirection: 'row', flexWrap: 'wrap' },
+  cluster: { flexShrink: 1 },
   dots: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 },
 });

@@ -79,7 +79,7 @@ Hành vi **đúng, không phải lỗi** khi chạy fixture:
 
 **Home**
 - [x] Đủ khối: header vị trí, nhiệt độ hiện tại + cao/thấp + mô tả, theo giờ, theo ngày, chi tiết (UV, gió, áp suất, …), AQI (trừ kịch bản âm u), mặt trời/mặt trăng, cảnh báo (kịch bản nắng)
-  Ghi chú nghiệm thu L5: ngày trăng không mọc (vd Hà Nội 01/12, pha hạ huyền) → ô "Trăng mọc" bị ẩn — hành vi đúng về dữ liệu (OWM `moonrise = 0`, API_SPEC §3.5); đổi cách hiển thị → backlog CR-001 (`spec/changes/2026-12-01-moon-no-rise-display.md`).
+  Ghi chú nghiệm thu L5: ngày trăng không mọc (vd Hà Nội 01/12, pha hạ huyền) → OWM `moonrise = 0` (API_SPEC §3.5) → card trăng vẫn đủ 3 phần, ô "Trăng mọc" hiện "Không mọc hôm nay" (CR-001, 2026-12-01).
 - [x] Nền đủ 4 biến thể `sun` / `rain` / `night` / `overcast` (fixture, thêm các thành phố ở §2a); vuốt ngang giữa vị trí → mỗi trang 1 nền
 - [x] Kéo xuống để làm mới chạy được; có skeleton khi tải lần đầu
 - [x] Dòng mưa 60 phút (fixture, thành phố kịch bản mưa, vd Ho Chi Minh City): hiện câu tóm tắt mưa; chạm → mở rộng biểu đồ 60 phút ngay trong Home
@@ -110,11 +110,20 @@ Hành vi **đúng, không phải lỗi** khi chạy fixture:
 
 **Ngoại tuyến + tự làm mới**
 
-> Expo Go / dev build tải JS từ Metro qua mạng → **không** tắt hẳn app rồi mở lại khi đang mất mạng (app sẽ không lên — không phải lỗi). Mở lạnh khi offline chỉ kiểm được trên bản release, ngoài demo. Tắt backend **không** phải là offline: máy vẫn có mạng nên app hiện banner lỗi server kèm cache (decision #16), khác banner ngoại tuyến.
+> Expo Go / dev build tải JS từ Metro qua mạng → **không** tắt hẳn app rồi mở lại khi đang mất mạng (app sẽ không lên — không phải lỗi). Mở lạnh khi offline chỉ kiểm được trên bản release, ngoài demo. Tắt hẳn process backend (không phản hồi) thì app cũng coi là ngoại tuyến — không có HTTP response = `offline` (`apps/mobile/src/api/client.ts`, decision #16) → banner "Ngoại tuyến", đây là hành vi đúng. Banner lỗi server "Không thể cập nhật" chỉ hiện khi backend **trả về** HTTP lỗi (vd 429/5xx) — cách thử ở mục "Lỗi server có cache" bên dưới.
 
 - [x] Đã xem 1 vị trí, app đang mở → bật chế độ máy bay (emulator: tắt mạng) → kéo làm mới hoặc ra nền rồi vào lại: Home vẫn hiện dữ liệu cache + banner "Ngoại tuyến — cập nhật lúc …" + nút "Thử lại"
 - [x] Bật mạng lại → tự tải, banner biến mất
-- [x] Lỗi server có cache (decision #16): app đang mở, máy có mạng, **tắt backend** → kéo làm mới: Home vẫn hiện cache + banner "Không thể cập nhật — dữ liệu lúc …" (khác banner Ngoại tuyến); bật lại backend → làm mới được
+- [x] Lỗi server có cache (decision #16): đã xem 1 vị trí, app đang mở, máy có mạng → dừng backend rồi chạy lại ở chế độ `owm` với key **giả** (không dùng/in key thật) để backend **trả về** 503 `upstream_unavailable`:
+
+  ```bash
+  OWM_API_KEY=khong-hop-le GEONAMES_PATH=crates/api/data/cities15000.txt WEATHER_PROVIDER=owm PORT=8080 \
+    cargo run -p weather-api
+  ```
+
+  → kéo làm mới: Home vẫn hiện cache + banner cam "Không thể cập nhật — dữ liệu lúc …" (khác banner Ngoại tuyến). Dừng backend, chạy lại bằng lệnh thật ở §1 (b) → kéo làm mới: tải được, banner mất.
+
+  Ghi chú: chỉ tắt backend (không chạy lại) → banner "Ngoại tuyến" là **đúng** (xem ghi chú đầu mục). Khi deploy sau reverse proxy, backend chết thường được proxy trả 502 → app hiện banner lỗi server.
 - [x] (Tuỳ chọn) Vị trí chưa có cache + không mạng → màn lỗi "Không có kết nối mạng" + "Thử lại". Cách thử: thêm vị trí mới (cần mạng), tắt mạng **trước khi** dữ liệu tải xong — khó canh, bỏ qua nếu không tái hiện được
 - [x] Tự làm mới: chọn "30 phút" ở Cài đặt → để app ở nền > 30 phút rồi mở lại → dữ liệu tải lại ("Cập nhật lúc" đổi). App chỉ tự làm mới khi đang mở/quay lại foreground, không chạy nền
 
