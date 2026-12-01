@@ -15,7 +15,7 @@
     "km/h": "km/h",
     "m/s": "m/s",
     "mph": "mph",
-    "knots": "knots",
+    "knots": "nudos",
     "beaufort": "Beaufort"
   },
   "beaufortForce": "Fuerza {{level}}",

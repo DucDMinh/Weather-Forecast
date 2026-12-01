@@ -12,7 +12,7 @@
     "cardTitle": "Usar ubicación actual",
     "cardBody": "Tu ubicación precisa solo se usa mientras la app está abierta. La app nunca pide ubicación en segundo plano.",
     "allow": "Permitir acceso a la ubicación",
-    "chooseManually": "Elegiré una ciudad yo mismo",
+    "chooseManually": "Elegir una ciudad manualmente",
     "foregroundOnlyTag": "SOLO CON LA APP ABIERTA"
   },
   "units": {
