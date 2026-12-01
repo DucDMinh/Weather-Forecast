@@ -12,7 +12,7 @@ import { DEFAULT_PERSISTED_SETTINGS, SETTINGS_STORAGE_KEY, useSettingsStore } fr
 import { LOCATIONS_STORAGE_KEY, useLocationsStore, type SavedLocation } from '@/locations/store';
 import { ScreenHeader } from '@/ui/ScreenHeader';
 import rainJson from '@/weather/__fixtures__/rain.json';
-import { useWeatherStore } from '@/weather/store';
+import { useWeatherStore, WEATHER_STORAGE_KEY } from '@/weather/store';
 
 import HomeRoute from '../../app/(drawer)/index';
 import DrawerLayout from '../../app/(drawer)/_layout';
@@ -194,8 +194,13 @@ describe('startup gate (R-20/R-22)', () => {
 });
 
 describe('startup when stored data cannot be read', () => {
+  afterEach(async () => {
+    jest.restoreAllMocks();
+    await Promise.all([useSettingsStore, useLocationsStore, useWeatherStore].map((store) => store.persist.rehydrate()));
+  });
+
   // Memory holds the defaults of a fresh install; the failed read must not leave a blank screen.
-  async function rehydrateWith(getItem: () => Promise<string | null>) {
+  async function rehydrateWith(getItem: (key: string) => Promise<string | null>) {
     useSettingsStore.setState({ onboardingDone: false });
     useLocationsStore.setState({ saved: [] });
     jest.spyOn(AsyncStorage, 'getItem').mockImplementation(getItem);
@@ -213,6 +218,33 @@ describe('startup when stored data cannot be read', () => {
     expect(app.getPathname()).toBe('/onboarding');
     expect(screen.getByText('Onboarding screen')).toBeTruthy();
     expect(console.warn).toHaveBeenCalled();
+  });
+
+  it('recovers settings and saved locations on foreground before the next GPS persistence', async () => {
+    const cached = { data: rainJson, lang: 'en', fetchedAtMs: 0 };
+    const stored: Record<string, string> = {
+      [SETTINGS_STORAGE_KEY]: JSON.stringify({ state: { ...DEFAULT_PERSISTED_SETTINGS, language: 'vi' }, version: 0 }),
+      [LOCATIONS_STORAGE_KEY]: JSON.stringify({ state: { saved: [HANOI], selectedId: null, lastGps: null }, version: 0 }),
+      [WEATHER_STORAGE_KEY]: JSON.stringify({ state: { cache: { [HANOI.id]: cached } }, version: 1 }),
+    };
+    let failing = true;
+    await rehydrateWith(async (key) => {
+      if (failing) throw new Error('read failed');
+      return stored[key] ?? null;
+    });
+    await useWeatherStore.persist.rehydrate();
+    await renderApp();
+    expect(useLocationsStore.getState().saved).toEqual([]);
+
+    const write = jest.spyOn(AsyncStorage, 'setItem');
+    write.mockClear();
+    failing = false;
+    await bringAppToForeground();
+
+    expect(i18n.language).toBe('vi');
+    expect(useLocationsStore.getState().saved).toEqual([HANOI]);
+    expect(useWeatherStore.getState().entries[HANOI.id]?.cached).toEqual(cached);
+    expect(write).toHaveBeenCalledWith(LOCATIONS_STORAGE_KEY, stored[LOCATIONS_STORAGE_KEY]);
   });
 });
 

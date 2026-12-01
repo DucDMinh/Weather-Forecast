@@ -8,17 +8,19 @@ const mockStorage = new Map<string, string>();
 let mockLang = 'vi';
 // A key whose read resolves a macrotask later, to reproduce one store hydrating after another.
 let mockSlowReadKey: string | null = null;
-// A key whose read rejects (storage error).
-let mockFailingReadKey: string | null = null;
+const mockFailingReadKeys = new Set<string>();
+const mockPendingReads = new Map<string, Promise<void>>();
 
 jest.mock('@react-native-async-storage/async-storage', () => ({
   __esModule: true,
   default: {
     getItem: jest.fn((key: string) => {
-      if (key === mockFailingReadKey) {
+      if (mockFailingReadKeys.has(key)) {
         return Promise.reject(new Error('read failed'));
       }
       const value = mockStorage.get(key) ?? null;
+      const pending = mockPendingReads.get(key);
+      if (pending) return pending.then(() => value);
       if (key === mockSlowReadKey) {
         return new Promise((resolve) => setTimeout(() => resolve(value), 0));
       }
@@ -95,7 +97,8 @@ beforeEach(() => {
   mockStorage.clear();
   mockLang = 'vi';
   mockSlowReadKey = null;
-  mockFailingReadKey = null;
+  mockFailingReadKeys.clear();
+  mockPendingReads.clear();
   nowMs = START_MS;
   seedLocations([SAIGON]);
   jest.spyOn(Date, 'now').mockImplementation(() => nowMs);
@@ -167,6 +170,54 @@ describe('weather store load', () => {
       status: 'offline',
       errorCode: 'offline',
     });
+  });
+
+  it('keeps the stored cache through a failed read and restores it even after an offline load', async () => {
+    jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const key = 'weather-cache';
+    const seeded = { [SAIGON_KEY]: cachedAt(1) };
+    seedWeatherCache(key, seeded);
+    mockFailingReadKeys.add(key);
+    const { useWeatherStore, apiRequestMock, ApiError } = loadFreshModules();
+    apiRequestMock.mockRejectedValue(new ApiError({ kind: 'offline' }));
+
+    await useWeatherStore.getState().load(SAIGON);
+    expect(useWeatherStore.getState().entries[SAIGON_KEY]).toMatchObject({ cached: null, status: 'error' });
+    expect(storedCache(key)).toEqual(seeded);
+
+    mockFailingReadKeys.delete(key);
+    await useWeatherStore.persist.rehydrate();
+    expect(useWeatherStore.getState().entries[SAIGON_KEY]).toEqual({
+      cached: seeded[SAIGON_KEY], status: 'offline', errorCode: 'offline',
+    });
+
+    apiRequestMock.mockResolvedValue(rain);
+    await useWeatherStore.getState().load(SAIGON, { force: true });
+    expect(storedCache(key)).toEqual({ [SAIGON_KEY]: { data: rain, lang: 'vi', fetchedAtMs: START_MS } });
+  });
+
+  it('restores the stored payload while a refresh is still in flight', async () => {
+    jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const key = 'weather-cache';
+    const cached = cachedAt(1);
+    seedWeatherCache(key, { [SAIGON_KEY]: cached });
+    mockFailingReadKeys.add(key);
+    const { useWeatherStore, apiRequestMock, ApiError } = loadFreshModules();
+    let failRequest = () => {};
+    apiRequestMock.mockReturnValue(new Promise((_, reject) => {
+      failRequest = () => reject(new ApiError({ kind: 'offline' }));
+    }));
+    const load = useWeatherStore.getState().load(SAIGON);
+    await flushAsync();
+
+    mockFailingReadKeys.delete(key);
+    await useWeatherStore.retryStorageRead();
+    expect(useWeatherStore.getState().entries[SAIGON_KEY]).toEqual({ cached, status: 'loading', errorCode: null });
+
+    failRequest();
+    await load;
+    expect(useWeatherStore.getState().entries[SAIGON_KEY]).toEqual({ cached, status: 'offline', errorCode: 'offline' });
+    expect(storedCache(key)).toEqual({ [SAIGON_KEY]: cached });
   });
 
   it('offline with cache keeps the data and the last load time', async () => {
@@ -321,6 +372,39 @@ describe('weather store refresh decision', () => {
     expect(restarted.useWeatherStore.getState().entries[SAIGON_KEY]?.cached?.fetchedAtMs).toBe(START_MS);
   });
 
+  it('a foreground load joins recovery started later in the same event before deciding to fetch', async () => {
+    jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const weatherKey = 'weather-cache';
+    const settingsKey = 'weather-settings';
+    const cached = cachedAt(1);
+    seedWeatherCache(weatherKey, { [SAIGON_KEY]: cached });
+    mockStorage.set(settingsKey, JSON.stringify({ state: { autoRefresh: 'off' }, version: 0 }));
+    mockFailingReadKeys.add(weatherKey);
+    mockFailingReadKeys.add(settingsKey);
+    const { useWeatherStore, useSettingsStore, apiRequestMock } = loadFreshModules();
+    apiRequestMock.mockResolvedValue(rain);
+    await Promise.all([useWeatherStore.persist.rehydrate(), useSettingsStore.persist.rehydrate()]);
+
+    let releaseSettings = () => {};
+    let releaseWeather = () => {};
+    mockFailingReadKeys.clear();
+    mockPendingReads.set(settingsKey, new Promise<void>((resolve) => { releaseSettings = resolve; }));
+    mockPendingReads.set(weatherKey, new Promise<void>((resolve) => { releaseWeather = resolve; }));
+    const load = useWeatherStore.getState().load(SAIGON);
+    const settingsRecovery = useSettingsStore.retryStorageRead();
+    const weatherRecovery = useWeatherStore.retryStorageRead();
+    await flushAsync();
+    expect(apiRequestMock).not.toHaveBeenCalled();
+
+    releaseSettings();
+    await settingsRecovery;
+    expect(apiRequestMock).not.toHaveBeenCalled();
+    releaseWeather();
+    await Promise.all([weatherRecovery, load]);
+    expect(apiRequestMock).not.toHaveBeenCalled();
+    expect(useWeatherStore.getState().entries[SAIGON_KEY]?.cached).toEqual(cached);
+  });
+
   it('a different app language counts as needing a reload', async () => {
     const { useWeatherStore, apiRequestMock, useSettingsStore } = loadFreshModules();
     useSettingsStore.getState().setAutoRefresh('off');
@@ -465,13 +549,32 @@ describe('weather store cache cleanup (R-30)', () => {
     const { WEATHER_STORAGE_KEY } = jest.requireActual<typeof import('./store')>('./store');
     const seeded = { [SAIGON_KEY]: cachedAt(1), [HANOI_KEY]: cachedAt(2) };
     seedWeatherCache(WEATHER_STORAGE_KEY, seeded);
-    mockFailingReadKey = LOCATIONS_STORAGE_KEY;
+    mockFailingReadKeys.add(LOCATIONS_STORAGE_KEY);
 
     const { useWeatherStore } = loadFreshModules();
     await flushAsync();
 
     expect(Object.keys(useWeatherStore.getState().entries).sort()).toEqual([HANOI_KEY, SAIGON_KEY].sort());
     expect(JSON.parse(mockStorage.get(WEATHER_STORAGE_KEY) ?? '{}').state.cache).toEqual(seeded);
+  });
+
+  it('keeps the stored weather for saved cities when a write follows a failed locations read', async () => {
+    jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const key = 'weather-cache';
+    const locations = Array.from({ length: 20 }, (_, index) => ({ lat: index, lon: index }));
+    seedLocations(locations);
+    const seeded = Object.fromEntries(locations.map(({ lat, lon }) => (
+      [`${lat.toFixed(2)},${lon.toFixed(2)}`, cachedAt(lat)]
+    )));
+    seedWeatherCache(key, seeded);
+    mockFailingReadKeys.add(LOCATIONS_STORAGE_KEY);
+    const { useWeatherStore, apiRequestMock } = loadFreshModules();
+    apiRequestMock.mockResolvedValue(rain);
+
+    await useWeatherStore.getState().load(SAIGON);
+
+    expect(storedCache(key)).toMatchObject(seeded);
+    expect(storedCache(key)[SAIGON_KEY]).toBeDefined();
   });
 
   it('caps the persisted cache, dropping the oldest unused entry but never an in-use one', async () => {

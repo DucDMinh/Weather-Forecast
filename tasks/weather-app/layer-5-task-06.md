@@ -47,11 +47,12 @@ Kèm: tách `AddLocationScreen.tsx` (320 dòng) xuống ≤ 300 dòng, hành vi 
 
 ## Files to Create/Modify
 - `apps/mobile/src/storage/safeJsonStorage.ts` (+ `safeJsonStorage.test.ts`)
-- `apps/mobile/src/locations/store.ts` (+ test, nếu cần nạp lại)
-- `apps/mobile/src/settings/store.ts` (nếu cần nạp lại)
-- `apps/mobile/src/features/locations/AddLocationScreen.tsx` (+ file con tách ra trong `features/locations/`)
+- `apps/mobile/src/locations/store.ts` (+ `store.test.ts`)
+- `apps/mobile/src/settings/store.ts` (+ `store.test.ts`)
+- `apps/mobile/src/weather/store.ts` (+ `store.test.ts`) — chuyển cache sang safe storage, nạp lại dữ liệu trước khi quyết định tự làm mới và giữ cache khi chưa biết danh sách vị trí đã lưu.
+- `apps/mobile/src/navigation/appLifecycle.ts` (+ `shell.test.tsx`) — thử đọc lại khi app về foreground, chờ khôi phục vị trí trước lần ghi GPS.
+- `apps/mobile/src/features/locations/AddLocationScreen.tsx`, `apps/mobile/src/features/locations/LocationResultRows.tsx`
 
 ## Notes
 - Không trùng file với layer-5-task-01..05 (backend OWM, format/units/detail, locale pt/es/id/hi/zh/ru/ja) → chạy song song trong Layer 5.
-- `weather/store.ts` không nằm trong Files: cờ `lastReadFailed` đã được weather store dùng; nếu cần sửa thì báo dispatcher.
 - Residual khác của checkpoint L4 (không vào task này): `crates/api/tests/weather_api.rs` 322 dòng, `crates/api/src/weather/cache.rs` 589 dòng (gồm unit test).
