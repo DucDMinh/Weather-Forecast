@@ -1,0 +1,30 @@
+{
+  "rainLine": {
+    "none": "Sem chuva nos próximos 60 minutos",
+    "startsAt": "Chuva começando por volta das {{time}}",
+    "stopsAt": "Chovendo, deve parar por volta das {{time}}",
+    "continues": "Chuva continua nos próximos 60 minutos"
+  },
+  "minutely": {
+    "axisNow": "Agora",
+    "axisMinutes": "+{{minutes}} min",
+    "a11ySummary": "Chuva das {{start}} às {{end}}, mais forte {{amount}}"
+  },
+  "hourlyColumnA11y": "{{time}}, {{temp}}, {{condition}}, {{pop}} de chance de chuva",
+  "dailyPrecip": "{{pop}} · {{amount}}",
+  "highLow": "{{high}} / {{low}}",
+  "period": {
+    "am": "AM",
+    "pm": "PM"
+  },
+  "weekdayShort": {
+    "0": "Dom",
+    "1": "Seg",
+    "2": "Ter",
+    "3": "Qua",
+    "4": "Qui",
+    "5": "Sex",
+    "6": "Sáb"
+  },
+  "popChance": "{{pop}} de chance de chuva"
+}

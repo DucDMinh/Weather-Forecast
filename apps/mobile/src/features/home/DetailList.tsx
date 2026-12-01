@@ -10,12 +10,12 @@ import { useSettingsStore } from '@/settings/store';
 import { Card } from '@/ui/Card';
 import { DetailRow, type DetailRowData } from '@/ui/DetailRow';
 import { SectionHeader } from '@/ui/SectionHeader';
-import { uvLevel } from '@/weather/format';
+import { formatDecimal, uvLevel } from '@/weather/format';
 import type { Current } from '@/weather/types';
 import { convertTemperature, convertVisibility, roundForDisplay } from '@/weather/units';
 
 // Fixed order (design-spec S2 block 8); a field absent from the payload contributes no row.
-function buildDetailRows(current: Current, units: UnitSettings, t: TFunction): DetailRowData[] {
+function buildDetailRows(current: Current, units: UnitSettings, t: TFunction, language: string): DetailRowData[] {
   const rows: DetailRowData[] = [];
   if (current.humidity !== undefined) {
     const value = t('units:percent', { value: roundForDisplay(current.humidity, 0) });
@@ -27,7 +27,8 @@ function buildDetailRows(current: Current, units: UnitSettings, t: TFunction): D
     rows.push({ id: 'uvi', Icon: Sun, label: t('metrics:uvIndex'), value });
   }
   if (current.visibility !== undefined) {
-    const value = `${convertVisibility(current.visibility, units.visibility)} ${t(`units:visibility.${units.visibility}`)}`;
+    const amount = formatDecimal(convertVisibility(current.visibility, units.visibility), language);
+    const value = `${amount} ${t(`units:visibility.${units.visibility}`)}`;
     rows.push({ id: 'visibility', Icon: Eye, label: t('metrics:visibility'), value });
   }
   if (current.dew_point !== undefined) {
@@ -44,9 +45,9 @@ function buildDetailRows(current: Current, units: UnitSettings, t: TFunction): D
 type DetailListProps = { current: Current };
 
 export function DetailList({ current }: DetailListProps) {
-  const { t } = useTranslation(['metrics', 'units', 'home']);
+  const { t, i18n } = useTranslation(['metrics', 'units', 'home']);
   const units = useSettingsStore((state) => state.units);
-  const rows = buildDetailRows(current, units, t);
+  const rows = buildDetailRows(current, units, t, i18n.language);
   if (rows.length === 0) return null;
 
   return (

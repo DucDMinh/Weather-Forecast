@@ -107,7 +107,7 @@ describe('DetailList (R-21, design-spec S2 block 8)', () => {
   it('fixture overcast: 5 rows in order, UV as "{n} · {level}", metric units by default', async () => {
     await renderDark(<DetailList current={overcast.current} />);
     expect(screen.getByText('Chi tiết')).toBeOnTheScreen();
-    const labels = ['Độ ẩm, 91%', 'Chỉ số UV, 0 · Thấp', 'Tầm nhìn, 4.2 km', 'Điểm sương, 6°', 'Mây che phủ, 100%'];
+    const labels = ['Độ ẩm, 91%', 'Chỉ số UV, 0 · Thấp', 'Tầm nhìn, 4,2 km', 'Điểm sương, 6°', 'Mây che phủ, 100%'];
     const rows = labels.map((label) => screen.getByLabelText(label));
     // Each row is a single accessible element so TalkBack reads "label, value" as one sentence.
     rows.forEach((row) => expect(row.props.accessible).toBe(true));
@@ -118,7 +118,7 @@ describe('DetailList (R-21, design-spec S2 block 8)', () => {
     useSettingsStore.getState().setUnit('visibility', 'mi');
     useSettingsStore.getState().setUnit('temperature', 'F');
     await renderDark(<DetailList current={overcast.current} />);
-    expect(screen.getByLabelText('Tầm nhìn, 2.6 mi')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Tầm nhìn, 2,6 mi')).toBeOnTheScreen();
     expect(screen.getByLabelText('Điểm sương, 43°')).toBeOnTheScreen();
   });
 

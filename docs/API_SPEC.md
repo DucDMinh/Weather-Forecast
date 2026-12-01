@@ -92,7 +92,7 @@ Backend gọi OWM với `units=metric`.
 - **Trần số key cache** = env `WEATHER_CACHE_MAX_ENTRIES` (mặc định 5000, phải ≥ 1) **[plan, layer-4-task-04]**. As-built: khi đầy và cần thêm key mới → bỏ mọi key **không được request trong 1 TTL** trước, còn đầy thì bỏ key ít dùng gần đây nhất (LRU). "Hết hạn" tính theo lần request gần nhất, không theo tuổi dữ liệu → key nóng đang phục vụ `stale: true` khi upstream lỗi vẫn được giữ. Key đang có fetch dở dang không bị bỏ (giữ single-flight) → map có thể vượt trần tạm thời đúng bằng số fetch đang chạy.
 - Request đồng thời cùng key → chỉ 1 lần gọi OWM (single-flight, layer-1-task-02). AC R-03: 2 request cùng key trong TTL → 1 lần gọi OWM.
 - **Timeout upstream: 8 s** (mỗi lần gọi One Call / Air Pollution).
-  As-built (layer-2-task-01): route bọc **toàn bộ** lần gọi provider bằng timeout 8 s (`routes::UPSTREAM_TIMEOUT`), bên trong closure của cache → quá hạn = `upstream_unavailable` hoặc phục vụ bản cũ `stale: true` như mọi lỗi upstream khác. Timeout riêng từng call One Call / Air Pollution chốt ở provider OWM (layer-5-task-01).
+  As-built (layer-2-task-01, cập nhật layer-5-task-01): route bọc **toàn bộ** lần gọi provider bằng backstop `routes::UPSTREAM_TIMEOUT` = **9 s**, bên trong closure của cache → quá hạn = `upstream_unavailable` hoặc phục vụ bản cũ `stale: true` như mọi lỗi upstream khác. Backstop 9 s **lớn hơn** timeout từng call OWM 8 s (`owm::OWM_CALL_TIMEOUT`), để Air chậm không bao giờ đua và làm hỏng One Call OK: mỗi call One Call / Air Pollution chạy song song, có timeout riêng 8 s; One Call quá hạn = `Timeout` → `upstream_unavailable`; Air quá hạn/lỗi → `air: null`, request vẫn 200 (`stale: false`).
 
 Bảng quyết định:
 
@@ -106,7 +106,7 @@ Bảng quyết định:
 | One Call OK nhưng Air Pollution lỗi/timeout | 200, payload mới với `air: null`, `stale: false` **[spec R-02]** |
 
 - Phân loại "hết quota" [contract]: OWM trả HTTP 429 → `quota_exceeded`; mọi lỗi upstream khác → `upstream_unavailable`.
-  Mapping 401 của OWM chốt ở task provider OWM (layer-5-task-01, phụ thuộc OQ#3) — cập nhật bảng này khi chốt.
+  As-built (layer-5-task-01): OWM 429 → `quota_exceeded`; OWM 401 (key sai/hết hạn) → `upstream_unavailable` + log lỗi cấu hình; 5xx/mạng/body lỗi → `upstream_unavailable`. Message 503 cố định, không lộ URL/body/key (chi tiết chỉ vào log).
 - Bản stale **không** ghi đè thời điểm dữ liệu: client dùng `fetched_at` để hiện "Cập nhật lúc" (design-spec S2).
 
 ### 3.3 Rate limit **[spec R-04]**

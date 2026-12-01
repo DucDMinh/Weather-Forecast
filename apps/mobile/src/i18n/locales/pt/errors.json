@@ -1,0 +1,22 @@
+{
+  "noSavedDataOverline": "SEM DADOS SALVOS",
+  "connectionStatus": "Status da conexão",
+  "connectionOffline": "Sem conexão",
+  "savedLocationsHint": "Você ainda pode ver seus locais salvos.",
+  "noConnection": {
+    "title": "Sem conexão com a internet",
+    "body": "Conecte-se à internet e tente novamente."
+  },
+  "upstreamUnavailable": {
+    "title": "Não foi possível carregar a previsão",
+    "body": "O serviço de meteorologia está indisponível no momento. Tente novamente em alguns minutos."
+  },
+  "rateLimited": {
+    "title": "Você está atualizando um pouco rápido demais",
+    "body": "Aguarde um instante e tente novamente."
+  },
+  "generic": {
+    "title": "Não foi possível carregar a previsão",
+    "body": "Algo deu errado. Tente novamente."
+  }
+}

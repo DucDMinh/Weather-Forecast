@@ -1,6 +1,6 @@
 //! OWM One Call 3.0 + Air Pollution -> normalized `/v1/weather` payload (API_SPEC §3.5–§3.6).
 
-use crate::weather::model::{Air, AirPollutionRaw, OneCallRaw, WeatherResponse};
+use crate::weather::model::{Air, AirPollutionRaw, OneCallRaw, Precip1h, WeatherResponse};
 
 /// Builds the normalized payload. Pure: no I/O, no clock.
 ///
@@ -16,6 +16,14 @@ pub fn normalize(
     let mut current = onecall.current;
     current.sunrise = drop_zero(current.sunrise);
     current.sunset = drop_zero(current.sunset);
+    current.rain = drop_empty_precip(current.rain);
+    current.snow = drop_empty_precip(current.snow);
+
+    let mut hourly = onecall.hourly;
+    for hour in &mut hourly {
+        hour.rain = drop_empty_precip(hour.rain.take());
+        hour.snow = drop_empty_precip(hour.snow.take());
+    }
 
     let mut daily = onecall.daily;
     for day in &mut daily {
@@ -34,7 +42,7 @@ pub fn normalize(
         stale: false,
         current,
         minutely: onecall.minutely,
-        hourly: onecall.hourly,
+        hourly,
         daily,
         alerts: onecall.alerts,
         air: air.and_then(flatten_air),
@@ -43,6 +51,11 @@ pub fn normalize(
 
 fn drop_zero(timestamp: Option<i64>) -> Option<i64> {
     timestamp.filter(|&t| t != 0)
+}
+
+/// OWM sends `rain: {}` when there is no `1h` value; that is absent, not an empty object.
+fn drop_empty_precip(precip: Option<Precip1h>) -> Option<Precip1h> {
+    precip.filter(|p| p.one_hour.is_some())
 }
 
 /// Air Pollution reported success but with no sample -> `None` (API_SPEC §3.6, `air: null`).

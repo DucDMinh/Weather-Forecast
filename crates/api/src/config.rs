@@ -4,12 +4,14 @@
 //! |--------------------------|----------|-----------|
 //! | `GEONAMES_PATH`          | yes      | —         |
 //! | `WEATHER_PROVIDER`       | no       | `fixture` (`fixture` \| `owm`) |
+//! | `OWM_API_KEY`            | yes if `owm` | — (secret, never logged) |
 //! | `WEATHER_CACHE_TTL_SECS` | no       | `600`     |
 //! | `WEATHER_CACHE_MAX_ENTRIES` | no    | `5000` (>= 1) |
 //! | `RATE_LIMIT_IP_PER_MIN`  | no       | `300` (>= 1)  |
 //! | `BIND_ADDR`              | no       | `0.0.0.0` |
 //! | `PORT`                   | no       | `8080`    |
 
+use std::fmt;
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 use std::num::{NonZeroU32, NonZeroUsize};
 use std::path::PathBuf;
@@ -25,6 +27,27 @@ pub const DEFAULT_WEATHER_CACHE_MAX_ENTRIES: NonZeroUsize = NonZeroUsize::new(5_
 /// so several users behind one carrier NAT IP are not throttled.
 pub const DEFAULT_RATE_LIMIT_IP_PER_MIN: NonZeroU32 = NonZeroU32::new(300).unwrap();
 
+/// OpenWeatherMap API key (`OWM_API_KEY`, R-70). `Debug` is redacted so `Config` can be logged.
+#[derive(Clone, PartialEq, Eq)]
+pub struct OwmApiKey(String);
+
+impl OwmApiKey {
+    pub fn new(value: impl Into<String>) -> Self {
+        Self(value.into())
+    }
+
+    /// Raw key for the upstream query string only. Never log or format this value.
+    pub fn expose(&self) -> &str {
+        &self.0
+    }
+}
+
+impl fmt::Debug for OwmApiKey {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("OwmApiKey(<redacted>)")
+    }
+}
+
 /// Which upstream serves weather data. `Fixture` lets the demo run without an OWM key.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum WeatherProviderKind {
@@ -39,6 +62,8 @@ pub struct Config {
     pub cache_max_entries: NonZeroUsize,
     pub rate_limit_ip_per_min: NonZeroU32,
     pub weather_provider: WeatherProviderKind,
+    /// Present whenever `weather_provider` is `Owm` (checked in `from_lookup`).
+    pub owm_api_key: Option<OwmApiKey>,
     pub geonames_path: PathBuf,
 }
 
@@ -73,6 +98,13 @@ impl Config {
             Some("owm") => WeatherProviderKind::Owm,
             Some(other) => return Err(invalid("WEATHER_PROVIDER", other, "fixture | owm")),
         };
+        let owm_api_key = lookup("OWM_API_KEY")
+            .map(|value| value.trim().to_owned())
+            .filter(|value| !value.is_empty())
+            .map(OwmApiKey::new);
+        if weather_provider == WeatherProviderKind::Owm && owm_api_key.is_none() {
+            return Err(ConfigError::Missing("OWM_API_KEY"));
+        }
 
         let cache_ttl_secs = parse_or(
             "WEATHER_CACHE_TTL_SECS",
@@ -101,6 +133,7 @@ impl Config {
             cache_max_entries,
             rate_limit_ip_per_min,
             weather_provider,
+            owm_api_key,
             geonames_path,
         })
     }
@@ -158,6 +191,7 @@ mod tests {
         let config = config_from(&[
             ("GEONAMES_PATH", "/geo.txt"),
             ("WEATHER_PROVIDER", "owm"),
+            ("OWM_API_KEY", "  test-key  "),
             ("WEATHER_CACHE_TTL_SECS", "60"),
             ("WEATHER_CACHE_MAX_ENTRIES", "10"),
             ("RATE_LIMIT_IP_PER_MIN", "120"),
@@ -166,6 +200,7 @@ mod tests {
         ])
         .unwrap();
         assert_eq!(config.weather_provider, WeatherProviderKind::Owm);
+        assert_eq!(config.owm_api_key, Some(OwmApiKey::new("test-key")));
         assert_eq!(config.cache_ttl, Duration::from_secs(60));
         assert_eq!(config.cache_max_entries.get(), 10);
         assert_eq!(config.rate_limit_ip_per_min.get(), 120);
@@ -192,6 +227,34 @@ mod tests {
                 ..
             })
         ));
+    }
+
+    #[test]
+    fn owm_provider_without_api_key_fails_at_startup_naming_the_variable() {
+        let err = config_from(&[("GEONAMES_PATH", "g"), ("WEATHER_PROVIDER", "owm")]).unwrap_err();
+        assert_eq!(err, ConfigError::Missing("OWM_API_KEY"));
+        assert!(err.to_string().contains("OWM_API_KEY"));
+
+        let blank = config_from(&[
+            ("GEONAMES_PATH", "g"),
+            ("WEATHER_PROVIDER", "owm"),
+            ("OWM_API_KEY", "   "),
+        ])
+        .unwrap_err();
+        assert_eq!(blank, ConfigError::Missing("OWM_API_KEY"));
+    }
+
+    #[test]
+    fn api_key_is_redacted_in_debug_output() {
+        let config = config_from(&[
+            ("GEONAMES_PATH", "g"),
+            ("WEATHER_PROVIDER", "owm"),
+            ("OWM_API_KEY", "super-secret-value"),
+        ])
+        .unwrap();
+        let debug = format!("{config:?}");
+        assert!(!debug.contains("super-secret-value"), "{debug}");
+        assert!(debug.contains("<redacted>"), "{debug}");
     }
 
     #[test]

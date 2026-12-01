@@ -1,6 +1,7 @@
 import i18n from '@/i18n';
+import { DEFAULT_SETTINGS } from '@/settings/schema';
 
-import { compassPoint, formatDate, formatHourLabel, formatTime, uvLevel } from './format';
+import { compassPoint, formatDate, formatDecimal, formatHourLabel, formatTime, formatWindSpeed, uvLevel } from './format';
 
 // 2026-03-05 23:30:00 UTC
 const UTC_LATE_EVENING = Date.UTC(2026, 2, 5, 23, 30) / 1000;
@@ -109,5 +110,32 @@ describe('compassPoint', () => {
     [360, 'N'],
   ])('%i° → %s', (degrees, point) => {
     expect(compassPoint(degrees)).toBe(point);
+  });
+});
+
+describe('formatDecimal (G8: decimal separator follows the app language)', () => {
+  it('uses "." for en and "," for vi', () => {
+    expect(formatDecimal(4.2, 'en')).toBe('4.2');
+    expect(formatDecimal(4.2, 'vi')).toBe('4,2');
+  });
+
+  it('keeps the value as-is: no padding, 2-decimal values keep both digits', () => {
+    expect(formatDecimal(29.9, 'en')).toBe('29.9');
+    expect(formatDecimal(0.04, 'vi')).toBe('0,04');
+    expect(formatDecimal(5, 'vi')).toBe('5');
+  });
+
+  it('never groups thousands, so integer pressure such as 1013 hPa is unchanged in vi', () => {
+    expect(formatDecimal(1013, 'en')).toBe('1013');
+    expect(formatDecimal(1013, 'vi')).toBe('1013');
+  });
+});
+
+describe('formatWindSpeed with language', () => {
+  it('formats a 1-decimal m/s value with the app language separator', () => {
+    const units = { ...DEFAULT_SETTINGS.units, windSpeed: 'm/s' as const };
+    const t = ((key: string) => key) as never;
+    expect(formatWindSpeed(4.2, units, t, 'en')).toBe('4.2 units:windSpeed.m/s');
+    expect(formatWindSpeed(4.2, units, t, 'vi')).toBe('4,2 units:windSpeed.m/s');
   });
 });

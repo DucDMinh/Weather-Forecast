@@ -118,11 +118,11 @@ describe('DailyList', () => {
     expect(within(rows[0]).getByText('Hôm nay')).toBeOnTheScreen();
     expect(within(rows[0]).getByText('29/11')).toBeOnTheScreen();
     expect(within(rows[0]).getByText('30° / 10°')).toBeOnTheScreen();
-    expect(within(rows[0]).getByText('100% · 18.6 mm')).toBeOnTheScreen();
+    expect(within(rows[0]).getByText('100% · 18,6 mm')).toBeOnTheScreen();
     // daily8[1] = Monday 2026-11-30 at the location.
     expect(within(rows[1]).getByText('T2')).toBeOnTheScreen();
     expect(within(rows[1]).getByText('30/11')).toBeOnTheScreen();
-    expect(within(rows[1]).getByText('74% · 6.2 mm')).toBeOnTheScreen();
+    expect(within(rows[1]).getByText('74% · 6,2 mm')).toBeOnTheScreen();
   });
 
   it('applies °F, inches and the date format from settings', async () => {
@@ -131,7 +131,7 @@ describe('DailyList', () => {
     const rows = screen.getAllByTestId('daily-row');
     // 30 °C = 86 °F, 10 °C = 50 °F; 18.6 mm = 0.73 in.
     expect(within(rows[0]).getByText('86° / 50°')).toBeOnTheScreen();
-    expect(within(rows[0]).getByText('100% · 0.73 in')).toBeOnTheScreen();
+    expect(within(rows[0]).getByText('100% · 0,73 in')).toBeOnTheScreen();
     expect(within(rows[1]).getByText('11-30')).toBeOnTheScreen();
   });
 
@@ -151,7 +151,7 @@ describe('DailyList', () => {
     await renderDark(<DailyList daily={daily8} timezoneOffset={fixture.timezone_offset} />);
     const rows = screen.getAllByTestId('daily-row');
     expect(rows[0]).toHaveProp('accessibilityRole', 'button');
-    expect(rows[0]).toHaveProp('accessibilityLabel', `Hôm nay, 29/11, ${fixture.daily[0].weather?.[0]?.description}, 100% · 18.6 mm, 30° / 10°`);
+    expect(rows[0]).toHaveProp('accessibilityLabel', `Hôm nay, 29/11, ${fixture.daily[0].weather?.[0]?.description}, 100% · 18,6 mm, 30° / 10°`);
     expect(screen.getAllByRole('button')).toHaveLength(8);
   });
 });

@@ -26,9 +26,9 @@ Dịch toàn bộ namespace demo (14 namespace) sang pt, es từ bản en, đặ
 - layer-4 (copy en/vi đã ổn định sau demo, gồm key a11y chất ô nhiễm của layer-4-task-05)
 
 ## Acceptance Criteria
-- [ ] Parity test pass cho pt, es (đủ key so với en ở mọi namespace)
-- [ ] Placeholder `{{…}}` giữ nguyên; chuỗi R-30 giữ dấu gạch dài; chữ हिन्दी lineHeight ≥ 1.35 (nếu hi trong nhóm) — kiểm trên 1 màn
-- [ ] Không dịch tên riêng/đơn vị (°C, hPa…)
+- [x] Parity test pass cho pt, es (đủ key so với en ở mọi namespace)
+- [x] Placeholder `{{…}}` giữ nguyên; chuỗi R-30 giữ dấu gạch dài; chữ हिन्दी lineHeight ≥ 1.35 (nếu hi trong nhóm) — kiểm trên 1 màn
+- [x] Không dịch tên riêng/đơn vị (°C, hPa…)
 
 ## Verify
 - `pnpm --dir apps/mobile typecheck` (web_typecheck)
@@ -37,11 +37,11 @@ Dịch toàn bộ namespace demo (14 namespace) sang pt, es từ bản en, đặ
 - Sau merge layer: dispatcher chạy đủ `test_command` = `cargo test -p weather-api && pnpm --dir apps/mobile test`
 
 ## DoD (Definition of Done)
-- [ ] Code written (chỉ trong scope)
-- [ ] Tests added + pass
-- [ ] Check commands pass (theo `.context/project-config.md` — xem mục Verify)
-- [ ] Reviewer độc lập PASS
-- [ ] committed (chỉ khi user duyệt)
+- [x] Code written (chỉ trong scope)
+- [x] Tests added + pass
+- [x] Check commands pass (theo `.context/project-config.md` — xem mục Verify)
+- [x] Reviewer độc lập PASS
+- [x] committed (chỉ khi user duyệt)
 
 ## Files to Create/Modify
 - `apps/mobile/src/i18n/locales/pt/index.ts`
@@ -74,7 +74,14 @@ Dịch toàn bộ namespace demo (14 namespace) sang pt, es từ bản en, đặ
 - `apps/mobile/src/i18n/locales/es/drawer.json`
 - `apps/mobile/src/i18n/locales/es/onboarding.json`
 - `apps/mobile/src/i18n/locales/es/errors.json`
+- `apps/mobile/src/features/onboarding/OnboardingScreen.test.tsx` (ngoài scope, dispatcher duyệt 2026-12-01: test mock máy pt-BR và chờ UI en, pt complete thì vỡ → mock mặc định fr-FR + case riêng pt-BR)
 
 ## Notes
 - Bản dịch máy cần người bản ngữ soát trước Release (Layer 14) — ghi residual risk.
 - Replan: chỉ sửa `locales/pt/*`, `locales/es/*`. KHÔNG sửa `src/i18n/languages.ts` / `parity.test.ts` (lane B — layer-5-task-04 sở hữu).
+
+## Verification summary (2026-12-01)
+- Parity: `jest src/i18n` 87/87 (describe.each 4 ngôn ngữ complete en/vi/pt/es); script kiểm tạm: 0 key thiếu/thừa, placeholder khớp, dấu gạch dài chỉ ở `home.offline.banner`, `home.updateFailed.banner` như en. hi không thuộc task này (lineHeight N/A). Chưa kiểm trên thiết bị.
+- Verify tổng trên cây gộp lane A: typecheck 0, lint 0, jest 31/31 suite 641/641.
+- Review: NORMAL PASS round 1 (`.context/review-reports/build-weather-app-layer-5-task-03-round-1-review.md`); MINOR 1–2 (test onboarding) đã sửa.
+- Giả định chưa có decision: pt = pt-BR; es trộn es-ES/es-419 (reviewer MINOR 3–4) → user chốt trước khi người bản ngữ duyệt (Layer 14).

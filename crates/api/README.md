@@ -11,6 +11,7 @@ Chỉ ghi tên + mặc định. Secret (`OWM_API_KEY`, …) chỉ đặt qua env
 |---|---|---|---|
 | `GEONAMES_PATH` | có | — | Đường dẫn file GeoNames `cities15000.txt` |
 | `WEATHER_PROVIDER` | không | `fixture` | `fixture` \| `owm` |
+| `OWM_API_KEY` | có khi `WEATHER_PROVIDER=owm` | — | Secret, chỉ qua env; thiếu/rỗng → lỗi khởi động. Không bao giờ được log |
 | `WEATHER_CACHE_TTL_SECS` | không | `600` | TTL cache thời tiết (giây) |
 | `BIND_ADDR` | không | `0.0.0.0` | IP lắng nghe |
 | `PORT` | không | `8080` | Cổng |
@@ -19,9 +20,9 @@ Chỉ ghi tên + mặc định. Secret (`OWM_API_KEY`, …) chỉ đặt qua env
 
 Nguồn sự thật: `src/config.rs`.
 
-Dự kiến (chưa đọc trong code hiện tại): `OWM_API_KEY` (provider OWM thật, Layer 5), `DATABASE_URL` (Postgres, Layer 5), các biến billing/FCM — danh sách đầy đủ ở `SPECIFICATIONS.md` R-70.
+Dự kiến (chưa đọc trong code hiện tại): `DATABASE_URL` (Postgres, Layer 5), các biến billing/FCM — danh sách đầy đủ ở `SPECIFICATIONS.md` R-70.
 
-> `WEATHER_PROVIDER=owm` hiện **dừng ngay khi khởi động** (`OwmNotAvailable`): key OWM đã hoạt động (decision #36) nhưng provider thật mới code ở Layer 5. Demo dùng `fixture`.
+> `WEATHER_PROVIDER=owm` gọi One Call 3.0 + Air Pollution thật (timeout 8 s mỗi call, song song). Demo vẫn dùng `fixture` để chạy không cần key.
 
 ## Tải dữ liệu GeoNames
 

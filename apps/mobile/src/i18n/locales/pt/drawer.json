@@ -1,0 +1,9 @@
+{
+  "locations": "Locais",
+  "removeAds": "Remover anúncios",
+  "yourPlan": "Seu plano",
+  "settings": "Configurações",
+  "rateApp": "Avaliar o app",
+  "share": "Compartilhar",
+  "currentSummary": "{{location}} · {{temp}} {{condition}}"
+}

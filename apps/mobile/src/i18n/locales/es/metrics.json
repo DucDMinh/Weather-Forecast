@@ -1,0 +1,68 @@
+{
+  "feelsLike": "Sensación térmica",
+  "humidity": "Humedad",
+  "uvIndex": "Índice UV",
+  "uvValue": "{{index}} · {{level}}",
+  "uvLevel": {
+    "low": "Bajo",
+    "moderate": "Moderado",
+    "high": "Alto",
+    "veryHigh": "Muy alto",
+    "extreme": "Extremo"
+  },
+  "visibility": "Visibilidad",
+  "dewPoint": "Punto de rocío",
+  "cloudCover": "Cobertura de nubes",
+  "wind": "Viento",
+  "windSpeed": "Velocidad del viento",
+  "windGust": "Ráfaga de viento",
+  "windDirection": "Dirección del viento",
+  "windDirectionValue": "{{degrees}}° · {{direction}}",
+  "windHeading": "Dirección {{degrees}}° · {{direction}}",
+  "pressure": "Presión",
+  "chanceOfRain": "Probabilidad de lluvia",
+  "rain": "Lluvia",
+  "snow": "Nieve",
+  "direction": {
+    "N": "Norte",
+    "NE": "Noreste",
+    "E": "Este",
+    "SE": "Sureste",
+    "S": "Sur",
+    "SW": "Suroeste",
+    "W": "Oeste",
+    "NW": "Noroeste"
+  },
+  "compass": {
+    "N": "N",
+    "E": "E",
+    "S": "S",
+    "W": "O"
+  },
+  "aqi": {
+    "title": "Calidad del aire",
+    "outOf": "/ 5",
+    "level": {
+      "1": "Buena",
+      "2": "Aceptable",
+      "3": "Moderada",
+      "4": "Mala",
+      "5": "Muy mala"
+    },
+    "scaleNote": "µg/m³ · escala OWM 1-5",
+    "a11ySummary": "Calidad del aire {{index}} de 5, {{level}}",
+    "pollutant": {
+      "pm2_5": "PM2.5",
+      "pm10": "PM10",
+      "o3": "O₃",
+      "no2": "NO₂"
+    },
+    "pollutantSpoken": {
+      "pm2_5": "PM 2,5",
+      "pm10": "PM 10",
+      "o3": "ozono",
+      "no2": "dióxido de nitrógeno"
+    },
+    "pollutantA11y": "{{name}} {{value}} microgramos por metro cúbico"
+  }
+}

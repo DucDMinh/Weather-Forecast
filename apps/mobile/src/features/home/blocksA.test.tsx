@@ -169,7 +169,7 @@ describe('RainNowcast', () => {
     expect(screen.getAllByTestId('minutely-bar')).toHaveLength(rain.minutely!.length);
     // Peak 3.1 mm/h over the default 2 mm/h scale → the wettest bar fills the track.
     expect(screen.getAllByTestId('minutely-bar')[1]).toHaveStyle({ height: '100%' });
-    expect(screen.getByLabelText('Mưa từ 10:00 đến 10:03, mạnh nhất 3.1 mm/giờ')).toBeTruthy();
+    expect(screen.getByLabelText('Mưa từ 10:00 đến 10:03, mạnh nhất 3,1 mm/giờ')).toBeTruthy();
     expect(screen.getByText('Bây giờ', { includeHiddenElements: true })).toBeTruthy();
     expect(screen.getByText('+60 phút', { includeHiddenElements: true })).toBeTruthy();
     expect(configureNext).toHaveBeenCalledTimes(1);

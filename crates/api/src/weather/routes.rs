@@ -17,8 +17,10 @@ use crate::weather::cache::{CacheKey, WeatherCache};
 use crate::weather::model::WeatherResponse;
 use crate::weather::provider::{ProviderError, WeatherProvider, unix_now};
 
-/// Upper bound for one provider call (API_SPEC §3.2).
-pub const UPSTREAM_TIMEOUT: Duration = Duration::from_secs(8);
+/// Outer backstop for one provider fetch. It must stay above the per-call OWM timeout
+/// (`owm::OWM_CALL_TIMEOUT`, 8 s): if both were 8 s, a slow Air Pollution call could hit this
+/// deadline first and turn a healthy One Call into a 503 instead of `air: null`.
+pub const UPSTREAM_TIMEOUT: Duration = Duration::from_secs(9);
 
 /// App language codes accepted in `lang` (API_SPEC §3.1). Anything else falls back to `en`.
 const SUPPORTED_LANGS: [&str; 9] = ["en", "vi", "id", "hi", "zh", "ru", "ja", "pt", "es"];
@@ -123,12 +125,16 @@ fn app_lang(lang: Option<&str>) -> &'static str {
     .unwrap_or(FALLBACK_LANG)
 }
 
+/// Client sees a fixed message; upstream detail (status, host, body) stays in the log only.
 fn upstream_error(error: ProviderError) -> AppError {
-    let code = match error {
-        ProviderError::Quota => ErrorCode::QuotaExceeded,
-        ProviderError::Upstream(_) | ProviderError::Timeout => ErrorCode::UpstreamUnavailable,
-    };
-    AppError::new(code, error.to_string())
+    tracing::warn!(error = %error, "weather upstream failed");
+    match error {
+        ProviderError::Quota => AppError::new(ErrorCode::QuotaExceeded, "weather quota exceeded"),
+        ProviderError::Upstream(_) | ProviderError::Timeout => AppError::new(
+            ErrorCode::UpstreamUnavailable,
+            "weather service is temporarily unavailable",
+        ),
+    }
 }
 
 fn invalid_params(message: impl Into<String>) -> AppError {
@@ -140,8 +146,9 @@ mod tests {
     use super::*;
 
     #[test]
-    fn upstream_timeout_is_eight_seconds() {
-        assert_eq!(UPSTREAM_TIMEOUT, Duration::from_secs(8));
+    fn upstream_backstop_is_nine_seconds_and_above_one_owm_call() {
+        assert_eq!(UPSTREAM_TIMEOUT, Duration::from_secs(9));
+        assert!(UPSTREAM_TIMEOUT > crate::weather::owm::OWM_CALL_TIMEOUT);
     }
 
     #[test]
@@ -165,6 +172,18 @@ mod tests {
             assert!(parse_coordinate(Some(raw), "lat", 90.0).is_err(), "{raw}");
         }
         assert!(parse_coordinate(None, "lat", 90.0).is_err());
+    }
+
+    #[test]
+    fn upstream_detail_never_reaches_the_client_message() {
+        let leaky = ProviderError::Upstream("HTTP 500 https://host/x?appid=SECRET".into());
+        let error = upstream_error(leaky);
+        assert_eq!(error.message, "weather service is temporarily unavailable");
+        assert!(!error.message.contains("SECRET"));
+        assert_eq!(
+            upstream_error(ProviderError::Quota).message,
+            "weather quota exceeded"
+        );
     }
 
     #[test]

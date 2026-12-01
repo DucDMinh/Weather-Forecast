@@ -1,0 +1,55 @@
+{
+  "openMenu": "Abrir menú",
+  "closeMenu": "Cerrar menú",
+  "addLocation": "Añadir ubicación",
+  "headerDateLine": "{{date}} · {{time}} · Actualizado {{updated}}",
+  "headerA11y": "{{name}}, ubicación {{index}} de {{total}}",
+  "headerDay": "{{weekday}}, {{date}}",
+  "weekday": {
+    "sun": "Dom",
+    "mon": "Lun",
+    "tue": "Mar",
+    "wed": "Mié",
+    "thu": "Jue",
+    "fri": "Vie",
+    "sat": "Sáb"
+  },
+  "section": {
+    "hourly": "Previsión por horas",
+    "daily": "Previsión diaria",
+    "airQuality": "Calidad del aire",
+    "details": "Detalles",
+    "sunMoon": "Sol y Luna",
+    "windPressure": "Viento y presión"
+  },
+  "hero": {
+    "high": "↑ {{temp}}",
+    "low": "↓ {{temp}}",
+    "feelsLike": "Sensación térmica de {{temp}}",
+    "highLowA11y": "Máxima {{high}}, mínima {{low}}"
+  },
+  "rainRate": "{{value}} {{unit}}/h",
+  "alerts": {
+    "period": "{{sender}} · {{start}} a {{end}}",
+    "moreAlerts": "+{{count}} más",
+    "timeRange": "{{start}} a {{end}}"
+  },
+  "offline": {
+    "banner": "Sin conexión — actualizado a las {{time}}",
+    "title": "Mostrando la última previsión guardada.",
+    "body": "Conéctate a internet para ver el tiempo y las alertas más recientes."
+  },
+  "updateFailed": {
+    "banner": "No se pudo actualizar — datos de {{time}}"
+  },
+  "noLocation": {
+    "title": "No hay ubicación seleccionada",
+    "body": "El permiso de ubicación está desactivado y no has guardado ninguna ciudad.",
+    "enableTitle": "Activa la ubicación",
+    "enableBody": "Permite el acceso mientras usas la app para ver el tiempo donde estás.",
+    "enableCta": "Permitir acceso a la ubicación",
+    "pickTitle": "O elige una ciudad tú mismo",
+    "pickBody": "Explora países y ciudades para añadir tu primera ubicación.",
+    "pickCta": "ELEGIR UNA CIUDAD"
+  }
+}

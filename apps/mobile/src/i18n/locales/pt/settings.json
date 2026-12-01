@@ -1,0 +1,67 @@
+{
+  "title": "Configurações",
+  "section": {
+    "basics": "BÁSICO",
+    "units": "UNIDADES",
+    "other": "OUTROS"
+  },
+  "notifications": {
+    "label": "Notificações",
+    "subtitle": "Mostrar notificações na barra de status",
+    "permissionDenied": "Você desativou as notificações deste app",
+    "dailySummary": "Resumo diário",
+    "dailySummarySubtitle": "Resumo da manhã no horário que você escolher",
+    "rainAlert": "Alerta de chuva",
+    "rainAlertSubtitle": "Chuva nas próximas 1-2 horas",
+    "severeAlert": "Alerta de tempo severo",
+    "severeAlertSubtitle": "Avisos oficiais sobre tempo ruim"
+  },
+  "autoRefresh": {
+    "label": "Atualização automática",
+    "subtitle": "Somente com o app aberto ou quando você voltar",
+    "option": {
+      "off": "Desligada",
+      "30m": "30 minutos",
+      "1h": "1 hora",
+      "3h": "3 horas",
+      "6h": "6 horas",
+      "12h": "12 horas",
+      "1d": "1 dia"
+    }
+  },
+  "language": {
+    "label": "Idioma",
+    "auto": "Automático",
+    "autoSubtitle": "Automático · segue o idioma do dispositivo ({{name}})"
+  },
+  "theme": {
+    "label": "Aparência",
+    "system": "Sistema",
+    "light": "Claro",
+    "dark": "Escuro"
+  },
+  "unitRow": {
+    "temperature": "Temperatura",
+    "timeFormat": "Formato de hora",
+    "dateFormat": "Formato de data",
+    "precipitation": "Precipitação",
+    "windSpeed": "Velocidade do vento",
+    "pressure": "Pressão",
+    "visibility": "Visibilidade"
+  },
+  "other": {
+    "removeAds": "Remover anúncios",
+    "removeAdsSubtitle": "Apoie o desenvolvedor",
+    "yourPlan": "Seu plano",
+    "restore": "Restaurar compras",
+    "restoreSubtitle": "Recupere um plano que você já comprou",
+    "restoreButton": "RESTAURAR",
+    "restored": "Plano restaurado",
+    "restoreNotFound": "Nenhum plano comprado encontrado",
+    "adPrivacy": "Opções de privacidade de anúncios",
+    "adPrivacySubtitle": "Apenas em regiões do GDPR",
+    "legal": "Termos e privacidade",
+    "legalSubtitle": "Informações legais"
+  },
+  "version": "Versão {{version}}"
+}

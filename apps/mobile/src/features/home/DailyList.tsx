@@ -11,7 +11,7 @@ import { Card } from '@/ui/Card';
 import { RainDrop } from '@/ui/RainDrop';
 import { SectionHeader } from '@/ui/SectionHeader';
 import { WeatherGlyph } from '@/ui/WeatherGlyph';
-import { formatShortDate, locationWeekday, popPercent } from '@/weather/format';
+import { formatDecimal, formatShortDate, locationWeekday, popPercent } from '@/weather/format';
 import type { Daily } from '@/weather/types';
 import { convertPrecipitation, convertTemperature } from '@/weather/units';
 
@@ -24,13 +24,13 @@ function precipitationMm(day: Daily): number | undefined {
 }
 
 // "{pop}% · {amount}"; either half alone when the other is absent, undefined when both are.
-function dailyPrecipText(day: Daily, units: UnitSettings, t: TFunction): string | undefined {
+function dailyPrecipText(day: Daily, units: UnitSettings, t: TFunction, language: string): string | undefined {
   const amountMm = precipitationMm(day);
   const pop = day.pop === undefined ? undefined : t('units:percent', { value: popPercent(day.pop) });
   const amount =
     amountMm === undefined
       ? undefined
-      : `${convertPrecipitation(amountMm, units.precipitation)} ${t(`units:precipitation.${units.precipitation}`)}`;
+      : `${formatDecimal(convertPrecipitation(amountMm, units.precipitation), language)} ${t(`units:precipitation.${units.precipitation}`)}`;
   if (pop !== undefined && amount !== undefined) return t('forecast:dailyPrecip', { pop, amount });
   return pop ?? amount;
 }
@@ -70,12 +70,12 @@ type DailyRowProps = {
 
 function DailyRow({ day, isToday, isLast, timezoneOffset, units, onPress }: DailyRowProps) {
   const theme = useTheme();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const condition = day.weather?.[0];
   const max = day.temp?.max;
   const min = day.temp?.min;
   const degrees = (celsius: number) => t('units:degrees', { value: convertTemperature(celsius, units.temperature) });
-  const precipText = dailyPrecipText(day, units, t);
+  const precipText = dailyPrecipText(day, units, t, i18n.language);
   const highLowText =
     max === undefined || min === undefined ? undefined : t('forecast:highLow', { high: degrees(max), low: degrees(min) });
   // TalkBack reads the whole row as one sentence (design-spec §0.6); absent parts are skipped.

@@ -1,15 +1,14 @@
 //! `WeatherProvider` trait + `FixtureProvider` (demo without an OWM key, decision 1) +
 //! `provider_from_env()` that picks the implementation from `WEATHER_PROVIDER`.
-//!
-//! The OWM provider arrives in layer 5 (blocked by OQ#3: One Call 3.0 key).
 
 use std::future::Future;
 use std::pin::Pin;
 use std::sync::Arc;
 
-use crate::config::WeatherProviderKind;
+use crate::config::{OwmApiKey, WeatherProviderKind};
 use crate::weather::model::{AirPollutionRaw, OneCallRaw, WeatherResponse};
 use crate::weather::normalize::normalize;
+use crate::weather::owm::OwmProvider;
 
 /// Boxed future so `WeatherProvider` stays dyn-compatible (`Arc<dyn WeatherProvider>` in state).
 pub type ProviderFuture<'a> =
@@ -37,22 +36,24 @@ pub enum ProviderError {
 /// Startup failure building the configured provider.
 #[derive(Debug, thiserror::Error)]
 pub enum ProviderInitError {
-    #[error(
-        "WEATHER_PROVIDER=owm is not available yet: the OWM provider arrives in layer 5 \
-         (waiting for the One Call 3.0 API key, OQ#3); use WEATHER_PROVIDER=fixture"
-    )]
-    OwmNotAvailable,
+    #[error("WEATHER_PROVIDER=owm needs OWM_API_KEY to be set")]
+    OwmApiKeyMissing,
     #[error("bundled weather fixture is invalid JSON: {0}")]
     InvalidFixture(#[from] serde_json::Error),
+    #[error("failed to build the OWM HTTP client: {0}")]
+    HttpClient(#[from] reqwest::Error),
 }
 
 /// Builds the provider selected by `WEATHER_PROVIDER` (already parsed by `Config::from_env`).
+/// `api_key` is only used by `Owm`; `Config::from_lookup` already guarantees it is present then.
 pub fn provider_from_env(
     kind: WeatherProviderKind,
+    api_key: Option<OwmApiKey>,
 ) -> Result<Arc<dyn WeatherProvider>, ProviderInitError> {
-    match kind {
-        WeatherProviderKind::Fixture => Ok(Arc::new(FixtureProvider::new()?)),
-        WeatherProviderKind::Owm => Err(ProviderInitError::OwmNotAvailable),
+    match (kind, api_key) {
+        (WeatherProviderKind::Fixture, _) => Ok(Arc::new(FixtureProvider::new()?)),
+        (WeatherProviderKind::Owm, Some(key)) => Ok(Arc::new(OwmProvider::new(key)?)),
+        (WeatherProviderKind::Owm, None) => Err(ProviderInitError::OwmApiKeyMissing),
     }
 }
 
@@ -135,7 +136,8 @@ impl WeatherProvider for FixtureProvider {
     }
 }
 
-fn round_2dp(value: f64) -> f64 {
+/// Rounds to 2 decimals, the cache-key precision (API_SPEC §3.2). Shared by every provider.
+pub fn round_2dp(value: f64) -> f64 {
     (value * 100.0).round() / 100.0
 }
 
@@ -206,21 +208,23 @@ mod tests {
     }
 
     #[test]
-    fn owm_kind_fails_with_clear_layer_5_message() {
-        let err = provider_from_env(WeatherProviderKind::Owm)
+    fn owm_kind_without_key_fails_naming_the_variable() {
+        let err = provider_from_env(WeatherProviderKind::Owm, None)
             .err()
-            .expect("owm is not available yet");
-        assert!(matches!(err, ProviderInitError::OwmNotAvailable));
-        let message = err.to_string();
-        assert!(
-            message.contains("owm") && message.contains("layer 5"),
-            "{message}"
-        );
+            .expect("owm needs a key");
+        assert!(matches!(err, ProviderInitError::OwmApiKeyMissing));
+        assert!(err.to_string().contains("OWM_API_KEY"), "{err}");
+    }
+
+    #[test]
+    fn owm_kind_with_key_builds_a_provider() {
+        let key = Some(OwmApiKey::new("test-key"));
+        assert!(provider_from_env(WeatherProviderKind::Owm, key).is_ok());
     }
 
     #[test]
     fn fixture_kind_builds_a_provider() {
-        assert!(provider_from_env(WeatherProviderKind::Fixture).is_ok());
+        assert!(provider_from_env(WeatherProviderKind::Fixture, None).is_ok());
     }
 
     #[test]

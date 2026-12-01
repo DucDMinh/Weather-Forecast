@@ -1,0 +1,67 @@
+{
+  "title": "Ajustes",
+  "section": {
+    "basics": "BÁSICO",
+    "units": "UNIDADES",
+    "other": "OTROS"
+  },
+  "notifications": {
+    "label": "Notificaciones",
+    "subtitle": "Mostrar notificaciones en la barra de estado",
+    "permissionDenied": "Has desactivado las notificaciones de esta app",
+    "dailySummary": "Resumen diario",
+    "dailySummarySubtitle": "Resumen de la mañana a la hora que elijas",
+    "rainAlert": "Alerta de lluvia",
+    "rainAlertSubtitle": "Lluvia en las próximas 1-2 horas",
+    "severeAlert": "Alerta de tiempo severo",
+    "severeAlertSubtitle": "Avisos oficiales sobre mal tiempo"
+  },
+  "autoRefresh": {
+    "label": "Actualización automática",
+    "subtitle": "Solo con la app abierta o al volver a ella",
+    "option": {
+      "off": "Desactivada",
+      "30m": "30 minutos",
+      "1h": "1 hora",
+      "3h": "3 horas",
+      "6h": "6 horas",
+      "12h": "12 horas",
+      "1d": "1 día"
+    }
+  },
+  "language": {
+    "label": "Idioma",
+    "auto": "Automático",
+    "autoSubtitle": "Automático · sigue el idioma del dispositivo ({{name}})"
+  },
+  "theme": {
+    "label": "Apariencia",
+    "system": "Sistema",
+    "light": "Claro",
+    "dark": "Oscuro"
+  },
+  "unitRow": {
+    "temperature": "Temperatura",
+    "timeFormat": "Formato de hora",
+    "dateFormat": "Formato de fecha",
+    "precipitation": "Precipitación",
+    "windSpeed": "Velocidad del viento",
+    "pressure": "Presión",
+    "visibility": "Visibilidad"
+  },
+  "other": {
+    "removeAds": "Quitar anuncios",
+    "removeAdsSubtitle": "Apoya al desarrollador",
+    "yourPlan": "Tu plan",
+    "restore": "Restaurar compras",
+    "restoreSubtitle": "Recupera un plan que ya compraste",
+    "restoreButton": "RESTAURAR",
+    "restored": "Plan restaurado",
+    "restoreNotFound": "No se encontró ningún plan comprado",
+    "adPrivacy": "Opciones de privacidad de anuncios",
+    "adPrivacySubtitle": "Solo en regiones con RGPD",
+    "legal": "Términos y privacidad",
+    "legalSubtitle": "Información legal"
+  },
+  "version": "Versión {{version}}"
+}

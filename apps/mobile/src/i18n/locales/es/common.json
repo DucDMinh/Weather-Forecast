@@ -1,0 +1,19 @@
+{
+  "back": "Atrás",
+  "close": "Cerrar",
+  "continue": "Continuar",
+  "done": "Listo",
+  "retry": "Reintentar",
+  "undo": "Deshacer",
+  "more": "Más",
+  "now": "Ahora",
+  "today": "Hoy",
+  "on": "ON",
+  "off": "OFF",
+  "view": "VER",
+  "open": "ABRIR",
+  "loadingWeather": "Cargando el tiempo",
+  "updatedAt": "Actualizado {{time}}",
+  "version": "Versión {{version}}",
+  "rowHint": "Seleccionado: {{value}}. Toca dos veces para cambiar."
+}

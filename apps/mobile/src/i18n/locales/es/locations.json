@@ -1,0 +1,19 @@
+{
+  "title": "Ubicaciones",
+  "editList": "Editar lista",
+  "done": "Listo",
+  "useCurrentLocation": "Usar ubicación actual",
+  "searchPlaceholder": "Buscar una ciudad",
+  "gpsTag": "GPS",
+  "currentLocation": "Ubicación actual",
+  "permissionOff": "El permiso de ubicación está desactivado",
+  "turnOn": "ACTIVAR",
+  "cardSubtitle": "{{country}} · {{localTime}}",
+  "empty": "Aún no hay ubicaciones guardadas. Toca + para añadir una ciudad.",
+  "addLocation": "Añadir ubicación",
+  "deleteLocation": "Eliminar {{name}}",
+  "deleted": "{{name}} eliminado",
+  "reorderLocation": "Reordenar {{name}}",
+  "moveUp": "Mover {{name}} arriba",
+  "moveDown": "Mover {{name}} abajo"
+}

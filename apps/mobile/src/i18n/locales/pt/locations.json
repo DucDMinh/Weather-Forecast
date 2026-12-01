@@ -1,0 +1,19 @@
+{
+  "title": "Locais",
+  "editList": "Editar lista",
+  "done": "Concluído",
+  "useCurrentLocation": "Usar local atual",
+  "searchPlaceholder": "Buscar uma cidade",
+  "gpsTag": "GPS",
+  "currentLocation": "Local atual",
+  "permissionOff": "A permissão de localização está desativada",
+  "turnOn": "ATIVAR",
+  "cardSubtitle": "{{country}} · {{localTime}}",
+  "empty": "Nenhum local salvo ainda. Toque em + para adicionar uma cidade.",
+  "addLocation": "Adicionar local",
+  "deleteLocation": "Excluir {{name}}",
+  "deleted": "{{name}} excluído",
+  "reorderLocation": "Reordenar {{name}}",
+  "moveUp": "Mover {{name}} para cima",
+  "moveDown": "Mover {{name}} para baixo"
+}

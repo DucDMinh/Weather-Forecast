@@ -1,0 +1,10 @@
+{
+  "title": "Adicionar local",
+  "searchPlaceholder": "Buscar uma cidade",
+  "clearSearch": "Limpar busca",
+  "countriesHeader": "PAÍSES",
+  "addCity": "Adicionar {{name}}",
+  "noResults": "Nenhum resultado para “{{query}}”. Tente outro nome ou navegue por país.",
+  "loadFailed": "Não foi possível carregar a lista.",
+  "noCities": "Ainda não há cidades listadas para este país."
+}

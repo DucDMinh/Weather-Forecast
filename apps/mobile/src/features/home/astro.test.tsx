@@ -147,7 +147,7 @@ describe('WindCompass (R-21, design-spec §4.19)', () => {
 
   it.each<[WindSpeedUnit, string, string]>([
     ['km/h', 'Tốc độ gió, 19 km/h', 'Gió giật, 35 km/h'],
-    ['m/s', 'Tốc độ gió, 5.2 m/s', 'Gió giật, 9.8 m/s'],
+    ['m/s', 'Tốc độ gió, 5,2 m/s', 'Gió giật, 9,8 m/s'],
     ['mph', 'Tốc độ gió, 12 mph', 'Gió giật, 22 mph'],
     ['knots', 'Tốc độ gió, 10 knots', 'Gió giật, 19 knots'],
     ['beaufort', 'Tốc độ gió, Cấp 3', 'Gió giật, Cấp 5'],
@@ -168,7 +168,7 @@ describe('WindCompass (R-21, design-spec §4.19)', () => {
   it.each<[PressureUnit, string]>([
     ['hPa', 'Áp suất, 1009 hPa'],
     ['mbar', 'Áp suất, 1009 mbar'],
-    ['inHg', 'Áp suất, 29.8 inHg'],
+    ['inHg', 'Áp suất, 29,8 inHg'],
     ['mmHg', 'Áp suất, 757 mmHg'],
   ])('pressure in %s (1009 hPa)', async (pressure, label) => {
     useSettingsStore.setState({ units: { ...DEFAULT_SETTINGS.units, pressure } });

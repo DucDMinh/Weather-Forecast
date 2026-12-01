@@ -10,17 +10,17 @@ import { useSettingsStore } from '@/settings/store';
 import { useTheme } from '@/theme/ThemeProvider';
 import { Card } from '@/ui/Card';
 import { SectionHeader } from '@/ui/SectionHeader';
-import { compassPoint } from '@/weather/format';
+import { compassPoint, formatDecimal } from '@/weather/format';
 import type { Current } from '@/weather/types';
 import { convertPressure, convertWindSpeed, roundForDisplay } from '@/weather/units';
 
 type WindSpeedText = { value: string; unit?: string };
 
 // Beaufort replaces "number + unit" with "Force n" (design-spec §4.19).
-function windSpeedText(metersPerSecond: number, unit: WindSpeedUnit, t: TFunction): WindSpeedText {
+function windSpeedText(metersPerSecond: number, unit: WindSpeedUnit, t: TFunction, language: string): WindSpeedText {
   const converted = convertWindSpeed(metersPerSecond, unit);
   if (unit === 'beaufort') return { value: t('units:beaufortForce', { level: converted }) };
-  return { value: String(converted), unit: t(`units:windSpeed.${unit}`) };
+  return { value: formatDecimal(converted, language), unit: t(`units:windSpeed.${unit}`) };
 }
 
 function joinSpeed({ value, unit }: WindSpeedText): string {
@@ -105,10 +105,10 @@ function StatRow({ label, value, testID }: { label: string; value: string; testI
 
 type WindReadings = { speed?: WindSpeedText; heading?: string; gust?: string; pressure?: string };
 
-function buildWindReadings(current: Current, units: UnitSettings, t: TFunction): WindReadings {
+function buildWindReadings(current: Current, units: UnitSettings, t: TFunction, language: string): WindReadings {
   const { wind_speed: speed, wind_deg: degrees, wind_gust: gust, pressure } = current;
   return {
-    speed: speed === undefined ? undefined : windSpeedText(speed, units.windSpeed, t),
+    speed: speed === undefined ? undefined : windSpeedText(speed, units.windSpeed, t, language),
     heading:
       degrees === undefined
         ? undefined
@@ -116,11 +116,11 @@ function buildWindReadings(current: Current, units: UnitSettings, t: TFunction):
             degrees: roundForDisplay(degrees, 0),
             direction: t(`metrics:direction.${compassPoint(degrees)}`),
           }),
-    gust: gust === undefined ? undefined : joinSpeed(windSpeedText(gust, units.windSpeed, t)),
+    gust: gust === undefined ? undefined : joinSpeed(windSpeedText(gust, units.windSpeed, t, language)),
     pressure:
       pressure === undefined
         ? undefined
-        : `${convertPressure(pressure, units.pressure)} ${t(`units:pressure.${units.pressure}`)}`,
+        : `${formatDecimal(convertPressure(pressure, units.pressure), language)} ${t(`units:pressure.${units.pressure}`)}`,
   };
 }
 
@@ -128,9 +128,9 @@ type WindCompassProps = { current: Current };
 
 export function WindCompass({ current }: WindCompassProps) {
   const theme = useTheme();
-  const { t } = useTranslation(['metrics', 'units', 'home']);
+  const { t, i18n } = useTranslation(['metrics', 'units', 'home']);
   const units = useSettingsStore((state) => state.units);
-  const { speed, heading, gust, pressure } = buildWindReadings(current, units, t);
+  const { speed, heading, gust, pressure } = buildWindReadings(current, units, t, i18n.language);
   if (!speed && !heading && !gust && !pressure) return null;
   const hasTop = Boolean(speed || heading);
   const hasBottom = Boolean(gust || pressure);

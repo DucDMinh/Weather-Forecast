@@ -1,0 +1,25 @@
+{
+  "progress": "Passo {{step}} de 3",
+  "continue": "Continuar",
+  "language": {
+    "title": "Escolha um idioma",
+    "subtitle": "Você pode mudar isso a qualquer momento em Configurações.",
+    "auto": "Automático ({{name}})"
+  },
+  "location": {
+    "title": "Sua previsão começa onde você está.",
+    "subtitle": "Permita o acesso à localização para ver o tempo com precisão e receber alertas a tempo.",
+    "cardTitle": "Usar local atual",
+    "cardBody": "Sua localização precisa só é usada enquanto o app está aberto. O app nunca pede localização em segundo plano.",
+    "allow": "Permitir acesso à localização",
+    "chooseManually": "Eu escolho uma cidade",
+    "foregroundOnlyTag": "SOMENTE COM O APP ABERTO"
+  },
+  "units": {
+    "title": "Como você lê o tempo?",
+    "subtitle": "Escolha as unidades que você costuma usar.",
+    "temperature": "Temperatura",
+    "preview": "Sensação térmica de {{feelsLike}} · Umidade {{humidity}}",
+    "start": "Começar"
+  }
+}

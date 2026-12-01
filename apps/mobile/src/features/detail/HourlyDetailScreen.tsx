@@ -23,6 +23,7 @@ import { backdropFor } from '@/weather/backdrop';
 import {
   compassPoint,
   formatDate,
+  formatDecimal,
   formatDegrees,
   formatHourLabel,
   formatWindSpeed,
@@ -42,8 +43,9 @@ const GRID_GAP = 10;
 
 type StatTileData = { id: string; label: string; value: string };
 
-function formatPrecipitation(millimeters: number, units: UnitSettings, t: TFunction): string {
-  return `${convertPrecipitation(millimeters, units.precipitation)} ${t(`units:precipitation.${units.precipitation}`)}`;
+function formatPrecipitation(millimeters: number, units: UnitSettings, t: TFunction, language: string): string {
+  const amount = formatDecimal(convertPrecipitation(millimeters, units.precipitation), language);
+  return `${amount} ${t(`units:precipitation.${units.precipitation}`)}`;
 }
 
 function formatPercent(value: number, t: TFunction): string {
@@ -51,11 +53,11 @@ function formatPercent(value: number, t: TFunction): string {
 }
 
 // Fixed S8 order; a field absent from the payload contributes no tile (presence check, so 0 still shows).
-function buildStatTiles(hour: Hourly, units: UnitSettings, t: TFunction): StatTileData[] {
+function buildStatTiles(hour: Hourly, units: UnitSettings, t: TFunction, language: string): StatTileData[] {
   const visibility =
     hour.visibility === undefined
       ? undefined
-      : `${convertVisibility(hour.visibility, units.visibility)} ${t(`units:visibility.${units.visibility}`)}`;
+      : `${formatDecimal(convertVisibility(hour.visibility, units.visibility), language)} ${t(`units:visibility.${units.visibility}`)}`;
   const uv =
     hour.uvi === undefined
       ? undefined
@@ -77,12 +79,12 @@ function buildStatTiles(hour: Hourly, units: UnitSettings, t: TFunction): StatTi
     ['visibility', 'metrics:visibility', visibility],
     ['clouds', 'metrics:cloudCover', hour.clouds === undefined ? undefined : formatPercent(hour.clouds, t)],
     ['uvi', 'metrics:uvIndex', uv],
-    ['windSpeed', 'metrics:windSpeed', hour.wind_speed === undefined ? undefined : formatWindSpeed(hour.wind_speed, units, t)],
-    ['windGust', 'metrics:windGust', hour.wind_gust === undefined ? undefined : formatWindSpeed(hour.wind_gust, units, t)],
+    ['windSpeed', 'metrics:windSpeed', hour.wind_speed === undefined ? undefined : formatWindSpeed(hour.wind_speed, units, t, language)],
+    ['windGust', 'metrics:windGust', hour.wind_gust === undefined ? undefined : formatWindSpeed(hour.wind_gust, units, t, language)],
     ['windDirection', 'metrics:windDirection', windDirection],
     ['pop', 'metrics:chanceOfRain', hour.pop === undefined ? undefined : t('units:percent', { value: popPercent(hour.pop) })],
-    ['rain', 'metrics:rain', rain === undefined ? undefined : formatPrecipitation(rain, units, t)],
-    ['snow', 'metrics:snow', snow === undefined ? undefined : formatPrecipitation(snow, units, t)],
+    ['rain', 'metrics:rain', rain === undefined ? undefined : formatPrecipitation(rain, units, t, language)],
+    ['snow', 'metrics:snow', snow === undefined ? undefined : formatPrecipitation(snow, units, t, language)],
   ];
   return candidates.flatMap(([id, labelKey, value]) => (value === undefined ? [] : [{ id, label: t(labelKey), value }]));
 }
@@ -132,8 +134,8 @@ function HourCard({ hour, timezoneOffset, units }: HourCardProps) {
 
 // Rows of two equal tiles; an odd last tile keeps its half width thanks to an empty spacer.
 function StatGrid({ hour, units }: { hour: Hourly; units: UnitSettings }) {
-  const { t } = useTranslation();
-  const tiles = buildStatTiles(hour, units, t);
+  const { t, i18n } = useTranslation();
+  const tiles = buildStatTiles(hour, units, t, i18n.language);
   const rows: StatTileData[][] = [];
   for (let start = 0; start < tiles.length; start += 2) rows.push(tiles.slice(start, start + 2));
 

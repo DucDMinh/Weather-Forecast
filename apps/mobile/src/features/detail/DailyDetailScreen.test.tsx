@@ -71,7 +71,7 @@ describe('DailyDetailScreen tabs and rows', () => {
       'Tối, 25°',
       'Chỉ số UV, 3 · Trung bình',
       'Xác suất mưa, 100%',
-      'Lượng mưa, 18.6 mm',
+      'Lượng mưa, 18,6 mm',
       'Độ ẩm, 86%',
       'Điểm sương, 23°',
       'Gió, 21 km/h · Tây Nam',
@@ -93,7 +93,7 @@ describe('DailyDetailScreen tabs and rows', () => {
     expect(screen.getByText('mưa nhẹ')).toBeOnTheScreen();
     expect(screen.queryByText('mưa vừa')).toBeNull();
     expect(rowLabels()).toContain('Xác suất mưa, 74%');
-    expect(rowLabels()).toContain('Lượng mưa, 6.2 mm');
+    expect(rowLabels()).toContain('Lượng mưa, 6,2 mm');
   });
 
   it('preselects the day passed from Home', async () => {
@@ -129,11 +129,24 @@ describe('DailyDetailScreen units (R-23)', () => {
     expect(dayCard().getByText('81°')).toBeOnTheScreen();
     const labels = rowLabels();
     expect(labels).toContain('Cảm giác thực (ngày), 81°');
-    expect(labels).toContain('Lượng mưa, 0.73 in');
+    expect(labels).toContain('Lượng mưa, 0,73 in');
     expect(labels).toContain('Điểm sương, 74°');
     expect(labels).toContain('Gió, 13 mph · Tây Nam');
     expect(labels).toContain('Gió giật, 25 mph');
-    expect(labels).toContain('Áp suất, 29.8 inHg');
+    expect(labels).toContain('Áp suất, 29,8 inHg');
+  });
+
+  it('G8: keeps the dot separator when the app language is en', async () => {
+    setUnits({ precipitation: 'in', pressure: 'inHg' });
+    await i18n.changeLanguage('en');
+    try {
+      await renderScreen(rainWeather.daily);
+      const labels = rowLabels();
+      expect(labels).toContain('Rain, 0.73 in');
+      expect(labels).toContain('Pressure, 29.8 inHg');
+    } finally {
+      await i18n.changeLanguage('vi');
+    }
   });
 
   it('shows Beaufort as a force instead of number + unit', async () => {

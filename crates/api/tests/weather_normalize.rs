@@ -249,7 +249,7 @@ fn minimal_owm_payload_does_not_panic_or_invent_values() {
 
 #[tokio::test]
 async fn fixture_provider_serves_live_looking_payload() {
-    let provider = provider_from_env(WeatherProviderKind::Fixture).expect("fixture provider");
+    let provider = provider_from_env(WeatherProviderKind::Fixture, None).expect("fixture provider");
     let payload = provider
         .fetch(21.0285, 105.8542, "vi")
         .await

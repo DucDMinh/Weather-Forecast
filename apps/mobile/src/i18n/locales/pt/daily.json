@@ -1,0 +1,9 @@
+{
+  "title": "Previsão diária",
+  "highLow": "{{high}} / {{low}}",
+  "feelsLikeDay": "Sensação térmica (dia)",
+  "morning": "Manhã",
+  "afternoon": "Tarde",
+  "evening": "Noite",
+  "windValue": "{{speed}} · {{direction}}"
+}
