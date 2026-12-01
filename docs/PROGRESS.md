@@ -3,7 +3,7 @@
 > **File tự sinh — đừng sửa tay.** Nguồn: `.context/progress.json` (sự thật về trạng thái) + `tasks/weather-app/` + `docs/diagrams/layer-plan.md`.
 > Sinh lại: `node scripts/gen-progress.mjs`. Quy ước cập nhật tiến độ: xem `README.md` § Tiến độ.
 
-- **Task xong:** 34/73
+- **Task xong:** 37/74
 - **Layer đang mở:** 4 / 14 (layer 0–14)
 - Mỗi layer kết thúc bằng checkpoint duyệt; layer N+1 chỉ bắt đầu khi layer N xong + được duyệt.
 
@@ -15,7 +15,7 @@
 | 1 |  | ✅ xong |
 | 2 |  | ✅ xong |
 | 3 |  | ✅ xong |
-| 4 |  | 🔄 2/5 ← đang mở |
+| 4 |  | ✅ xong ← đang mở |
 | 5 |  | ⏳ chưa làm |
 | 6 |  | ⏳ chưa làm |
 | 7 |  | ⏳ chưa làm |
@@ -79,15 +79,15 @@
 | [layer-3/task-10](../tasks/weather-app/layer-3-task-10.md) | App shell: root providers + cổng onboarding + menu ngăn kéo (Vị trí, Cài đặt) + BannerSlot root | ✅ | STRICT PASS (round 2) | 2026-11-30 |
 | [layer-3/task-11](../tasks/weather-app/layer-3-task-11.md) | Gom helper thuần trùng lặp vào `@/weather/format` (refactor, không đổi hành vi) | ✅ | STRICT PASS (round 1) | 2026-11-30 |
 
-## Layer 4 — 🔄 2/5
+## Layer 4 — ✅ xong
 
 | Task | Nội dung | Trạng thái | Review | Ngày |
 |---|---|---|---|---|
 | [layer-4/task-01](../tasks/weather-app/layer-4-task-01.md) | Màn Home hoàn chỉnh: pager vị trí, kéo làm mới, tự làm mới, offline/lỗi/skeleton | ✅ | STRICT PASS (round 1) | 2026-11-30 |
 | [layer-4/task-02](../tasks/weather-app/layer-4-task-02.md) | Onboarding 3 bước: Ngôn ngữ → Quyền vị trí → °C/°F | ✅ | NORMAL PASS (round 1) | 2026-11-30 |
-| [layer-4/task-03](../tasks/weather-app/layer-4-task-03.md) | Hướng dẫn chạy demo + checklist nghiệm thu demo | ⏳ |  |  |
-| [layer-4/task-04](../tasks/weather-app/layer-4-task-04.md) | Chống lạm dụng `/v1/weather`: trần theo IP + giới hạn cache server | ⏳ |  |  |
-| [layer-4/task-05](../tasks/weather-app/layer-4-task-05.md) | Dọn dẹp sau Layer 3 — IconButton màu, autofocus S5, a11y chất ô nhiễm, giới hạn cache, test chập chờn | ⏳ |  |  |
+| [layer-4/task-03](../tasks/weather-app/layer-4-task-03.md) | Hướng dẫn chạy demo + checklist nghiệm thu demo | ✅ | NORMAL PASS (round 1) | 2026-12-01 |
+| [layer-4/task-04](../tasks/weather-app/layer-4-task-04.md) | Chống lạm dụng `/v1/weather`: trần theo IP + giới hạn cache server | ✅ | STRICT PASS (round 1) | 2026-12-01 |
+| [layer-4/task-05](../tasks/weather-app/layer-4-task-05.md) | Dọn dẹp sau Layer 3 — IconButton màu, autofocus S5, a11y chất ô nhiễm, giới hạn cache, test chập chờn | ✅ | STRICT PASS (round 1) | 2026-12-01 |
 
 ## Layer 5 — ⏳ chưa làm
 
@@ -174,3 +174,4 @@
 | [layer-14/task-01](../tasks/weather-app/layer-14-task-01.md) | Bảo mật & quyền riêng tư: audit key/secret + nội dung Privacy Policy | ⏳ |  |  |
 | [layer-14/task-02](../tasks/weather-app/layer-14-task-02.md) | Store listing 9 ngôn ngữ | ⏳ |  |  |
 | [layer-14/task-03](../tasks/weather-app/layer-14-task-03.md) | Cấu hình release: AAB ký upload key, Adjust production, gỡ test device | ⏳ |  |  |
+| [layer-14/task-04](../tasks/weather-app/layer-14-task-04.md) | IP client thật sau reverse proxy (trusted proxy / X-Forwarded-For) + gom IPv6 theo /64 cho trần IP | ⏳ |  |  |
