@@ -26,8 +26,8 @@ function flattenStrings(tree: TranslationTree): string[] {
 const completeLangs = SUPPORTED_LANGS.filter((lang) => LOCALE_BUNDLES[lang].complete);
 
 describe('i18n parity (R-32)', () => {
-  it('ships en, vi, id, hi and zh as complete', () => {
-    expect(completeLangs).toEqual(expect.arrayContaining(['en', 'vi', 'id', 'hi', 'zh']));
+  it('ships every supported language as complete', () => {
+    expect(completeLangs).toEqual(SUPPORTED_LANGS);
   });
 
   it('has every namespace in en', () => {
