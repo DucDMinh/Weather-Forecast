@@ -1,5 +1,5 @@
 ---
-spec_version: 1.5.0
+spec_version: 1.5.1
 updated_at: 2026-12-02
 source: docs/specs/2026-11-28-weather-app-design.md (Approved 2026-11-28 · Amendment 2026-11-29 approved)
 status: greenfield — chưa có code app
@@ -75,7 +75,7 @@ Dữ liệu GeoNames `cities15000` nạp lúc khởi động (file data đi kèm
 - Thứ tự triển khai: **sinh `install_id` + gửi header `X-Install-Id`** làm ở Phase 2 (cần cho R-04, R-30); `/v1/me` + bảng `installs` ở Phase 4.
 
 ### R-07 Billing verify
-`POST /v1/billing/verify` → verify purchase qua Google Play Developer API (subscriptionsv2) **trước** khi acknowledge, gắn vào install, trả VIP + `firstPurchase`. Idempotent qua `billing_events`. Nguồn: design §Approach (playbook §6.5), §Backend endpoints.
+`POST /v1/billing/verify` → verify purchase qua Google Play Developer API (subscriptionsv2) **trước** khi acknowledge, gắn vào install, trả VIP + `firstPurchase`. Idempotent qua `billing_events`. **`firstPurchase` theo INSTALL (decision #60):** `true` chỉ khi install chưa từng có sự kiện `verify` của một token khác; resubscribe/đổi gói trên cùng install (token mới) → `false`; replay cùng token → `false`; restore token cũ trên install mới (OQ#8) → `false`. Giới hạn: install mới (cài lại app) mua token MỚI vẫn `true` vì không có tài khoản. Nguồn: design §Approach (playbook §6.5), §Backend endpoints.
 - AC (test với Play API mock): valid → VIP active; expired → không VIP; pending → không acknowledge; gửi lặp cùng token → không tạo bản ghi trùng.
 - Token đã gắn install khác / đã sở hữu (cài lại, đổi máy): **chuyển sang install mới** — install verify/restore sau cùng sở hữu token, install cũ mất VIP ở lần `/v1/me` kế tiếp (OQ#8, decision #52). `superseded_by` dùng cho chuỗi token Play (`linkedPurchaseToken`: token mới thay token cũ).
 - Cập nhật `expiresAt`/`willRenew` sau huỷ/gia hạn: **re-query Play API** khi `/v1/me` gặp bản ghi đã hết hạn **mà chưa được xác nhận sau lúc hết hạn** hoặc `last_verified_at` quá `PLAY_REQUERY_TTL_SECS`, và khi app reconcile; **không** dùng RTDN (OQ#9, decision #52, tinh chỉnh decision #58). Phần gọi Play nối ở layer-8-task-01.
@@ -216,7 +216,7 @@ Tự mở ở startup step 3 + mỗi lần quay lại từ nền ≥10 s, không
 VIP → không banner/interstitial. VIP unknown → không hiện ads (trừ banner onboarding). Verify thành công ghi VIP vào cache local ngay (ads dừng lập tức) rồi refetch `/v1/me`. Nguồn: design §Monetization, §Data Flow.
 
 ### R-46 Revenue & analytics
-Mọi impression revenue > 0 → Firebase `ad_impression` + Adjust `trackAdRevenue('applovin_max_sdk')`. `Aj_Purchase` chỉ lần mua đầu (`firstPurchase`). Crashlytics. Không link AdMob↔Firebase. Nguồn: design §Monetization, Phase 3.
+Mọi impression revenue > 0 → Firebase `ad_impression` + Adjust `trackAdRevenue('applovin_max_sdk')`. `Aj_Purchase` chỉ lần mua đầu của install (`firstPurchase` theo install, R-07, decision #60). Crashlytics. Không link AdMob↔Firebase. Nguồn: design §Monetization, Phase 3.
 - AC: event thấy trong Firebase DebugView; test thiết bị thật với MAX test device (sandbox) + test ads qua mobile data.
 
 ### R-47 Ads pitfalls

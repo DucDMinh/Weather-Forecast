@@ -248,6 +248,35 @@
       "handoffL9": "client coi 429/503/timeout từ verify là lỗi tạm (giữ giao dịch chưa finish, retry backoff); /v1/me 429 → giữ VIP; thêm AC vào task L9 lane A khi dispatch",
       "residualRisk": "Trần IP verify 300/phút (~432k lời gọi rác/ngày/IP) → đề xuất CR riêng; sau reverse proxy mọi user chung IP (gate deploy, L14-T04); backoff/single-flight theo process; margin 1 s needs_requery; token ngoài bảng backoff (cap 4096) vẫn re-query mỗi request; firstPurchase theo token và billingRef (F1) còn mở; n2 đổi tên test only_weather_is_rate_limited_in_full_app",
       "completedAt": "2026-12-02"
+    },
+    {
+      "id": "CR-011",
+      "slug": "first-purchase-per-install",
+      "workItem": "bug-first-purchase-per-install",
+      "status": "done",
+      "classification": "BUG (+spec clarify R-07/R-46)",
+      "risk": "MEDIUM",
+      "source": "review độc lập L8 (T04/T05 MINOR-4, spec-validator G-11, T01 m3): firstPurchase theo token làm Aj_Purchase bắn thừa khi resubscribe/đổi gói",
+      "decision": "user 2026-12-02: firstPurchase theo INSTALL; decision #60",
+      "changeFile": "spec/changes/archive/2026-12-02-first-purchase-per-install.md",
+      "startedAt": "2026-12-02",
+      "tasks": [
+        {
+          "task": "phase-1/task-01",
+          "review": "STRICT PASS",
+          "round": 1,
+          "report": ".context/review-reports/bug-first-purchase-per-install-phase-1-task-01-round-1-review.md"
+        }
+      ],
+      "specDelta": "spec 1.5.0 → 1.5.1 (spec/updates/2026-12-02-first-purchase-per-install.md); scope v8 (spec/test-scope/current.json)",
+      "specValidation": "không chạy riêng (làm rõ 1 field; reviewer STRICT đã đối chiếu)",
+      "evidence": "132 test PASS với Postgres 18 thật (Docker tạm), 0 SKIPPED; 3 test mới FAIL-trước/PASS-sau",
+      "pending": [
+        "Log CI job api trên dev xác nhận test DB sau export",
+        "user duyệt commit (chưa commit)"
+      ],
+      "residualRisk": "Hai ca biên true theo chữ decision #60 (install mới restore token cũ rồi mua token mới; install cài lại verify token có linkedPurchaseToken trỏ token đã báo ở install khác); me.rs:71 upsert_install không khoá install → /v1/me đầu đồng thời với verify đầu của install mới có thể 503 (task riêng); verify.rs 306 dòng; billing_events chưa có index install_id (cần migration); trần IP verify 300/phút từ CR-010",
+      "completedAt": "2026-12-02"
     }
   ],
   "totalLayers": 15,

@@ -1,112 +1,91 @@
 {
-  "specVersion": "1.5.0",
-  "scopeVersion": 7,
-  "generatedAt": "2026-12-02T11:05:00+07:00",
+  "specVersion": "1.5.1",
+  "scopeVersion": 8,
+  "generatedAt": "2026-12-02T13:57:00+07:00",
   "trigger": "bug-fix",
-  "workItem": "bug/billing-play-requery-ratelimit",
-  "note": "CR-010 (BUG + MODIFY nhỏ, post-build) — từ review độc lập layer-8-task-01 (M1/M2/m8): (M1) /v1/me re-query Play ở MỌI request với bản ghi hết hạn, Play lỗi không được ghi nhận nên gọi lại liên tục, timeout 8 s OAuth + 8 s request làm /v1/me treo ~16 s; (M2) /v1/billing/verify và /v1/me không có rate limit nên lời gọi rác đốt quota Play dùng chung; (m8) PLAY_REQUERY_TTL_SECS=0 hợp lệ (= gọi Play mọi /v1/me). Decision #58 tinh chỉnh decision #52 (.context/decisions.md). Delta spec: spec/updates/2026-12-02-billing-play-requery-ratelimit.md (spec 1.4.0 → 1.5.0, MINOR: R-04 rate limit billing/me, R-07 re-query + giới hạn gọi Play, R-70 env PLAY_REQUERY_TTL_SECS). Thay hoàn toàn scope v6 (CR-009 backend-real-weather-only); lịch sử v6 nằm ở git + spec/updates. Contract response /v1/me và /v1/billing/verify KHÔNG đổi; chỉ thêm khả năng trả 429 rate_limited. Review STRICT: task phase-1-task-01 (tasks/bug-billing-play-requery-ratelimit/phase-1-task-01.md) round 1 FAIL (cổng bằng chứng M1 — thiếu bằng chứng chạy test DB-backed) → round 2 PASS (.context/review-reports/bug-billing-play-requery-ratelimit-phase-1-task-01-round-2-review.md; round 1 cùng thư mục, …-round-1-review.md). Bằng chứng DB: 129 test PASS local với Postgres 18 thật (docker postgres:18, migration 0001+0002), 0 dòng SKIPPED. CI job api trên dev CHƯA xác nhận (chờ CI dev). Repo chưa commit tại thời điểm sinh scope (working tree).",
+  "workItem": "bug/first-purchase-per-install",
+  "note": "CR-011 (BUG + làm rõ requirement, post-build) — `firstPurchase` của POST /v1/billing/verify trước đây tính theo TOKEN (mỗi purchaseToken mới = true) nên resubscribe/đổi gói trên cùng install làm client bắn Aj_Purchase lần nữa; nay tính theo INSTALL (decision #60, .context/decisions.md). Delta spec: spec/updates/2026-12-02-first-purchase-per-install.md (spec 1.5.0 → 1.5.1, PATCH: làm rõ R-07 + R-46; không đổi shape response, không migration). Thay hoàn toàn scope v7 (CR-010 billing-play-requery-ratelimit); lịch sử v7 nằm ở git + spec/updates. Review STRICT: task phase-1-task-01 (tasks/bug-first-purchase-per-install/phase-1-task-01.md) round 1 PASS (.context/review-reports/bug-first-purchase-per-install-phase-1-task-01-round-1-review.md), MINOR-1/MINOR-3 đã sửa sau review. Bằng chứng DB: 132 test PASS local với Postgres 18 thật, 0 dòng SKIPPED (3 test mới). CI job api trên dev CHƯA xác nhận (chờ CI dev). Repo chưa commit tại thời điểm sinh scope (working tree).",
   "specRefs": [
-    "R-04",
     "R-07",
-    "R-70"
+    "R-46"
   ],
   "specRefsChanged": [
-    "R-04",
     "R-07",
-    "R-70"
+    "R-46"
   ],
   "specSections": [
-    "§1 R-04 Rate limit (bullet mới \"Rate limit cho billing (decision #58)\": POST /v1/billing/verify 10/phút/install, GET /v1/me 60/phút/install, limiter riêng, trần IP RATE_LIMIT_IP_PER_MIN, 429 rate_limited, không gọi Play)",
-    "§1 R-07 Billing verify (bullet re-query Play sửa điều kiện + bullet mới \"Giới hạn gọi Play (decision #58)\": backoff, single-flight, deadline /v1/me)",
-    "§7 R-70 Bảo mật key & dữ liệu (dòng \"Env backend\": thêm PLAY_REQUERY_TTL_SECS mặc định 21600, > 0)",
-    "§1 R-06 Install identity & VIP status (/v1/me — chỉ ảnh hưởng dependent: hành vi re-query + 429; contract không đổi)",
-    "§1 R-10 Contract chung (mã lỗi 429 rate_limited — không đổi định nghĩa, thêm 2 route chịu limit)"
+    "§1 R-07 Billing verify (dòng mô tả: thêm \"firstPurchase theo INSTALL (decision #60)\" — true chỉ khi install chưa từng có sự kiện verify của token khác; resubscribe/đổi gói/replay/restore → false; giới hạn: install mới mua token mới vẫn true)",
+    "§1 R-46 Revenue & analytics (Aj_Purchase chỉ lần mua đầu của install — firstPurchase theo install)",
+    "docs/API_SPEC.md §4B POST /v1/billing/verify (ngữ nghĩa firstPurchase theo install; shape response không đổi)"
   ],
   "changed": {
     "files": [
-      "crates/api/src/me.rs",
-      "crates/api/src/lib.rs",
-      "crates/api/src/config.rs",
-      "crates/api/src/billing/mod.rs",
-      "crates/api/src/billing/play.rs",
       "crates/api/src/billing/verify.rs",
       "crates/api/src/billing/tests.rs",
       "docs/API_SPEC.md",
-      "crates/api/README.md",
       "SPECIFICATIONS.md",
       ".context/decisions.md",
       "spec/CHANGELOG.md",
-      "spec/updates/2026-12-02-billing-play-requery-ratelimit.md",
+      "spec/updates/2026-12-02-first-purchase-per-install.md",
       "spec/changes/BACKLOG.md",
-      "spec/changes/2026-12-02-billing-play-requery-ratelimit.md",
+      "spec/changes/2026-12-02-first-purchase-per-install.md",
       "spec/test-scope/current.json",
-      "tasks/bug-billing-play-requery-ratelimit/phase-1-task-01.md"
+      "tasks/bug-first-purchase-per-install/phase-1-task-01.md"
     ],
     "modules": [
-      "api.me (GET /v1/me: điều kiện re-query, deadline 3 s, rate limit 60/phút/install)",
-      "api.billing.verify (refresh_subscription: ghi nhận backoff/xác nhận hết hạn; POST /v1/billing/verify rate limit 10/phút/install)",
-      "api.billing.play (PlayClient: backoff 300 s theo token in-memory, single-flight RAII guard, ánh xạ 400/404/410)",
-      "api.billing.mod (router nhận Config)",
-      "api.lib (assemble_app: limiter riêng cho billing và me)",
-      "api.config (PLAY_REQUERY_TTL_SECS > 0)",
-      "api.ratelimit (dùng lại RateLimiter + middleware rate_limit với instance riêng — không đổi mã nguồn)",
-      "api.tests (billing/tests.rs: unit + wiremock + DB-backed)",
-      "docs.api-spec",
-      "docs.runbook (crates/api/README.md — env PLAY_REQUERY_TTL_SECS)"
+      "api.billing.verify (POST /v1/billing/verify: firstPurchase tính theo install; khoá advisory theo install lấy TRƯỚC upsert_install, tuần tự hoá các verify của cùng install)",
+      "api.billing.tests (billing/tests.rs: +3 test DB-backed cho firstPurchase theo install)",
+      "docs.api-spec (§4B /v1/billing/verify)",
+      "docs.spec (R-07, R-46) + decisions (#60)"
     ]
   },
   "impact": {
     "direct": [
-      "R-07 / GET /v1/me re-query Play: chỉ hỏi lại khi (a) bản ghi hết hạn nhưng CHƯA được xác nhận sau lúc hết hạn (last_verified_at < expires_at) hoặc (b) last_verified_at quá PLAY_REQUERY_TTL_SECS (mặc định 21600 s). Bản ghi hết hạn ĐÃ xác nhận sau lúc hết hạn → chỉ theo TTL (Play tối đa 1 lần/TTL cho nhiều /v1/me liên tiếp). Play trả 400/404/410 khi re-query = xác nhận hết hạn: ghi last_verified_at = now, KHÔNG đổi expiry/active/trạng thái, không hỏi lại trước TTL",
-      "R-07 / backoff + single-flight + deadline: Play lỗi / timeout / Ok(None) / không parse được → ghi backoff 300 s theo token (in-memory trong PlayClient, key SHA-256 của token, trần 4096 mục, evict mục hết hạn, không log token) và /v1/me trả dữ liệu DB; chỉ 1 lời gọi Play đồng thời cho mỗi token (RAII guard nhả khoá kể cả khi future bị huỷ/timeout), request đồng thời khác trả dữ liệu DB; deadline 3 s cho re-query trong /v1/me (quá hạn → coi như thất bại + backoff, trả DB). POST /v1/billing/verify GIỮ timeout cũ (8 s OAuth + 8 s request)",
-      "R-04 / rate limit billing: POST /v1/billing/verify 10 req/phút/install và GET /v1/me 60 req/phút/install, mỗi nhóm một limiter RIÊNG + trần IP RATE_LIMIT_IP_PER_MIN (mặc định 300, tính cho từng nhóm); vượt → 429 rate_limited, request KHÔNG tới handler (Play 0 lần gọi); bucket tách khỏi /v1/weather (traffic billing không làm giảm budget weather và ngược lại)",
-      "R-70 / api.config: PLAY_REQUERY_TTL_SECS = 0 → lỗi khởi động ConfigError::Invalid (var PLAY_REQUERY_TTL_SECS, expected positive integer (seconds)); không set → mặc định 21600",
-      "Contract response /v1/me và /v1/billing/verify KHÔNG đổi (docs/API_SPEC.md chỉ thêm 429 rate_limited + ngữ nghĩa re-query)"
+      "R-07 / POST /v1/billing/verify `firstPurchase` theo INSTALL: token ĐẦU TIÊN của install → true; replay cùng token → false; token thứ hai cùng install (resubscribe/đổi gói, có hoặc không `linkedPurchaseToken`) → false và VIP vẫn đúng (active, expiresAt/willRenew theo token mới); install KHÁC (token khác) → true; restore token cũ trên install mới (OQ#8, chuyển token) → false",
+      "R-07 / token pending, không hợp lệ (purchase_invalid) hoặc hết hạn KHÔNG ghi sự kiện verify và KHÔNG tiêu lượt đầu: sau đó verify thành công đầu tiên của install vẫn trả firstPurchase=true",
+      "R-07 / đồng thời: hai token KHÁC NHAU cùng install verify đồng thời → đúng 1 request nhận firstPurchase=true (khoá advisory theo install tuần tự hoá)",
+      "R-07 / race có sẵn ở upsert_install: hai verify đầu tiên đồng thời của install MỚI trước đây có thể 503 (tranh chấp insert); nay chữa nhờ khoá install lấy trước upsert_install",
+      "Không migration; shape response /v1/billing/verify KHÔNG đổi (chỉ ngữ nghĩa firstPurchase; docs/API_SPEC.md §4B cập nhật mô tả)"
     ],
     "dependents": [
-      "R-07 verify: purchase hợp lệ → VIP active; không hợp lệ → purchase_invalid; pending → không acknowledge; gửi lặp cùng token không tạo bản ghi trùng (idempotency billing_events); chuyển token sang install mới (OQ#8: install cũ mất VIP ở /v1/me kế tiếp) — logic KHÔNG đổi, retest vì billing router/rate limit layer thay đổi",
-      "R-06 /v1/me: VIP status, expiresAt/willRenew sau huỷ/gia hạn vẫn cập nhật qua re-query khi stale/chưa xác nhận hết hạn; VIP hết hạn lâu không còn làm /v1/me chậm hoặc gọi Play mỗi request",
-      "R-04 /v1/weather: rate limit ~60 req/phút/install + trần IP không đổi (limiter weather giữ nguyên); /healthz và /v1/geo/* vẫn không bị rate limit",
-      "App mobile (billing reconcile, layer-9): sẽ nhận thêm 429 rate_limited từ POST /v1/billing/verify và GET /v1/me — client cần xử lý 429 như lỗi tạm (retry sau, không coi là mất VIP / không crash); reconcile gọi /v1/me tần suất cao có thể chạm 60/phút/install",
-      "firstPurchase (R-07): giữ nguyên hành vi hiện tại (tính theo token) — quyết định riêng còn mở; billingRef (F1) giữ nguyên, tính lại mỗi lần",
-      "Quota Google Play Developer API dùng chung: số lời gọi Play từ /v1/me giảm mạnh; verify bị chặn trần theo install/IP",
-      "Môi trường staging/dev: PLAY_REQUERY_TTL_SECS tuỳ chọn (mặc định 21600); cấu hình cũ đặt 0 sẽ báo lỗi khởi động; deploy nhiều instance không chia sẻ backoff/single-flight (xem knownLimitations)"
+      "Client L9-A1: nối trackPurchase -> Aj_Purchase (R-46) chỉ bắn khi firstPurchase=true — nay nghĩa là lần mua đầu của INSTALL (resubscribe/đổi gói/restore không bắn lại)",
+      "R-07 verify: purchase hợp lệ → VIP active; không hợp lệ → purchase_invalid; pending → không acknowledge; gửi lặp cùng token không tạo bản ghi billing_events trùng (idempotency); chuyển token OQ#8 (install cũ mất VIP ở /v1/me kế tiếp) — logic KHÔNG đổi, retest vì verify.rs đổi",
+      "R-07 / CR-010 rate limit + backoff + single-flight + deadline /v1/me: KHÔNG đổi (POST verify 10/phút/install, GET /v1/me 60/phút/install, trần IP, 429 rate_limited)",
+      "R-06 GET /v1/me: contract và hành vi re-query Play không đổi",
+      "billingRef (F1): giữ nguyên, tính lại mỗi lần verify",
+      "Deploy nhiều instance: khoá advisory nằm ở Postgres nên tuần tự hoá đúng giữa các instance (khác với backoff/single-flight in-memory của CR-010)"
     ],
     "regression": [
-      "cargo fmt --all --check, cargo clippy -p weather-api --all-targets -- -D warnings, cargo test -p weather-api --no-fail-fast PASS: 129 passed, 0 failed (lib 66 + integration 63; doc test 1 ignored có sẵn) — chạy local với Postgres 18 thật (docker postgres:18, migration 0001+0002), --nocapture --test-threads=1, 0 dòng SKIPPED (reviewer round 2: bằng chứng từ session chính, không tự chạy lại được vì allowlist reviewer không có docker)",
-      "Test DB-backed của billing/tests.rs (expired_row_is_asked_once_and_then_served_from_db, play_outage_serves_db_and_backs_off_the_token, slow_play_is_cut_off_by_the_me_deadline, concurrent_me_requests_for_one_token_share_one_play_call, verifies_and_transfers_tokens_and_refreshes_vip) chỉ thực sự chạy khi có TEST_DATABASE_URL; test mới in `SKIPPED: TEST_DATABASE_URL not set` khi bỏ qua — chạy lại trên CI dev có Postgres; nhớ ghi chú DB test public schema từ scope v4 (cần reset trước khi dùng sqlx migrate)",
-      "GET /v1/weather, /v1/geo/*, /healthz: rate limit weather R-04 (per-install + trần IP) không đổi, test ratelimit/weather_ratelimit/weather_api/geo_api/healthz PASS không đổi hành vi",
-      "me_api, installs_repo, db_migrate: /v1/me contract (VIP active/inactive, willRenew, expiresAt) không đổi; chỉ đổi chữ ký router (nhận Config)",
+      "cargo fmt --all --check, cargo clippy -p weather-api --all-targets -- -D warnings, cargo test -p weather-api --no-fail-fast: 132 PASS local với Postgres 18 thật (3 test mới so với 129 của CR-010), 0 dòng SKIPPED",
+      "Test DB-backed của billing/tests.rs chỉ thực sự chạy khi có TEST_DATABASE_URL (in `SKIPPED: TEST_DATABASE_URL not set` khi bỏ qua) — chạy lại trên CI dev có Postgres; nhớ ghi chú DB test public schema từ scope v4 (cần reset trước khi dùng sqlx migrate)",
       "Luồng mua → verify → acknowledge → VIP active → /v1/me; restore sau cài lại (chuyển token sang install mới, OQ#8); gửi lặp cùng token không tạo billing_events trùng",
-      "Play lỗi 5xx/timeout khi verify (người đang chờ xác nhận mua): vẫn dùng timeout cũ, không bị deadline 3 s của /v1/me cắt",
-      "Không có secret/token trong log (backoff key là SHA-256 của token; không log purchaseToken) và không có secret trong tracked files"
+      "Verify purchase_invalid / pending / hết hạn: không ghi billing_events, không acknowledge, không đổi VIP",
+      "GET /v1/me re-query (hết hạn chưa xác nhận / quá PLAY_REQUERY_TTL_SECS), backoff 300 s, deadline 3 s, 429 rate_limited billing/me: test CR-010 không đổi hành vi",
+      "GET /v1/weather, /v1/geo/*, /healthz: không đụng (rate limit weather R-04 giữ nguyên)",
+      "Không có secret/token trong log và không có secret trong tracked files"
     ]
   },
   "acceptance": [
-    "R-07: nhiều GET /v1/me liên tiếp với bản ghi hết hạn ĐÃ xác nhận sau lúc hết hạn và còn trong TTL → Play ≤ 1 lần tổng (wiremock expect(1)/verify()), kết quả trả từ DB; sau khi last_verified_at quá PLAY_REQUERY_TTL_SECS mới hỏi lại",
-    "R-07: bản ghi hết hạn CHƯA xác nhận sau lúc hết hạn → /v1/me hỏi Play đúng 1 lần rồi ghi last_verified_at; Play trả 400/404/410 → last_verified_at = now, expiry/active không đổi, request kế không gọi Play",
-    "R-07: Play lỗi (5xx/timeout/body không parse được) → /v1/me vẫn trả dữ liệu DB trong ≤ ~3 s (deadline) và request kế trong cửa sổ backoff 300 s KHÔNG gọi Play (tổng wiremock expect(1))",
-    "R-07: Play treo > 3 s (mock delay 10 s) → /v1/me trả DB trong < 5 s",
-    "R-07: N request /v1/me đồng thời cùng token → đúng 1 lời gọi Play (single-flight), guard nhả khoá khi future bị huỷ",
-    "R-04: vượt 10 req/phút/install trên POST /v1/billing/verify hoặc 60 req/phút/install trên GET /v1/me → 429 rate_limited, wiremock Play expect(0) cho các request bị chặn; install khác không bị ảnh hưởng; trần IP RATE_LIMIT_IP_PER_MIN áp dụng cho từng nhóm",
-    "R-04: budget /v1/weather độc lập — tiêu hết limit billing/me không làm /v1/weather bị 429, và ngược lại",
-    "R-70: PLAY_REQUERY_TTL_SECS=0 → lỗi khởi động ConfigError::Invalid (nêu đúng tên biến); không set → 21600; giá trị > 0 hợp lệ",
-    "Contract: response /v1/me và /v1/billing/verify không đổi (docs/API_SPEC.md chỉ thêm 429 + ngữ nghĩa re-query); verify hợp lệ / không hợp lệ / chuyển token OQ#8 / idempotency billing_events hành vi cũ",
-    "cargo fmt --check + cargo clippy -p weather-api --all-targets -D warnings sạch; cargo test -p weather-api: 129 PASS local với Postgres 18 thật, 0 SKIPPED (đã chạy ở session chính)",
-    "[CHỜ CI DEV xác nhận, chưa chạy] CI job `api` (có service Postgres, TEST_DATABASE_URL) PASS toàn bộ gồm 4 test DB-backed mới và test verify đã chỉnh; không có test bị SKIPPED"
+    "R-07: token đầu của một install → firstPurchase=true; replay cùng token → false (không tạo billing_events trùng)",
+    "R-07: token thứ hai cùng install (resubscribe/đổi gói, có và không có linkedPurchaseToken) → firstPurchase=false, VIP vẫn active đúng theo token mới",
+    "R-07: install khác verify token khác → true; restore token cũ trên install mới (OQ#8) → false",
+    "R-07: token pending / purchase_invalid / hết hạn không ghi sự kiện và không tiêu lượt đầu — verify thành công đầu tiên sau đó vẫn true",
+    "R-07: hai token khác nhau cùng install verify đồng thời → đúng 1 true (khoá advisory theo install); hai verify đầu tiên đồng thời của install mới không còn 503 do race upsert_install",
+    "R-46: client chỉ bắn Aj_Purchase khi firstPurchase=true (= lần mua đầu của install)",
+    "Contract: shape response /v1/billing/verify không đổi; không migration; CR-010 rate limit/backoff/deadline và /v1/me không đổi",
+    "cargo fmt --check + cargo clippy -p weather-api --all-targets -D warnings sạch; cargo test -p weather-api: 132 PASS local với Postgres 18 thật, 0 SKIPPED (3 test mới)",
+    "[CHỜ CI DEV xác nhận, chưa chạy] CI job `api` (có service Postgres, TEST_DATABASE_URL) PASS toàn bộ gồm 3 test DB-backed mới; không có test bị SKIPPED"
   ],
   "knownLimitations": [
-    "Trần IP của POST /v1/billing/verify mặc định 300/phút (RATE_LIMIT_IP_PER_MIN) ≈ 432k lời gọi rác/ngày/IP có thể tới Play qua nhiều install id — đề xuất CR riêng để hạ/tách trần IP cho verify (chưa làm trong CR-010).",
-    "Backoff và single-flight nằm trong bộ nhớ của process (PlayClient): triển khai nhiều instance không chia sẻ trạng thái → mỗi instance có thể gọi Play 1 lần riêng cho cùng token.",
-    "Margin 1 s ở điều kiện needs_requery (last_verified_at so với expires_at) — bản ghi xác nhận sát lúc hết hạn trong vòng 1 s có thể bị hỏi lại thêm một lần.",
-    "Token nằm ngoài map backoff (trần 4096 mục; bị evict khi đầy) vẫn có thể bị re-query ở mỗi request cho tới khi vào lại map.",
-    "firstPurchase tính theo token (không theo install/tài khoản) — quyết định hành vi còn mở, tách khỏi CR này; billingRef (F1) vẫn được tính lại ở mỗi lần.",
-    "Repro Verification live OWM của CR-009 (GET /v1/weather?lat=21.0286&lon=105.7836 không còn -0.5, nhiệt độ thật) vẫn CHƯA chạy — cần session chính/user với OWM_API_KEY thật; không thuộc CR-010.",
-    "PowerShell chưa chạy trực tiếp scripts/dev.mjs (đã kiểm node --check + 8 kịch bản bằng Git Bash/node ở CR-009 round 2). PowerShell 5.1 `>` ghi UTF-16: ghi .env.local bằng Set-Content -Encoding utf8; parser .env.local tối giản (giá trị đứng một mình, không comment cùng dòng). Review MINOR còn mở của CR-009 task-02: MINOR-A (comment scripts/dev.mjs:65-66 vs U+FEFF literal), MINOR-B (docs/DEMO.md:67 sai một phần).",
-    "Hệ quả vận hành CR-009: máy dev/staging bắt buộc có OWM_API_KEY (One Call 3.0 — OQ#3); hết quota → app hiện banner thay vì số demo; mọi cache miss tốn quota OWM thật.",
+    "firstPurchase theo install (decision #60): cài lại app (install id MỚI) rồi mua token MỚI → firstPurchase=true (không có tài khoản để nhận diện người dùng); tương tự restore token cũ trên install mới → false nhưng mua token mới trên install mới → true. Hai ca biên này đúng theo chữ decision #60, không phải lỗi.",
+    "me.rs:71 `upsert_install` không lấy khoá install: GET /v1/me đầu tiên đồng thời với verify đầu tiên của một install mới vẫn có thể 503 do tranh chấp insert (khoá install mới chỉ nằm ở /v1/billing/verify) — đề xuất task riêng.",
+    "billing_events chưa có index theo install_id: truy vấn kiểm tra sự kiện verify trước đó của install là quét theo cột chưa index (ổn ở quy mô hiện tại; cân nhắc index khi bảng lớn).",
+    "Trần IP của POST /v1/billing/verify mặc định 300/phút (RATE_LIMIT_IP_PER_MIN) ≈ 432k lời gọi rác/ngày/IP có thể tới Play qua nhiều install id (từ scope v7) — đề xuất CR riêng để hạ/tách trần IP cho verify.",
+    "Backoff và single-flight của PlayClient nằm trong bộ nhớ process (từ v7): nhiều instance không chia sẻ trạng thái; margin 1 s ở needs_requery; token ngoài map backoff (trần 4096) có thể bị re-query mỗi request (v7).",
+    "Repro Verification live OWM của CR-009 (GET /v1/weather?lat=21.0286&lon=105.7836 không còn -0.5) vẫn CHƯA chạy — cần OWM_API_KEY thật; máy dev/staging bắt buộc có OWM_API_KEY (One Call 3.0 — OQ#3). PowerShell chưa chạy trực tiếp scripts/dev.mjs; MINOR-A/MINOR-B còn mở của CR-009 task-02 (comment scripts/dev.mjs:65-66, docs/DEMO.md:67) (v7).",
     "Kế thừa scope v5 (layer-7 lane B, còn mở): Crashlytics test crash hoãn do chưa có google-services.json (decision #53); chưa chạy dev build native (expo run:android) cho MAX/Adjust/RNFB/iap/nitro trên RN 0.88; wiring native MAX adapters/Adjust/iap chuyển L8/L9 (decision #54); pnpm \"Ignored build scripts\" chưa approve-builds; EXPO_PUBLIC_ADJUST_ENVIRONMENT trống → undefined.",
-    "Kế thừa scope v4 (layer-7 lane A): DB test public schema có bảng 0001+0002 áp bằng raw SQL, không có _sqlx_migrations → sqlx migrate run lỗi 'relation already exists', cần reset DB test. VIP store chưa nối UI/ads/paywall (L8/L9). (Mục \"OQ#8/OQ#9 chưa build\" của v6 đã lỗi thời: phần backend đã được build ở layer-8-task-01, team PR #5, và CR-010 là bản vá hậu-review của phần đó.)",
+    "Kế thừa scope v4 (layer-7 lane A): DB test public schema có bảng 0001+0002 áp bằng raw SQL, không có _sqlx_migrations → sqlx migrate run lỗi 'relation already exists', cần reset DB test. VIP store chưa nối UI/ads/paywall (L8/L9).",
     "Kế thừa scope v3 (chưa đổi): CR-007 CHƯA kiểm trên máy (user hoãn device verify 2026-12-01) — 360/411 dp × vi/ru/id × 12h/24h top nhiệt độ 6 cột bằng nhau; CR-004 font scale hệ thống > 1.0 chưa kiểm; CR-005 S11 NoLocationView chưa chụp Tối/Sáng trên máy; CR-006 chỉ tài liệu, không có test tự động."
   ],
-  "risk": "high"
+  "risk": "medium"
 }
