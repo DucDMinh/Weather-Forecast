@@ -10,8 +10,8 @@ Chỉ ghi tên + mặc định. Secret (`OWM_API_KEY`, …) chỉ đặt qua env
 | Biến | Bắt buộc | Mặc định | Ghi chú |
 |---|---|---|---|
 | `GEONAMES_PATH` | có | — | Đường dẫn file GeoNames `cities15000.txt` |
-| `WEATHER_PROVIDER` | không | `fixture` | `fixture` \| `owm` |
-| `OWM_API_KEY` | có khi `WEATHER_PROVIDER=owm` | — | Secret, chỉ qua env; thiếu/rỗng → lỗi khởi động. Không bao giờ được log |
+| `WEATHER_PROVIDER` | không | `owm` | Chỉ nhận `owm`; giá trị khác (vd `fixture`) → lỗi khởi động |
+| `OWM_API_KEY` | có | — | Secret, chỉ qua env; thiếu/rỗng → lỗi khởi động `missing required env var OWM_API_KEY`. Không bao giờ được log |
 | `DATABASE_URL` | không | — | Secret kết nối Postgres. Thiếu/rỗng → chạy không có DB. Có giá trị → kết nối trước khi phục vụ request, mặc định xác minh TLS và tên máy chủ |
 | `BILLING_REF_SECRET` | có khi `DATABASE_URL` được đặt | — | Secret HMAC-SHA256 để sinh `billingRef` từ `install_id` (R-06). Thiếu/rỗng khi có DB → lỗi khởi động. Đổi secret làm đổi mọi `billingRef` — không đổi tuỳ tiện. Không bao giờ được log |
 | `WEATHER_CACHE_TTL_SECS` | không | `600` | TTL cache thời tiết (giây) |
@@ -24,7 +24,7 @@ Nguồn sự thật: `src/config.rs`.
 
 Các biến billing/FCM dùng ở các layer sau. Danh sách đầy đủ ở `SPECIFICATIONS.md` R-70.
 
-> `WEATHER_PROVIDER=owm` gọi One Call 3.0 + Air Pollution thật (timeout 8 s mỗi call, song song). Demo vẫn dùng `fixture` để chạy không cần key.
+> Backend gọi One Call 3.0 + Air Pollution thật (timeout 8 s mỗi call, song song). Fixture OWM chỉ còn là test double cho test/CI, không chạy được qua env.
 
 ## Tải dữ liệu GeoNames
 
@@ -38,14 +38,14 @@ Dữ liệu thành phố: [GeoNames](https://www.geonames.org/), giấy phép CC
 
 ## Chạy local
 
-Chạy từ root repo, trong Git Bash / shell POSIX (cú pháp `BIẾN=giá_trị lệnh`):
+Chạy từ root repo, trong Git Bash / shell POSIX (cú pháp `BIẾN=giá_trị lệnh`). Cần `OWM_API_KEY` (chạy trực tiếp cargo thì phải tự set):
 
 ```sh
-GEONAMES_PATH=crates/api/data/cities15000.txt WEATHER_PROVIDER=fixture PORT=8080 \
+GEONAMES_PATH=crates/api/data/cities15000.txt OWM_API_KEY=<OWM_API_KEY> PORT=8080 \
   cargo run -p weather-api
 ```
 
-Hoặc chạy cùng Expo bằng một lệnh ở root repo: `pnpm dev:api` (chỉ backend, cùng mặc định env ở trên) — xem `README.md` gốc.
+Hoặc `pnpm dev:api` ở root repo (chỉ backend): script tự đọc `OWM_API_KEY` từ `.env.local` ở root nếu shell chưa set — xem `README.md` gốc.
 
 Thử:
 
@@ -55,7 +55,7 @@ curl "http://localhost:8080/v1/weather?lat=21.03&lon=105.85&lang=vi" -H "X-Insta
 curl "http://localhost:8080/v1/geo/search?q=Hanoi"
 ```
 
-Provider `fixture` trả dữ liệu mẫu (chữ tiếng Anh, bỏ qua `lang`), chọn 1 trong 4 kịch bản theo toạ độ — xem `docs/DEMO.md` §2 "Dữ liệu fixture".
+Fixture OWM (dữ liệu mẫu) chỉ dùng làm test double trong test/CI, không chạy được qua env.
 
 ## Postgres và migration
 
@@ -69,11 +69,11 @@ sqlx migrate run --source crates/api/migrations
 
 ## Docker
 
-Build từ root repo (Dockerfile tự tải GeoNames lúc build, mặc định `WEATHER_PROVIDER=fixture`, cổng 8080):
+Build từ root repo (Dockerfile tự tải GeoNames lúc build, cổng 8080). Khi chạy container phải truyền `OWM_API_KEY`. Dùng `-e OWM_API_KEY` (lấy từ env của shell, đã `export`/`$env:` trước) thay vì ghi giá trị vào dòng lệnh, để key không nằm trong shell history và process list. Hoặc `--env-file <file-key-riêng>` (không commit file đó):
 
 ```sh
 docker build -f crates/api/Dockerfile -t <tag> .
-docker run --rm -p 8080:8080 <tag>
+docker run --rm -e OWM_API_KEY -p 8080:8080 <tag>
 ```
 
 ## Kiểm tra

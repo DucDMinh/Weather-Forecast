@@ -2,10 +2,9 @@
 //! (API_SPEC §3.6), with the §3.5 presence rules (optional = absent, `air` = null).
 
 use serde_json::{Value, json};
-use weather_api::config::WeatherProviderKind;
 use weather_api::weather::model::{AirPollutionRaw, OneCallRaw};
 use weather_api::weather::normalize::normalize;
-use weather_api::weather::provider::provider_from_env;
+use weather_api::weather::provider::{FixtureProvider, WeatherProvider};
 
 const SUN_ALERTS: &str = include_str!("../fixtures/owm/onecall_sun_alerts.json");
 const RAIN: &str = include_str!("../fixtures/owm/onecall_rain.json");
@@ -249,7 +248,7 @@ fn minimal_owm_payload_does_not_panic_or_invent_values() {
 
 #[tokio::test]
 async fn fixture_provider_serves_live_looking_payload() {
-    let provider = provider_from_env(WeatherProviderKind::Fixture, None).expect("fixture provider");
+    let provider = FixtureProvider::new().expect("fixture provider");
     let payload = provider
         .fetch(21.0285, 105.8542, "vi")
         .await

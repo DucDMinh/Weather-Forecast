@@ -10,6 +10,7 @@ fn test_config() -> Config {
     // Built through the public lookup so this test keeps compiling when Config gains fields.
     Config::from_lookup(|name| match name {
         "GEONAMES_PATH" => Some("tests/fixtures/cities_sample.txt".to_owned()),
+        "OWM_API_KEY" => Some("test-key".to_owned()),
         _ => None,
     })
     .expect("test config is valid")

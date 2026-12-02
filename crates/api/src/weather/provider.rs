@@ -1,11 +1,11 @@
-//! `WeatherProvider` trait + `FixtureProvider` (demo without an OWM key, decision 1) +
-//! `provider_from_env()` that picks the implementation from `WEATHER_PROVIDER`.
+//! `WeatherProvider` trait + `owm_provider()` (the only runtime provider, real OWM data) +
+//! `FixtureProvider` (bundled fixtures, kept as a test double; never selected at runtime).
 
 use std::future::Future;
 use std::pin::Pin;
 use std::sync::Arc;
 
-use crate::config::{OwmApiKey, WeatherProviderKind};
+use crate::config::OwmApiKey;
 use crate::weather::model::{AirPollutionRaw, OneCallRaw, WeatherResponse};
 use crate::weather::normalize::normalize;
 use crate::weather::owm::OwmProvider;
@@ -33,28 +33,16 @@ pub enum ProviderError {
     Timeout,
 }
 
-/// Startup failure building the configured provider.
+/// Startup failure building the OWM provider.
 #[derive(Debug, thiserror::Error)]
 pub enum ProviderInitError {
-    #[error("WEATHER_PROVIDER=owm needs OWM_API_KEY to be set")]
-    OwmApiKeyMissing,
-    #[error("bundled weather fixture is invalid JSON: {0}")]
-    InvalidFixture(#[from] serde_json::Error),
     #[error("failed to build the OWM HTTP client: {0}")]
     HttpClient(#[from] reqwest::Error),
 }
 
-/// Builds the provider selected by `WEATHER_PROVIDER` (already parsed by `Config::from_env`).
-/// `api_key` is only used by `Owm`; `Config::from_lookup` already guarantees it is present then.
-pub fn provider_from_env(
-    kind: WeatherProviderKind,
-    api_key: Option<OwmApiKey>,
-) -> Result<Arc<dyn WeatherProvider>, ProviderInitError> {
-    match (kind, api_key) {
-        (WeatherProviderKind::Fixture, _) => Ok(Arc::new(FixtureProvider::new()?)),
-        (WeatherProviderKind::Owm, Some(key)) => Ok(Arc::new(OwmProvider::new(key)?)),
-        (WeatherProviderKind::Owm, None) => Err(ProviderInitError::OwmApiKeyMissing),
-    }
+/// Builds the production provider. `Config::from_lookup` already guarantees the key is present.
+pub fn owm_provider(api_key: OwmApiKey) -> Result<Arc<dyn WeatherProvider>, ProviderInitError> {
+    Ok(Arc::new(OwmProvider::new(api_key)?))
 }
 
 /// App language -> OWM `lang` parameter (API_SPEC §3.1): only `zh` differs.
@@ -75,8 +63,9 @@ struct FixtureScenario {
     with_air: bool,
 }
 
-/// Serves bundled OWM fixtures so the demo runs without an OWM key. Deterministic per rounded
-/// location, and time-shifted so the data looks live. Ignores `lang` (fixture text is English).
+/// Test double serving bundled OWM fixtures, so integration tests run without network or an OWM
+/// key. Deterministic per rounded location, and time-shifted so the data looks live. Ignores
+/// `lang` (fixture text is English). Not reachable from env config.
 #[derive(Debug, Clone)]
 pub struct FixtureProvider {
     scenarios: Vec<FixtureScenario>,
@@ -208,23 +197,8 @@ mod tests {
     }
 
     #[test]
-    fn owm_kind_without_key_fails_naming_the_variable() {
-        let err = provider_from_env(WeatherProviderKind::Owm, None)
-            .err()
-            .expect("owm needs a key");
-        assert!(matches!(err, ProviderInitError::OwmApiKeyMissing));
-        assert!(err.to_string().contains("OWM_API_KEY"), "{err}");
-    }
-
-    #[test]
-    fn owm_kind_with_key_builds_a_provider() {
-        let key = Some(OwmApiKey::new("test-key"));
-        assert!(provider_from_env(WeatherProviderKind::Owm, key).is_ok());
-    }
-
-    #[test]
-    fn fixture_kind_builds_a_provider() {
-        assert!(provider_from_env(WeatherProviderKind::Fixture, None).is_ok());
+    fn owm_provider_builds_from_key_without_network() {
+        assert!(owm_provider(OwmApiKey::new("test-key")).is_ok());
     }
 
     #[test]

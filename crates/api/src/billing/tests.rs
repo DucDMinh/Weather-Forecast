@@ -18,8 +18,11 @@ use crate::config::{BillingRefSecret, Config};
 const PLAY_SCOPE_PATH: &str = "/applications/app.liveweather.android/purchases";
 
 fn config() -> Config {
-    Config::from_lookup(|key| {
-        (key == "GEONAMES_PATH").then(|| "tests/fixtures/cities_sample.txt".to_owned())
+    Config::from_lookup(|key| match key {
+        "GEONAMES_PATH" => Some("tests/fixtures/cities_sample.txt".to_owned()),
+        // Config requires an OWM key; these billing tests never reach the weather route.
+        "OWM_API_KEY" => Some("test-key".to_owned()),
+        _ => None,
     })
     .unwrap()
 }
