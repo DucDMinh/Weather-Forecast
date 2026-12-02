@@ -40,9 +40,9 @@ Ký hiệu nguồn của từng quy tắc:
 | `code` | HTTP | Khi nào |
 |---|---|---|
 | `invalid_params` | 400 | Query thiếu / sai kiểu / ngoài phạm vi |
-| `purchase_invalid` | 400 | Token mua không hợp lệ (`POST /v1/billing/verify`, Phase 4 — R-07) |
+| `purchase_invalid` | 400 | Token mua không hợp lệ (`POST /v1/billing/verify` — R-07) |
 | `not_found` | 404 | Tài nguyên không tồn tại (vd mã quốc gia không có trong dữ liệu) |
-| `rate_limited` | 429 | Vượt rate limit theo `X-Install-Id` hoặc trần theo IP nguồn trên `/v1/weather` (R-04, §3.3) |
+| `rate_limited` | 429 | Vượt rate limit theo `X-Install-Id` hoặc trần theo IP nguồn trên `/v1/weather`, `GET /v1/me`, `POST /v1/billing/verify` (R-04, §3.3) |
 | `upstream_unavailable` | 503 | OWM lỗi/timeout và **không có cache** (R-03); `GET /v1/me` khi backend không có `DATABASE_URL` hoặc lỗi DB (§4A) |
 | `quota_exceeded` | 503 | OWM hết quota và **không có cache** (R-03) |
 
@@ -110,10 +110,11 @@ Bảng quyết định:
 - Bản stale **không** ghi đè thời điểm dữ liệu: client dùng `fetched_at` để hiện "Cập nhật lúc" (design-spec S2).
 
 ### 3.3 Rate limit **[spec R-04]**
-- ~60 request/phút cho mỗi `X-Install-Id`, **chỉ** trên `/v1/weather`. Vượt → 429 `rate_limited`. Install khác không bị ảnh hưởng.
+- ~60 request/phút cho mỗi `X-Install-Id`, trên `/v1/weather`. Vượt → 429 `rate_limited`. Install khác không bị ảnh hưởng.
+- Billing có budget riêng, không chia với weather (decision #58): `GET /v1/me` 60 request/phút/install; `POST /v1/billing/verify` 10 request/phút/install. Request vượt budget bị từ chối 429 trước khi tới handler, nên **không** gọi Play. Mỗi nhóm route cũng chịu trần theo IP (`RATE_LIMIT_IP_PER_MIN`) như weather.
 - `/healthz` và `/v1/geo/*` không bị rate limit **[plan, layer-2-task-01]**.
-- As-built (layer-2-task-01): limiter gắn bằng `route_layer` chỉ trên route `/v1/weather` → mọi request khớp route đều bị đếm, **kể cả** request trả 400 `invalid_params`; path không tồn tại không bị đếm. Thiếu `X-Install-Id` → đếm theo IP nguồn (`ConnectInfo`, `main.rs` serve bằng `into_make_service_with_connect_info`).
-- **Trần theo IP nguồn** **[plan, layer-4-task-04, decision #20]**: ngoài bucket theo install id, **mọi** request `/v1/weather` có IP nguồn (`ConnectInfo`) — kể cả có `X-Install-Id` — đều đếm vào bucket chung của IP đó; trần = env `RATE_LIMIT_IP_PER_MIN` (mặc định 300 request/phút, phải ≥ 1; rộng để nhiều máy sau cùng NAT nhà mạng không bị chặn oan). Cùng 1 IP xoay nhiều install id → vượt trần → 429 `rate_limited` (cùng envelope, không có `Retry-After`); IP khác không bị ảnh hưởng. Request bị từ chối **không** được đếm và không tạo bucket mới. Không có `ConnectInfo` → không áp trần IP.
+- As-built (layer-2-task-01): limiter gắn bằng `route_layer` trên từng route có limiter (`/v1/weather`, `/v1/me`, `/v1/billing/verify`, mỗi nhóm một instance riêng) → mọi request khớp route đều bị đếm, **kể cả** request trả 400 `invalid_params`; path không tồn tại không bị đếm. Thiếu `X-Install-Id` → đếm theo IP nguồn (`ConnectInfo`, `main.rs` serve bằng `into_make_service_with_connect_info`).
+- **Trần theo IP nguồn** **[plan, layer-4-task-04, decision #20]**: ngoài bucket theo install id, **mọi** request `/v1/weather` có IP nguồn (`ConnectInfo`) — kể cả có `X-Install-Id` — đều đếm vào bucket chung của IP đó; trần = env `RATE_LIMIT_IP_PER_MIN` (mặc định 300 request/phút, phải ≥ 1; rộng để nhiều máy sau cùng NAT nhà mạng không bị chặn oan). Cùng 1 IP xoay nhiều install id → vượt trần → 429 `rate_limited` (cùng envelope, không có `Retry-After`); IP khác không bị ảnh hưởng. Request bị từ chối **không** được đếm và không tạo bucket mới. Không có `ConnectInfo` → không áp trần IP. Trần IP được tính riêng cho từng nhóm limiter (weather / `/v1/me` / `/v1/billing/verify`); mỗi nhóm dùng cùng giá trị `RATE_LIMIT_IP_PER_MIN`.
 - **Caveat triển khai** [as-built]: trần IP dùng địa chỉ TCP peer (`ConnectInfo`). Chạy sau reverse proxy / load balancer thì mọi client chung 1 IP (của proxy) → trần IP thành giới hạn chung cho toàn bộ người dùng. Cần thêm trusted-proxy / `X-Forwarded-For` trước khi deploy sau proxy — **chưa làm** trong layer-4-task-04 (không tin XFF khi chưa biết proxy, tránh client giả IP).
 - Map bucket dọn các bucket hết cửa sổ tối đa 1 lần mỗi cửa sổ (khi có request) → bộ nhớ giới hạn theo số client của ~2 cửa sổ gần nhất.
 
@@ -508,6 +509,7 @@ Trạng thái VIP của install + `billingRef` để app/server đối chiếu. 
 - Header bắt buộc: `X-Install-Id` (UUID, dạng chuẩn `8-4-4-4-12`). Thiếu/sai định dạng → 400 `invalid_params`.
 - Install chưa có trong DB → upsert `installs` rồi trả `vip.active = false`, không có `productId`/`expiresAt`/`willRenew`.
 - Không có `DATABASE_URL` hoặc lỗi DB → 503 `upstream_unavailable`.
+- Vượt 60 request/phút/install (§3.3) → 429 `rate_limited`, không gọi Play.
 
 Response 200 (camelCase, G6 đã chốt):
 
@@ -530,7 +532,20 @@ Chọn subscription: bản ghi `play_subscriptions` của install có `supersede
 
 Nguồn: `crates/api/src/me.rs`, `crates/api/src/installs.rs`, migration `crates/api/migrations/0002_billing.sql`. Test: `crates/api/tests/me_api.rs`, `crates/api/tests/installs_repo.rs` (DB cases cần `TEST_DATABASE_URL`).
 
-Khi đã cấu hình Google Play, subscription hết hạn hoặc quá `PLAY_REQUERY_TTL_SECS` kể từ lần xác minh gần nhất được truy vấn lại (mặc định 21600 giây). Nếu Play lỗi hoặc timeout, trả dữ liệu hiện có trong DB.
+**Truy vấn lại Play (re-query)** khi đã cấu hình Google Play. Chỉ xảy ra khi một trong hai điều kiện đúng:
+
+- Bản ghi **stale**: lần xác minh gần nhất cách hiện tại ≥ `PLAY_REQUERY_TTL_SECS` (mặc định 21600 giây).
+- Bản ghi **hết hạn chưa được xác nhận**: `vip.active = false` và lần xác minh gần nhất trước lúc `expiresAt` (một khoảng đệm 1 giây cho phép làm tròn). Khi Play trả 400/404/410 (token không còn), backend chỉ ghi thời điểm kiểm tra, không đổi `productId`/`expiresAt`/`active`; nhờ vậy subscription đã hết hạn không bị hỏi Play lại trước khi hết TTL.
+
+Các quy tắc bảo vệ quota Play:
+
+- **Single-flight**: tại một thời điểm chỉ một request truy vấn Play cho mỗi token. Request đồng thời khác trả dữ liệu DB ngay.
+- **Backoff 300 giây** theo token khi Play lỗi/timeout, trả về body không parse được, hoặc không có subscription dùng được (ví dụ trạng thái PENDING). Trong cửa sổ backoff không gọi Play lại; trạng thái này nằm trong bộ nhớ process (restart thì xoá).
+- **Deadline 3 giây** cho truy vấn Play trong `/v1/me`. Quá hạn coi như thất bại (kích hoạt backoff) và trả dữ liệu DB, không trả 503 vì Play chậm.
+
+`POST /v1/billing/verify` không dùng backoff hay deadline 3 giây. Mỗi lời gọi Play có timeout 8 giây; worst case của verify là 8 giây lấy OAuth token + 8 giây cho request tới Play.
+
+Nếu Play lỗi, timeout hoặc backoff đang bật, `/v1/me` trả dữ liệu hiện có trong DB (200).
 
 ## 4B. `POST /v1/billing/verify` **[spec R-07, R-10; decision #52]**
 
@@ -542,6 +557,7 @@ Response 200 gồm `vip` theo §4A và `firstPurchase` (boolean). `firstPurchase
 |---|---|---|
 | 400 | `invalid_params` | Header cài đặt sai hoặc JSON không đúng schema |
 | 400 | `purchase_invalid` | Token rỗng, sai định dạng hoặc bị Play từ chối |
+| 429 | `rate_limited` | Vượt 10 request/phút/install (§3.3). Không gọi Play |
 | 503 | `upstream_unavailable` | Chưa cấu hình Play/DB, hoặc Play/DB đang lỗi |
 
 Cấu hình backend qua `GOOGLE_PLAY_PACKAGE` và `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON`. Giữ token và thông tin service account ngoài log.

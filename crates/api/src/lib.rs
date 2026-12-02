@@ -41,8 +41,8 @@ fn assemble_app(config: &Config, weather_routes: Router) -> anyhow::Result<Route
     let v1 = Router::new()
         .merge(weather_routes)
         .merge(geo::router(config)?)
-        .merge(me::router())
-        .merge(billing::router())
+        .merge(me::router(config))
+        .merge(billing::router(config))
         .merge(notify::router());
 
     Ok(Router::new()

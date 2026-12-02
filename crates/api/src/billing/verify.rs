@@ -8,6 +8,7 @@ use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use sqlx::PgPool;
+use std::time::Instant;
 use time::OffsetDateTime;
 
 use super::play::{PlayClient, PlayError};
@@ -15,9 +16,14 @@ use crate::config::BillingRefSecret;
 use crate::error::{AppError, ErrorCode};
 use crate::installs::{self, CurrentSubscription};
 use crate::me::{Vip, database_error, parse_install_id, vip_from_subscription};
+use crate::ratelimit::{RateLimiter, rate_limit};
 
-pub(super) fn router() -> Router {
-    Router::new().route("/billing/verify", post(verify))
+/// `POST /billing/verify` (relative to `/v1`). The limiter is a `route_layer`, so a request over
+/// budget is answered 429 before the handler runs and never reaches Play.
+pub(super) fn router(limiter: RateLimiter) -> Router {
+    Router::new()
+        .route("/billing/verify", post(verify))
+        .route_layer(axum::middleware::from_fn_with_state(limiter, rate_limit))
 }
 
 #[derive(Deserialize)]
@@ -168,18 +174,37 @@ async fn verify(
     }))
 }
 
+/// What one `/v1/me` re-query learned. Only `Refreshed` changes the stored subscription.
+#[derive(Debug, PartialEq, Eq)]
+pub(crate) enum RequeryOutcome {
+    Refreshed,
+    /// Play no longer knows the token (400/404/410). The row is left as it is.
+    ConfirmedGone,
+    /// Play errored, answered without a usable subscription, or the response did not parse.
+    Failed,
+}
+
+/// Re-reads one subscription from Play. Failures start the per-token backoff in `PlayClient`;
+/// DB errors propagate and the caller answers 503.
 pub(crate) async fn refresh_subscription(
     pool: &PgPool,
     play: &PlayClient,
     current: &CurrentSubscription,
-) -> Result<bool, AppError> {
-    let checked_at = OffsetDateTime::now_utc();
-    let Ok(purchase) = play.purchase(&current.token).await else {
-        return Ok(false);
+) -> Result<RequeryOutcome, AppError> {
+    let purchase = match play.purchase(&current.token).await {
+        Ok(purchase) => purchase,
+        Err(PlayError::InvalidPurchase) => {
+            confirm_expired(pool, current).await?;
+            return Ok(RequeryOutcome::ConfirmedGone);
+        }
+        Err(PlayError::Unavailable) => return Ok(fail_requery(play, current)),
     };
     let Ok(Some(subscription)) = purchase.subscription() else {
-        return Ok(false);
+        return Ok(fail_requery(play, current));
     };
+    // Taken after Play answered: `subscription()` stamps `expires_at = min(expiry, now)` for lapsed
+    // states, so an earlier timestamp would leave the row "expired but unconfirmed" forever.
+    let checked_at = OffsetDateTime::now_utc();
     sqlx::query(
         "UPDATE play_subscriptions SET product_id = $1, expires_at = $2, will_renew = $3,
              acknowledged = acknowledged OR $4, last_verified_at = $5, updated_at = now()
@@ -195,7 +220,28 @@ pub(crate) async fn refresh_subscription(
     .execute(pool)
     .await
     .map_err(database_error)?;
-    Ok(true)
+    Ok(RequeryOutcome::Refreshed)
+}
+
+fn fail_requery(play: &PlayClient, current: &CurrentSubscription) -> RequeryOutcome {
+    play.note_requery_failure(&current.token, Instant::now());
+    RequeryOutcome::Failed
+}
+
+/// Records that Play was asked after expiry and still does not know the token. Only the check
+/// time moves, so the row is not asked again until the TTL passes.
+async fn confirm_expired(pool: &PgPool, current: &CurrentSubscription) -> Result<(), AppError> {
+    sqlx::query(
+        "UPDATE play_subscriptions SET last_verified_at = $1, updated_at = now()
+         WHERE token = $2 AND last_verified_at = $3 AND superseded_by IS NULL",
+    )
+    .bind(OffsetDateTime::now_utc())
+    .bind(&current.token)
+    .bind(current.last_verified_at)
+    .execute(pool)
+    .await
+    .map_err(database_error)?;
+    Ok(())
 }
 
 fn event_key(kind: &str, token: &str) -> String {

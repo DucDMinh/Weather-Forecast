@@ -17,8 +17,22 @@ Chỉ ghi tên + mặc định. Secret (`OWM_API_KEY`, …) chỉ đặt qua env
 | `WEATHER_CACHE_TTL_SECS` | không | `600` | TTL cache thời tiết (giây) |
 | `BIND_ADDR` | không | `0.0.0.0` | IP lắng nghe |
 | `PORT` | không | `8080` | Cổng |
-| `RATE_LIMIT_IP_PER_MIN` | không | `300` | Trần request/phút theo IP trên `/v1/weather` (tính cả mọi install id của IP đó; > 0) |
+| `RATE_LIMIT_IP_PER_MIN` | không | `300` | Trần request/phút theo IP, áp riêng cho từng nhóm route: `/v1/weather`, `/v1/billing/verify`, `/v1/me` (mỗi nhóm có bucket riêng; tính cả mọi install id của IP đó; > 0) |
 | `WEATHER_CACHE_MAX_ENTRIES` | không | `5000` | Số entry tối đa của cache thời tiết; đầy → bỏ key không dùng quá TTL rồi LRU (> 0) |
+| `GOOGLE_PLAY_PACKAGE` | không (bắt buộc cặp với service account) | — | Package name Android dùng cho Play Developer API. Phải đặt cùng `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON`, nếu không khởi động lỗi |
+| `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` | không (bắt buộc cặp với package) | — | Secret: JSON service account Google Play. Không bao giờ được log |
+| `PLAY_REQUERY_TTL_SECS` | không | `21600` | Số giây tối thiểu giữa hai lần truy vấn lại Play cho một subscription (`/v1/me`). Phải > 0; `0` → lỗi khởi động (`positive integer (seconds)`) |
+
+Hằng giới hạn (trong code, không phải env):
+
+| Hằng | Giá trị | Nơi dùng |
+|---|---|---|
+| `VERIFY_RATE_LIMIT_PER_MIN` | 10 request/phút/install | `POST /v1/billing/verify` (`billing/mod.rs`) |
+| `ME_RATE_LIMIT_PER_MIN` | 60 request/phút/install | `GET /v1/me` (`billing/mod.rs`) |
+| `REQUERY_FAILURE_BACKOFF` | 300 giây | Backoff truy vấn Play lại theo token (`billing/play.rs`) |
+| `ME_REQUERY_DEADLINE` | 3 giây | Deadline truy vấn Play trong `/v1/me` (`me.rs`) |
+
+Cả hai route billing dùng `RATE_LIMIT_IP_PER_MIN` làm trần theo IP, độc lập với budget weather.
 
 Nguồn sự thật: `src/config.rs`.
 

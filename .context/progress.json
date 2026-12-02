@@ -212,6 +212,42 @@
       "testScope": "spec/test-scope/current.json scopeVersion 3 (bug-fix)",
       "residualRisk": "device verify 360/411 dp hoãn theo user",
       "completedAt": "2026-12-01"
+    },
+    {
+      "id": "CR-010",
+      "slug": "billing-play-requery-ratelimit",
+      "workItem": "bug-billing-play-requery-ratelimit",
+      "status": "done",
+      "classification": "BUG (+spec delta R-04/R-07/R-70)",
+      "risk": "HIGH",
+      "source": "review độc lập STRICT L8-T01 (code team, PR #5): M1 /v1/me re-query Play không giới hạn + M2 verify/me không rate limit + m8 TTL=0",
+      "decision": "user 2026-12-02: mở CR sửa; decision #58 (tinh chỉnh decision #52)",
+      "changeFile": "spec/changes/archive/2026-12-02-billing-play-requery-ratelimit.md",
+      "startedAt": "2026-12-02",
+      "tasks": [
+        {
+          "task": "phase-1/task-01",
+          "review": "STRICT FAIL (cổng bằng chứng M1)",
+          "round": 1,
+          "report": ".context/review-reports/bug-billing-play-requery-ratelimit-phase-1-task-01-round-1-review.md"
+        },
+        {
+          "task": "phase-1/task-01",
+          "review": "STRICT PASS",
+          "round": 2,
+          "report": ".context/review-reports/bug-billing-play-requery-ratelimit-phase-1-task-01-round-2-review.md"
+        }
+      ],
+      "specDelta": "spec 1.4.0 → 1.5.0 (spec/updates/2026-12-02-billing-play-requery-ratelimit.md); scope v7 (spec/test-scope/current.json)",
+      "specValidation": ".context/review-reports/bug-billing-play-requery-ratelimit-spec-validation.md (PASS có điều kiện; G-3..G-6 đã xử lý, G-2 → hand-off L9)",
+      "evidence": "129 test PASS với Postgres 18 thật (Docker tạm), 0 SKIPPED, gồm 5 test M1 DB-gated",
+      "pending": [
+        "Log CI job api trên dev xác nhận test DB sau export (A8/G-1)",
+        "user duyệt commit (chưa commit)"
+      ],
+      "handoffL9": "client coi 429/503/timeout từ verify là lỗi tạm (giữ giao dịch chưa finish, retry backoff); /v1/me 429 → giữ VIP; thêm AC vào task L9 lane A khi dispatch",
+      "residualRisk": "Trần IP verify 300/phút (~432k lời gọi rác/ngày/IP) → đề xuất CR riêng; sau reverse proxy mọi user chung IP (gate deploy, L14-T04); backoff/single-flight theo process; margin 1 s needs_requery; token ngoài bảng backoff (cap 4096) vẫn re-query mỗi request; firstPurchase theo token và billingRef (F1) còn mở; n2 đổi tên test only_weather_is_rate_limited_in_full_app",
+      "completedAt": "2026-12-02"
     }
   ],
   "totalLayers": 15,

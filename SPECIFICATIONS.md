@@ -1,5 +1,5 @@
 ---
-spec_version: 1.4.0
+spec_version: 1.5.0
 updated_at: 2026-12-02
 source: docs/specs/2026-11-28-weather-app-design.md (Approved 2026-11-28 · Amendment 2026-11-29 approved)
 status: greenfield — chưa có code app
@@ -58,6 +58,7 @@ Rate limit theo `X-Install-Id` trên `/v1/weather` (~60 req/phút). Nguồn: des
 - **Trần theo IP nguồn:** ngoài bucket theo `X-Install-Id`, mỗi IP nguồn bị giới hạn `RATE_LIMIT_IP_PER_MIN` (mặc định 300 req/phút) trên `/v1/weather`, tính chung mọi install id của IP đó. Vượt → cùng 429 `rate_limited`. Request bị từ chối không được tính. `/healthz` và `/v1/geo/*` không bị rate limit. Nguồn: decision #20, #37.
 - AC: vượt ngưỡng → 429 `rate_limited` (R-10); request khác install không bị ảnh hưởng.
 - AC: 1 IP xoay nhiều install id vượt trần IP → 429 `rate_limited`; IP khác không bị ảnh hưởng.
+- **Rate limit cho billing (decision #58):** `POST /v1/billing/verify` (mặc định 10 req/phút/install) và `GET /v1/me` (mặc định 60 req/phút/install) có limiter RIÊNG, mỗi nhóm một bucket độc lập với `/v1/weather`, cùng trần IP `RATE_LIMIT_IP_PER_MIN`. Vượt → 429 `rate_limited` và **không** gọi Play API. AC: vượt limit trên verify/me → 429 và Play 0 lần gọi; traffic billing không làm giảm budget `/v1/weather` và ngược lại.
 - Ghi chú triển khai: IP lấy từ TCP peer. Chạy sau reverse proxy / load balancer cần trusted proxy + `X-Forwarded-For` (layer-14-task-04, decision #39) — chưa làm tới khi chốt nơi deploy (OQ#2).
 
 ### R-05 Geo — quốc gia / thành phố / tìm kiếm
@@ -77,7 +78,8 @@ Dữ liệu GeoNames `cities15000` nạp lúc khởi động (file data đi kèm
 `POST /v1/billing/verify` → verify purchase qua Google Play Developer API (subscriptionsv2) **trước** khi acknowledge, gắn vào install, trả VIP + `firstPurchase`. Idempotent qua `billing_events`. Nguồn: design §Approach (playbook §6.5), §Backend endpoints.
 - AC (test với Play API mock): valid → VIP active; expired → không VIP; pending → không acknowledge; gửi lặp cùng token → không tạo bản ghi trùng.
 - Token đã gắn install khác / đã sở hữu (cài lại, đổi máy): **chuyển sang install mới** — install verify/restore sau cùng sở hữu token, install cũ mất VIP ở lần `/v1/me` kế tiếp (OQ#8, decision #52). `superseded_by` dùng cho chuỗi token Play (`linkedPurchaseToken`: token mới thay token cũ).
-- Cập nhật `expiresAt`/`willRenew` sau huỷ/gia hạn: **re-query Play API** khi `/v1/me` gặp bản ghi đã hết hạn hoặc `last_verified_at` quá hạn, và khi app reconcile; **không** dùng RTDN (OQ#9, decision #52). Phần gọi Play nối ở layer-8-task-01.
+- Cập nhật `expiresAt`/`willRenew` sau huỷ/gia hạn: **re-query Play API** khi `/v1/me` gặp bản ghi đã hết hạn **mà chưa được xác nhận sau lúc hết hạn** hoặc `last_verified_at` quá `PLAY_REQUERY_TTL_SECS`, và khi app reconcile; **không** dùng RTDN (OQ#9, decision #52, tinh chỉnh decision #58). Phần gọi Play nối ở layer-8-task-01.
+- **Giới hạn gọi Play (decision #58):** subscription đã được Play xác nhận hết hạn chỉ bị hỏi lại theo TTL, không phải mọi request. Play lỗi/timeout khi re-query → ghi nhận lần thử, **không thử lại** token đó trong cửa sổ backoff; chỉ 1 lời gọi Play đồng thời cho mỗi token; re-query trong `/v1/me` có deadline ngắn và quá hạn thì trả dữ liệu DB hiện có. `/v1/billing/verify` giữ timeout đủ cho người đang chờ xác nhận mua (worst case 8 s lấy OAuth + 8 s request). Các giá trị 10/60 req/phút, backoff 300 s, deadline `/v1/me` 3 s và bảng backoff tối đa 4096 token (đầy thì ngừng ghi lần lỗi mới) là hằng trong code; chỉ `PLAY_REQUERY_TTL_SECS` và `RATE_LIMIT_IP_PER_MIN` cấu hình qua env. Backoff/single-flight theo từng process (nhiều instance không chia sẻ). **Client (R-60/R-61):** 429/503/timeout từ verify là lỗi tạm — giữ giao dịch chưa finish và retry có backoff, không coi là `purchase_invalid`; `/v1/me` trả 429 → giữ VIP hiện có.
 - Token không hợp lệ → `purchase_invalid`.
 
 ### R-08 Push registration
@@ -254,7 +256,7 @@ Bật thông báo → xin quyền → lấy FCM token → `PUT /v1/push` (toạ 
 - Secret chỉ qua env / secret nơi deploy; `apps/mobile/.env.local`, `google-services.json`, `docs/MONETIZATION_PLAYBOOK.md` git-ignored.
 - Privacy Policy phải nêu FCM token + toạ độ làm tròn lưu server.
 - Env app: `APPLOVIN_SDK_KEY`, `EXPO_PUBLIC_MAX_ANDROID_BANNER_ID`, `EXPO_PUBLIC_MAX_ANDROID_INTERSTITIAL_ID`, `EXPO_PUBLIC_MAX_TEST_DEVICE_IDS`, `EXPO_PUBLIC_ADJUST_APP_TOKEN`, `EXPO_PUBLIC_ADJUST_PURCHASE_EVENT_TOKEN`, `EXPO_PUBLIC_ADJUST_ENVIRONMENT`, `EXPO_PUBLIC_SUB_WEEKLY_ID`, `EXPO_PUBLIC_SUB_YEARLY_ID`, `EXPO_PUBLIC_SUB_MONTHLY_ID`, `EXPO_PUBLIC_API_URL` (AdMob App ID qua config plugin).
-- Env backend: `DATABASE_URL`, `OWM_API_KEY`, `BILLING_REF_SECRET`, `GOOGLE_PLAY_PACKAGE`, `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON`, `FCM_PROJECT_ID`, `FCM_SERVICE_ACCOUNT_JSON`, `WEATHER_CACHE_TTL_SECS`, `GEONAMES_PATH` (bắt buộc — đường dẫn file GeoNames `cities15000`), `WEATHER_PROVIDER` (tuỳ chọn; chỉ chấp nhận `owm` — mặc định `owm`; giá trị khác, kể cả `fixture`, → lỗi khởi động; backend luôn lấy thời tiết thật, decision #57), `BIND_ADDR` (mặc định `0.0.0.0`), `PORT` (mặc định `8080`), `RATE_LIMIT_IP_PER_MIN` (mặc định `300`, > 0 — R-04), `WEATHER_CACHE_MAX_ENTRIES` (mặc định `5000`, > 0 — R-03).
+- Env backend: `DATABASE_URL`, `OWM_API_KEY`, `BILLING_REF_SECRET`, `GOOGLE_PLAY_PACKAGE`, `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON`, `FCM_PROJECT_ID`, `FCM_SERVICE_ACCOUNT_JSON`, `PLAY_REQUERY_TTL_SECS` (mặc định `21600`, > 0 — số giây trước khi hỏi lại Play, decision #52/#58), `WEATHER_CACHE_TTL_SECS`, `GEONAMES_PATH` (bắt buộc — đường dẫn file GeoNames `cities15000`), `WEATHER_PROVIDER` (tuỳ chọn; chỉ chấp nhận `owm` — mặc định `owm`; giá trị khác, kể cả `fixture`, → lỗi khởi động; backend luôn lấy thời tiết thật, decision #57), `BIND_ADDR` (mặc định `0.0.0.0`), `PORT` (mặc định `8080`), `RATE_LIMIT_IP_PER_MIN` (mặc định `300`, > 0 — R-04), `WEATHER_CACHE_MAX_ENTRIES` (mặc định `5000`, > 0 — R-03).
 Nguồn: design §Approach, §Env vars.
 
 ### R-71 Chất lượng & CI
