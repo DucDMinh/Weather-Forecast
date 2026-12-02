@@ -605,3 +605,165 @@ async fn concurrent_me_requests_for_one_token_share_one_play_call() {
     server.verify().await;
     schema::drop_schema(&url, &schema).await;
 }
+
+/// Test router over a migrated schema with a Play mock, plus the Play server for mounting tokens.
+async fn first_purchase_router(url: &str) -> (Router, PgPool, String, MockServer) {
+    let (pool, schema) = schema::migrated_schema(url).await;
+    let server = MockServer::start().await;
+    let play = PlayClient::mock(format!("{}/", server.uri()).parse().unwrap(), 21_600);
+    let router = app(&config())
+        .unwrap()
+        .layer(Extension(pool.clone()))
+        .layer(Extension(play))
+        .layer(Extension(BillingRefSecret::new("fixture")));
+    (router, pool, schema, server)
+}
+
+/// `firstPurchase` is per install: resubscribe, a fresh unlinked token, and an OQ#8 restore of an
+/// old token on another install all answer false; a new install's first token answers true.
+#[tokio::test]
+async fn first_purchase_is_reported_once_per_install() {
+    let Some(url) = database_url_or_skip() else {
+        return;
+    };
+    let (router, _pool, schema, server) = first_purchase_router(&url).await;
+    let future = "2099-01-02T00:00:00.000Z";
+    let mut resubscribe = purchase("ACTIVE", future, true, true);
+    resubscribe["linkedPurchaseToken"] = json!("first-token");
+    for (token, body) in [
+        ("first-token", purchase("ACTIVE", future, true, true)),
+        ("resubscribe-token", resubscribe),
+        ("unlinked-token", purchase("ACTIVE", future, true, true)),
+        ("other-token", purchase("ACTIVE", future, true, true)),
+        ("fresh-token", purchase("ACTIVE", future, true, true)),
+    ] {
+        mock_purchase(
+            &server,
+            token,
+            ResponseTemplate::new(200).set_body_json(body),
+        )
+        .await;
+    }
+    mock_purchase(
+        &server,
+        "pending-token",
+        ResponseTemplate::new(200)
+            .set_body_json(json!({ "subscriptionState": "SUBSCRIPTION_STATE_PENDING" })),
+    )
+    .await;
+
+    let install_a = Uuid::new_v4();
+    let install_b = Uuid::new_v4();
+    let install_c = Uuid::new_v4();
+    let cases = [
+        (install_a, "first-token", true),
+        (install_a, "first-token", false),
+        (install_a, "resubscribe-token", false),
+        (install_a, "unlinked-token", false),
+        (install_b, "other-token", true),
+        (install_b, "first-token", false),
+        (install_c, "pending-token", false),
+        (install_c, "fresh-token", true),
+    ];
+    for (install, token, expected) in cases {
+        let (status, body) = request(&router, install, Some(token)).await;
+        assert_eq!(status, StatusCode::OK, "{token}: {body}");
+        assert_eq!(body["firstPurchase"], expected, "{token} on {install}");
+    }
+    // The resubscribe chain keeps VIP on install A.
+    let (_, body) = request(&router, install_a, None).await;
+    assert_eq!(body["vip"]["active"], true);
+    schema::drop_schema(&url, &schema).await;
+}
+
+/// The verify for token-b must wait for the install lock. The test holds that lock like a concurrent
+/// verify of token-a that has not committed yet, so token-b has to see token-a's event after commit.
+#[tokio::test]
+async fn second_token_waits_for_install_lock_then_sees_first_report() {
+    let Some(url) = database_url_or_skip() else {
+        return;
+    };
+    let (router, pool, schema, server) = first_purchase_router(&url).await;
+    mock_purchase(
+        &server,
+        "token-b",
+        ResponseTemplate::new(200).set_body_json(purchase(
+            "ACTIVE",
+            "2099-01-02T00:00:00.000Z",
+            true,
+            true,
+        )),
+    )
+    .await;
+    let install = Uuid::new_v4();
+    let reference = crate::installs::billing_ref(&BillingRefSecret::new("fixture"), install);
+    crate::installs::upsert_install(&pool, install, &reference)
+        .await
+        .unwrap();
+
+    let mut concurrent = pool.begin().await.unwrap();
+    sqlx::query("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))")
+        .bind(super::verify::install_lock_key(install))
+        .execute(&mut *concurrent)
+        .await
+        .unwrap();
+    sqlx::query(
+        "INSERT INTO billing_events (event_key, kind, purchase_token, install_id)
+         VALUES ('verify:token-a', 'verify', 'token-a', $1)",
+    )
+    .bind(install)
+    .execute(&mut *concurrent)
+    .await
+    .unwrap();
+
+    let racing_router = router.clone();
+    let racing =
+        tokio::spawn(async move { request(&racing_router, install, Some("token-b")).await });
+    tokio::time::sleep(Duration::from_millis(300)).await;
+    assert!(
+        !racing.is_finished(),
+        "verify for token-b must wait for the install lock"
+    );
+    concurrent.commit().await.unwrap();
+    let (status, body) = racing.await.unwrap();
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(body["firstPurchase"], false);
+    schema::drop_schema(&url, &schema).await;
+}
+
+/// Two unlinked tokens of one install verified together: at most one may report "first".
+#[tokio::test]
+async fn simultaneous_tokens_of_one_install_report_first_purchase_at_most_once() {
+    let Some(url) = database_url_or_skip() else {
+        return;
+    };
+    let (router, _pool, schema, server) = first_purchase_router(&url).await;
+    // A short Play delay makes both requests wait on Play at the same time, so their DB phases
+    // are likely to overlap. Overlap is not guaranteed; the exact-one assert holds either way, and
+    // the lock-wait test above is what proves the serialization.
+    for token in ["token-c", "token-d"] {
+        mock_purchase(
+            &server,
+            token,
+            ResponseTemplate::new(200)
+                .set_delay(Duration::from_millis(200))
+                .set_body_json(purchase("ACTIVE", "2099-01-02T00:00:00.000Z", true, true)),
+        )
+        .await;
+    }
+    let install = Uuid::new_v4();
+    let (first, second) = tokio::join!(
+        request(&router, install, Some("token-c")),
+        request(&router, install, Some("token-d")),
+    );
+    assert_eq!(first.0, StatusCode::OK, "{}", first.1);
+    assert_eq!(second.0, StatusCode::OK, "{}", second.1);
+    let reported = [&first.1, &second.1]
+        .into_iter()
+        .filter(|body| body["firstPurchase"] == true)
+        .count();
+    assert_eq!(reported, 1, "exactly one token must report firstPurchase");
+    assert_eq!(first.1["vip"]["active"], true);
+    assert_eq!(second.1["vip"]["active"], true);
+    schema::drop_schema(&url, &schema).await;
+}
