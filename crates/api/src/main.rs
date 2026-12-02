@@ -3,15 +3,25 @@
 use std::net::SocketAddr;
 
 use anyhow::Context;
-use tracing_subscriber::EnvFilter;
+use tracing_subscriber::Layer;
+use tracing_subscriber::filter::{EnvFilter, FilterExt, filter_fn};
+use tracing_subscriber::layer::SubscriberExt;
+use tracing_subscriber::util::SubscriberInitExt;
 use weather_api::config::Config;
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
-    tracing_subscriber::fmt()
-        .with_env_filter(
-            EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("info")),
+    let env = EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("info"));
+    // These dependencies can log OAuth responses or Play URLs (which include purchase tokens).
+    let redact_play_transport = filter_fn(|metadata| {
+        let target = metadata.target().split("::").next().unwrap_or_default();
+        !matches!(
+            target,
+            "yup_oauth2" | "reqwest" | "hyper" | "hyper_util" | "h2"
         )
+    });
+    tracing_subscriber::registry()
+        .with(tracing_subscriber::fmt::layer().with_filter(env.and(redact_play_transport)))
         .init();
 
     // Returning the error (instead of panicking) prints a clear "missing required env var X".

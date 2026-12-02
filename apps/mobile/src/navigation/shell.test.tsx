@@ -3,8 +3,9 @@ import { useNavigation } from 'expo-router';
 import { useDrawerStatus, type DrawerNavigationProp } from 'expo-router/drawer';
 import { act, fireEvent, renderRouter, screen, within } from 'expo-router/testing-library';
 import * as Location from 'expo-location';
+import { requestReview } from 'expo-store-review';
 import { useEffect } from 'react';
-import { AppState, Pressable, Text, View, type AppStateStatus } from 'react-native';
+import { AppState, Pressable, Share, Text, View, type AppStateStatus } from 'react-native';
 
 import { ApiError, apiRequest } from '@/api/client';
 import i18n, { apiLang } from '@/i18n';
@@ -28,7 +29,11 @@ jest.mock('react-native-worklets', () => jest.requireActual('react-native-workle
 // fallback module (`setCSSEventHandler is not available in JSReanimated`); the initializer has no job in tests.
 jest.mock('react-native-reanimated/src/initializers', () => ({ initializeReanimatedModule: () => {} }));
 jest.mock('react-native-reanimated', () => jest.requireActual('react-native-reanimated/mock'));
-jest.mock('expo-constants', () => ({ __esModule: true, default: { expoConfig: { name: 'Weather', version: '1.2.3' } } }));
+jest.mock('expo-constants', () => ({
+  __esModule: true,
+  default: { expoConfig: { name: 'Weather', version: '1.2.3', android: { package: 'app.liveweather.android' } } },
+}));
+jest.mock('expo-store-review', () => ({ requestReview: jest.fn(async () => {}) }));
 let mockDeviceLocale = 'en-US';
 jest.mock('expo-localization', () => ({ getLocales: () => [{ languageTag: mockDeviceLocale }] }));
 jest.mock('expo-location', () => ({
@@ -248,7 +253,7 @@ describe('startup when stored data cannot be read', () => {
   });
 });
 
-describe('drawer menu (R-25, Phase 1)', () => {
+describe('drawer menu (R-25)', () => {
   it('opens and closes', async () => {
     await renderApp();
     expect(screen.getByTestId('drawer-status')).toHaveTextContent('closed');
@@ -277,13 +282,34 @@ describe('drawer menu (R-25, Phase 1)', () => {
     expect(screen.getByTestId('drawer-current-place')).toHaveTextContent('Hanoi · 26° mưa vừa');
   });
 
-  it('shows only the Phase 1 items (Locations, Settings)', async () => {
+  it('shows the drawer items for Phase 3', async () => {
     await renderApp();
     const drawer = within(screen.getByTestId('drawer-content'));
-    expect(drawer.getAllByRole('button').map((item) => item.props.accessibilityLabel)).toEqual(['Locations', 'Settings']);
-    for (const hiddenKey of ['removeAds', 'yourPlan', 'rateApp', 'share']) {
+    expect(drawer.getAllByRole('button').map((item) => item.props.accessibilityLabel)).toEqual([
+      'Locations', 'Settings', 'Rate app', 'Share',
+    ]);
+    for (const hiddenKey of ['removeAds', 'yourPlan']) {
       expect(drawer.queryByText(i18n.t(`drawer:${hiddenKey}`))).toBeNull();
     }
+  });
+
+  it('closes the drawer and opens the Play review when Rating is pressed', async () => {
+    await renderApp();
+    await fireEvent.press(screen.getByTestId('open-menu'));
+    await fireEvent.press(screen.getByTestId('drawer-item-rate'));
+    expect(screen.getByTestId('drawer-status')).toHaveTextContent('closed');
+    expect(requestReview).toHaveBeenCalledTimes(1);
+  });
+
+  it('closes the drawer and opens the share sheet when Share is pressed', async () => {
+    const share = jest.spyOn(Share, 'share').mockResolvedValue({ action: Share.sharedAction, activityType: undefined });
+    await renderApp();
+    await fireEvent.press(screen.getByTestId('open-menu'));
+    await fireEvent.press(screen.getByTestId('drawer-item-share'));
+    expect(screen.getByTestId('drawer-status')).toHaveTextContent('closed');
+    expect(share).toHaveBeenCalledWith({
+      message: 'https://play.google.com/store/apps/details?id=app.liveweather.android',
+    });
   });
 });
 

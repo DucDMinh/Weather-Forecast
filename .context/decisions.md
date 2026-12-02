@@ -330,3 +330,8 @@
 - **Date:** 2026-12-01 (session chính tự chốt theo uỷ quyền; từ phase validation L7 lane B G-1/G-3/G-4)
 - **Decision:** (1) G-1: gate "dev build Android chạy với package mới" của L7 **hoãn** tới trước khi dispatch L8 lane B (L8-B1 ads cần dev build). Muộn nhất là tại đó phải cold-start dev build trên máy thật, chưa cần `google-services.json`. Nếu lib native (MAX/Adjust/RNFB/iap) không tương thích RN 0.88 → change request (luật đóng băng). Lý do hoãn: chưa có máy/Android build trong session; `expo prebuild` đã PASS. (2) G-3: ở L8 chỉ lane B (L8-B1) sửa `app.config.ts` để đăng ký plugin cục bộ (decision #54). L8-A2 không sửa; plugin billing (nếu cần) do L9 lane A đăng ký. (3) G-4: L12-A2 được thêm `jiff` (bundled tzdb) vào `crates/api/Cargo.toml`. Đây là ngoại lệ đã duyệt của luật đóng băng (mobile `package.json` vẫn đóng băng tuyệt đối).
 - **Ref:** `.context/review-reports/build-weather-app-layer-7b-spec-validation.md`, `docs/diagrams/layer-plan.md` (bảng sở hữu file), `tasks/weather-app/layer-8-task-02.md`, `layer-11-task-02.md`, `layer-12-task-02.md`
+
+### Decision 56: Cấu hình gói Play Billing và checkpoint thiết bị cho Layer 8
+- **Date:** 2026-12-02 (user chốt)
+- **Decision:** OQ#5 đã rõ cho việc tích hợp app. Product ID tuần, năm, tháng lấy từ các biến `EXPO_PUBLIC_SUB_*_ID`; gói tháng được bỏ qua nếu env trống. Giá theo khu vực và trial đủ điều kiện do Play Console cấu hình và SDK Play trả về. Hoãn cold-start của Task 03 tới khi có máy Android thật; các task Layer 8 độc lập tiếp tục theo tiêu chí riêng.
+- **Ref:** `SPECIFICATIONS.md` §9, `layer-8-task-02`, `layer-8-task-03`

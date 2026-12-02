@@ -2,7 +2,8 @@
 
 use hmac::{Hmac, KeyInit, Mac};
 use sha2::Sha256;
-use sqlx::PgPool;
+use sqlx::{Executor, Postgres};
+use time::OffsetDateTime;
 use uuid::Uuid;
 
 use crate::config::BillingRefSecret;
@@ -10,9 +11,11 @@ use crate::config::BillingRefSecret;
 type HmacSha256 = Hmac<Sha256>;
 
 /// Current subscription of one install: its newest non-superseded Play row.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 pub struct CurrentSubscription {
     pub product_id: String,
+    pub(crate) token: String,
+    pub(crate) last_verified_at: OffsetDateTime,
     pub expires_at_unix: i64,
     pub will_renew: Option<bool>,
     /// `expires_at > now()`, computed by the database clock.
@@ -34,8 +37,8 @@ pub fn billing_ref(secret: &BillingRefSecret, install_id: Uuid) -> String {
 }
 
 /// Records the install on first sight. Idempotent: an existing row is left unchanged.
-pub async fn upsert_install(
-    pool: &PgPool,
+pub async fn upsert_install<'executor>(
+    executor: impl Executor<'executor, Database = Postgres>,
     install_id: Uuid,
     billing_ref: &str,
 ) -> Result<(), sqlx::Error> {
@@ -45,33 +48,37 @@ pub async fn upsert_install(
     )
     .bind(install_id)
     .bind(billing_ref)
-    .execute(pool)
+    .execute(executor)
     .await?;
     Ok(())
 }
 
 /// Newest subscription by `expires_at` whose token has not been replaced by a newer Play token
 /// (`superseded_by`, linkedPurchaseToken chain). OQ#8 transfers move `install_id` instead.
-pub async fn current_subscription(
-    pool: &PgPool,
+pub async fn current_subscription<'executor>(
+    executor: impl Executor<'executor, Database = Postgres>,
     install_id: Uuid,
 ) -> Result<Option<CurrentSubscription>, sqlx::Error> {
-    let row: Option<(String, i64, Option<bool>, bool)> = sqlx::query_as(
-        "SELECT product_id, EXTRACT(EPOCH FROM expires_at)::bigint, will_renew, expires_at > now()
+    let subscription = sqlx::query_as::<_, (String, i64, Option<bool>, bool, String, OffsetDateTime)>(
+        "SELECT product_id, EXTRACT(EPOCH FROM expires_at)::bigint, will_renew, expires_at > now(), token, last_verified_at
          FROM play_subscriptions
          WHERE install_id = $1 AND superseded_by IS NULL
          ORDER BY expires_at DESC
          LIMIT 1",
     )
     .bind(install_id)
-    .fetch_optional(pool)
+    .fetch_optional(executor)
     .await?;
-    Ok(row.map(
-        |(product_id, expires_at_unix, will_renew, active)| CurrentSubscription {
-            product_id,
-            expires_at_unix,
-            will_renew,
-            active,
+    Ok(subscription.map(
+        |(product_id, expires_at_unix, will_renew, active, token, last_verified_at)| {
+            CurrentSubscription {
+                token,
+                last_verified_at,
+                product_id,
+                expires_at_unix,
+                will_renew,
+                active,
+            }
         },
     ))
 }

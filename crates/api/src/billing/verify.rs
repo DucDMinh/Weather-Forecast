@@ -1,7 +1,217 @@
-//! Purchase verification routes.
+//! Verify Play purchases and maintain their association with install identities.
 
-use axum::Router;
+use axum::extract::{Extension, rejection::JsonRejection};
+use axum::http::HeaderMap;
+use axum::routing::post;
+use axum::{Json, Router};
+use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
+use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
+use sqlx::PgPool;
+use time::OffsetDateTime;
+
+use super::play::{PlayClient, PlayError};
+use crate::config::BillingRefSecret;
+use crate::error::{AppError, ErrorCode};
+use crate::installs::{self, CurrentSubscription};
+use crate::me::{Vip, database_error, parse_install_id, vip_from_subscription};
 
 pub(super) fn router() -> Router {
-    Router::new()
+    Router::new().route("/billing/verify", post(verify))
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct VerifyRequest {
+    purchase_token: String,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct VerifyResponse {
+    vip: Vip,
+    first_purchase: bool,
+}
+
+async fn verify(
+    headers: HeaderMap,
+    pool: Option<Extension<PgPool>>,
+    secret: Option<Extension<BillingRefSecret>>,
+    play: Option<Extension<PlayClient>>,
+    body: Result<Json<VerifyRequest>, JsonRejection>,
+) -> Result<Json<VerifyResponse>, AppError> {
+    let install_id = parse_install_id(&headers)?;
+    let Json(body) =
+        body.map_err(|_| AppError::new(ErrorCode::InvalidParams, "expected a JSON purchaseToken"))?;
+    let token = body.purchase_token.as_str();
+    if token.trim().is_empty() || token.trim() != token || token.len() > 4096 {
+        return Err(play_error(PlayError::InvalidPurchase));
+    }
+    let (Some(Extension(pool)), Some(Extension(secret)), Some(Extension(play))) =
+        (pool, secret, play)
+    else {
+        return Err(play_error(PlayError::Unavailable));
+    };
+
+    let checked_at = OffsetDateTime::now_utc();
+    let purchase = play.purchase(token).await.map_err(play_error)?;
+    if let Some(mut subscription) = purchase.subscription().map_err(play_error)? {
+        let linked_token = purchase.linked_purchase_token.filter(|old| old != token);
+        if subscription.needs_acknowledgement {
+            play.acknowledge(&subscription.product_id, token)
+                .await
+                .map_err(play_error)?;
+            subscription.acknowledged = true;
+        }
+
+        let mut tx = pool.begin().await.map_err(database_error)?;
+        let mut locked_tokens = vec![token];
+        locked_tokens.extend(linked_token.as_deref());
+        // Serialize changes to overlapping Play chains, even when the older row does not exist yet.
+        sqlx::query(
+            "SELECT pg_advisory_xact_lock(key) FROM (
+                 SELECT DISTINCT hashtextextended(value, 0) AS key
+                 FROM unnest($1::text[]) AS value ORDER BY key
+             ) AS locks",
+        )
+        .bind(&locked_tokens[..])
+        .execute(&mut *tx)
+        .await
+        .map_err(database_error)?;
+
+        let billing_ref = installs::billing_ref(&secret, install_id);
+        installs::upsert_install(&mut *tx, install_id, &billing_ref)
+            .await
+            .map_err(database_error)?;
+        sqlx::query(
+            "INSERT INTO play_subscriptions AS existing
+                 (token, product_id, install_id, expires_at, will_renew, acknowledged,
+                  last_verified_at, superseded_by)
+             VALUES ($1, $2, $3, $4, $5, $6, $7,
+                     (SELECT purchase_token FROM billing_events WHERE event_key = $8))
+             ON CONFLICT (token) DO UPDATE SET
+                 install_id = EXCLUDED.install_id,
+                 product_id = CASE WHEN existing.last_verified_at <= EXCLUDED.last_verified_at
+                                   THEN EXCLUDED.product_id ELSE existing.product_id END,
+                 expires_at = CASE WHEN existing.last_verified_at <= EXCLUDED.last_verified_at
+                                   THEN EXCLUDED.expires_at ELSE existing.expires_at END,
+                 will_renew = CASE WHEN existing.last_verified_at <= EXCLUDED.last_verified_at
+                                   THEN EXCLUDED.will_renew ELSE existing.will_renew END,
+                 acknowledged = existing.acknowledged OR EXCLUDED.acknowledged,
+                 last_verified_at = GREATEST(existing.last_verified_at, EXCLUDED.last_verified_at),
+                 updated_at = now()",
+        )
+        .bind(token)
+        .bind(&subscription.product_id)
+        .bind(install_id)
+        .bind(subscription.expires_at)
+        .bind(subscription.will_renew)
+        .bind(subscription.acknowledged)
+        .bind(checked_at)
+        .bind(event_key("verify-linked", token))
+        .execute(&mut *tx)
+        .await
+        .map_err(database_error)?;
+        if let Some(old_token) = linked_token {
+            // The verify event persists the link even if we have never seen the predecessor.
+            let link_key = event_key("verify-linked", &old_token);
+            sqlx::query(
+                "INSERT INTO billing_events (event_key, kind, purchase_token)
+                 VALUES ($1, 'verify-linked', $2) ON CONFLICT (event_key) DO NOTHING",
+            )
+            .bind(&link_key)
+            .bind(token)
+            .execute(&mut *tx)
+            .await
+            .map_err(database_error)?;
+            sqlx::query(
+                "UPDATE play_subscriptions
+                 SET superseded_by = (SELECT purchase_token FROM billing_events WHERE event_key = $1),
+                     updated_at = now()
+                 WHERE token = $2 AND superseded_by IS NULL",
+            )
+            .bind(link_key)
+            .bind(old_token)
+            .execute(&mut *tx)
+            .await
+            .map_err(database_error)?;
+        }
+        let reported = sqlx::query(
+            "INSERT INTO billing_events (event_key, kind, purchase_token, install_id)
+             SELECT $1, 'verify', token, install_id
+             FROM play_subscriptions
+             WHERE token = $2 AND install_id = $3 AND superseded_by IS NULL AND expires_at > now()
+             ON CONFLICT (event_key) DO NOTHING",
+        )
+        .bind(event_key("verify", token))
+        .bind(token)
+        .bind(install_id)
+        .execute(&mut *tx)
+        .await
+        .map_err(database_error)?;
+        let current = installs::current_subscription(&mut *tx, install_id)
+            .await
+            .map_err(database_error)?;
+        tx.commit().await.map_err(database_error)?;
+        return Ok(Json(VerifyResponse {
+            vip: vip_from_subscription(current),
+            first_purchase: reported.rows_affected() == 1,
+        }));
+    }
+
+    let current = installs::current_subscription(&pool, install_id)
+        .await
+        .map_err(database_error)?;
+    Ok(Json(VerifyResponse {
+        vip: vip_from_subscription(current),
+        first_purchase: false,
+    }))
+}
+
+pub(crate) async fn refresh_subscription(
+    pool: &PgPool,
+    play: &PlayClient,
+    current: &CurrentSubscription,
+) -> Result<bool, AppError> {
+    let checked_at = OffsetDateTime::now_utc();
+    let Ok(purchase) = play.purchase(&current.token).await else {
+        return Ok(false);
+    };
+    let Ok(Some(subscription)) = purchase.subscription() else {
+        return Ok(false);
+    };
+    sqlx::query(
+        "UPDATE play_subscriptions SET product_id = $1, expires_at = $2, will_renew = $3,
+             acknowledged = acknowledged OR $4, last_verified_at = $5, updated_at = now()
+         WHERE token = $6 AND last_verified_at = $7 AND superseded_by IS NULL",
+    )
+    .bind(subscription.product_id)
+    .bind(subscription.expires_at)
+    .bind(subscription.will_renew)
+    .bind(subscription.acknowledged)
+    .bind(checked_at)
+    .bind(&current.token)
+    .bind(current.last_verified_at)
+    .execute(pool)
+    .await
+    .map_err(database_error)?;
+    Ok(true)
+}
+
+fn event_key(kind: &str, token: &str) -> String {
+    format!(
+        "{kind}:{}",
+        URL_SAFE_NO_PAD.encode(Sha256::digest(token.as_bytes()))
+    )
+}
+
+fn play_error(error: PlayError) -> AppError {
+    match error {
+        PlayError::InvalidPurchase => {
+            AppError::new(ErrorCode::PurchaseInvalid, "invalid Play purchase token")
+        }
+        PlayError::Unavailable => {
+            AppError::new(ErrorCode::UpstreamUnavailable, "Play billing unavailable")
+        }
+    }
 }

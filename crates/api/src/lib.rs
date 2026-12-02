@@ -37,7 +37,24 @@ pub fn app(config: &Config) -> anyhow::Result<Router> {
 
 /// Builds the server router and connects to Postgres when configured.
 pub async fn app_with_database(config: &Config) -> anyhow::Result<Router> {
-    let router = app(config)?;
+    let mut router = app(config)?;
+    match (
+        &config.google_play_package,
+        &config.google_play_service_account,
+    ) {
+        (Some(package), Some(account)) => {
+            let play = billing::play::PlayClient::new(
+                package.clone(),
+                account.key()?,
+                config.play_requery_ttl_secs,
+            )
+            .await?;
+            router = router.layer(Extension(play));
+        }
+        (Some(_), None) => anyhow::bail!("missing GOOGLE_PLAY_SERVICE_ACCOUNT_JSON"),
+        (None, Some(_)) => anyhow::bail!("missing GOOGLE_PLAY_PACKAGE"),
+        (None, None) => {}
+    }
     match (&config.database_url, &config.billing_ref_secret) {
         (Some(url), Some(secret)) => Ok(router
             .layer(Extension(db::connect(url).await?))

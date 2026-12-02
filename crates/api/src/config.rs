@@ -5,6 +5,9 @@
 //! | `GEONAMES_PATH`          | yes      | —         |
 //! | `DATABASE_URL`           | no       | — (secret, Postgres disabled when absent or blank) |
 //! | `BILLING_REF_SECRET`     | yes if `DATABASE_URL` | — (secret, HMAC key for `billingRef`, R-06) |
+//! | `GOOGLE_PLAY_PACKAGE` | no | — (required with Google Play service account) |
+//! | `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` | no | — (secret, required with Play package) |
+//! | `PLAY_REQUERY_TTL_SECS` | no | `21600` (6 hours, see decision #52) |
 //! | `WEATHER_PROVIDER`       | no       | `fixture` (`fixture` \| `owm`) |
 //! | `OWM_API_KEY`            | yes if `owm` | — (secret, never logged) |
 //! | `WEATHER_CACHE_TTL_SECS` | no       | `600`     |
@@ -95,6 +98,23 @@ pub enum WeatherProviderKind {
     Owm,
 }
 
+/// Google Play service account JSON. Its content must stay out of logs.
+#[derive(Clone)]
+pub struct PlayServiceAccount(String);
+
+impl std::fmt::Debug for PlayServiceAccount {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter.write_str("[redacted]")
+    }
+}
+
+impl PlayServiceAccount {
+    pub(crate) fn key(&self) -> anyhow::Result<yup_oauth2::ServiceAccountKey> {
+        serde_json::from_str(&self.0)
+            .map_err(|_| anyhow::anyhow!("invalid GOOGLE_PLAY_SERVICE_ACCOUNT_JSON"))
+    }
+}
+
 #[derive(Debug, Clone)]
 pub struct Config {
     pub bind_addr: SocketAddr,
@@ -108,6 +128,9 @@ pub struct Config {
     pub database_url: Option<DatabaseUrl>,
     /// Present whenever `database_url` is (checked in `from_lookup`).
     pub billing_ref_secret: Option<BillingRefSecret>,
+    pub google_play_package: Option<String>,
+    pub google_play_service_account: Option<PlayServiceAccount>,
+    pub play_requery_ttl_secs: u64,
 }
 
 #[derive(Debug, PartialEq, Eq, thiserror::Error)]
@@ -181,6 +204,19 @@ impl Config {
         let bind_ip = parse_or("BIND_ADDR", &lookup, DEFAULT_BIND_IP, "IP address")?;
         let port = parse_or("PORT", &lookup, DEFAULT_PORT, "port number 0-65535")?;
 
+        let google_play_package = lookup("GOOGLE_PLAY_PACKAGE")
+            .map(|value| value.trim().to_owned())
+            .filter(|value| !value.is_empty());
+        let google_play_service_account = lookup("GOOGLE_PLAY_SERVICE_ACCOUNT_JSON")
+            .filter(|value| !value.trim().is_empty())
+            .map(PlayServiceAccount);
+        let play_requery_ttl_secs = parse_or(
+            "PLAY_REQUERY_TTL_SECS",
+            &lookup,
+            21_600,
+            "non-negative integer (seconds)",
+        )?;
+
         Ok(Config {
             bind_addr: SocketAddr::new(bind_ip, port),
             cache_ttl: Duration::from_secs(cache_ttl_secs),
@@ -191,6 +227,9 @@ impl Config {
             geonames_path,
             database_url,
             billing_ref_secret,
+            google_play_package,
+            google_play_service_account,
+            play_requery_ttl_secs,
         })
     }
 }
