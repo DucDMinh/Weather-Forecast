@@ -25,6 +25,8 @@ use std::time::Duration;
 const DEFAULT_CACHE_TTL_SECS: u64 = 600;
 const DEFAULT_BIND_IP: IpAddr = IpAddr::V4(Ipv4Addr::UNSPECIFIED);
 const DEFAULT_PORT: u16 = 8080;
+/// Play is re-queried for a stored subscription at most once per this many seconds (decision #52).
+const DEFAULT_PLAY_REQUERY_TTL_SECS: u64 = 21_600;
 /// Max weather cache entries (cache keys are ~1.1 km cells x lang, so a coordinate sweep
 /// would otherwise grow memory without bound).
 pub const DEFAULT_WEATHER_CACHE_MAX_ENTRIES: NonZeroUsize = NonZeroUsize::new(5_000).unwrap();
@@ -198,12 +200,15 @@ impl Config {
         let google_play_service_account = lookup("GOOGLE_PLAY_SERVICE_ACCOUNT_JSON")
             .filter(|value| !value.trim().is_empty())
             .map(PlayServiceAccount);
-        let play_requery_ttl_secs = parse_or(
+        // Zero would re-query Play on every /v1/me, so the parser rejects it (m8).
+        let play_requery_ttl_secs = parse_or::<std::num::NonZeroU64>(
             "PLAY_REQUERY_TTL_SECS",
             &lookup,
-            21_600,
-            "non-negative integer (seconds)",
-        )?;
+            std::num::NonZeroU64::new(DEFAULT_PLAY_REQUERY_TTL_SECS)
+                .expect("default re-query TTL is positive"),
+            "positive integer (seconds)",
+        )?
+        .get();
 
         Ok(Config {
             bind_addr: SocketAddr::new(bind_ip, port),
@@ -292,6 +297,28 @@ mod tests {
         assert_eq!(config.cache_max_entries.get(), 10);
         assert_eq!(config.rate_limit_ip_per_min.get(), 120);
         assert_eq!(config.bind_addr, "127.0.0.1:3000".parse().unwrap());
+    }
+
+    #[test]
+    fn play_requery_ttl_defaults_to_six_hours_and_rejects_zero() {
+        let defaults = config_from(&[("GEONAMES_PATH", "/geo.txt"), ("OWM_API_KEY", FAKE_KEY)]);
+        assert_eq!(defaults.unwrap().play_requery_ttl_secs, 21_600);
+
+        // 0 would re-query Play on every /v1/me, so it must fail at startup.
+        let zero = config_from(&[
+            ("GEONAMES_PATH", "/geo.txt"),
+            ("OWM_API_KEY", FAKE_KEY),
+            ("PLAY_REQUERY_TTL_SECS", "0"),
+        ])
+        .unwrap_err();
+        assert_eq!(
+            zero,
+            ConfigError::Invalid {
+                var: "PLAY_REQUERY_TTL_SECS",
+                value: "0".to_owned(),
+                expected: "positive integer (seconds)",
+            }
+        );
     }
 
     #[test]

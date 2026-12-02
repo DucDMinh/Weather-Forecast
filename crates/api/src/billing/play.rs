@@ -1,9 +1,13 @@
 //! Google Play Developer API client. Errors never carry URLs, credentials or response bodies.
 
-use std::time::Duration;
+use std::collections::{HashMap, HashSet};
+use std::sync::{Arc, Mutex, PoisonError};
+use std::time::{Duration, Instant};
 
+use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
 use reqwest::{Client, StatusCode, Url};
 use serde::Deserialize;
+use sha2::{Digest, Sha256};
 use time::OffsetDateTime;
 use time::format_description::well_known::Rfc3339;
 use yup_oauth2::{
@@ -17,6 +21,11 @@ type PlayAuthenticator =
 const PLAY_API: &str = "https://androidpublisher.googleapis.com/androidpublisher/v3/";
 const PLAY_SCOPE: &str = "https://www.googleapis.com/auth/androidpublisher";
 const TIMEOUT: Duration = Duration::from_secs(8);
+/// After a failed or empty re-query, the same token is not sent to Play again for this long.
+pub(crate) const REQUERY_FAILURE_BACKOFF: Duration = Duration::from_secs(300);
+/// Cap on remembered failures. A full map stops recording new ones instead of growing; the
+/// tracked tokens are real subscription rows, so this bound is rarely reached.
+const REQUERY_TRACKED_MAX: usize = 4_096;
 
 #[derive(Clone)]
 pub struct PlayClient {
@@ -25,6 +34,39 @@ pub struct PlayClient {
     package: String,
     credentials: Option<PlayAuthenticator>,
     pub(crate) requery_ttl_secs: u64,
+    requery: Arc<Mutex<RequeryGate>>,
+}
+
+/// In-process state for `/v1/me` re-queries, keyed by a hash of the purchase token so raw tokens
+/// are never held as map keys. Lives in memory on purpose: no migration, and a restart only
+/// clears backoff.
+#[derive(Default)]
+struct RequeryGate {
+    failed_until: HashMap<String, Instant>,
+    in_flight: HashSet<String>,
+}
+
+/// Holds the single-flight slot for one token. Dropping it (including when the request future is
+/// cancelled by a timeout) frees the slot.
+pub(crate) struct RequeryTicket {
+    gate: Arc<Mutex<RequeryGate>>,
+    key: String,
+}
+
+impl Drop for RequeryTicket {
+    fn drop(&mut self) {
+        lock(&self.gate).in_flight.remove(&self.key);
+    }
+}
+
+fn lock(gate: &Mutex<RequeryGate>) -> std::sync::MutexGuard<'_, RequeryGate> {
+    // The gate holds plain collections; a panicked holder cannot leave them inconsistent enough
+    // to matter, so keep serving instead of failing every later request.
+    gate.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+fn token_key(token: &str) -> String {
+    URL_SAFE_NO_PAD.encode(Sha256::digest(token.as_bytes()))
 }
 
 #[derive(Debug)]
@@ -173,6 +215,7 @@ impl PlayClient {
             package,
             credentials: Some(credentials),
             requery_ttl_secs,
+            requery: Arc::default(),
         })
     }
 
@@ -184,7 +227,51 @@ impl PlayClient {
             package: "app.liveweather.android".to_owned(),
             credentials: None,
             requery_ttl_secs,
+            requery: Arc::default(),
         }
+    }
+
+    /// Starts a re-query for `token` unless the token is in failure backoff or another re-query
+    /// for it is already in flight. `None` means the caller must answer from the DB.
+    pub(crate) fn begin_requery(&self, token: &str, now: Instant) -> Option<RequeryTicket> {
+        let key = token_key(token);
+        let mut gate = lock(&self.requery);
+        if gate
+            .failed_until
+            .get(&key)
+            .is_some_and(|until| now < *until)
+        {
+            return None;
+        }
+        if !gate.in_flight.insert(key.clone()) {
+            return None;
+        }
+        Some(RequeryTicket {
+            gate: Arc::clone(&self.requery),
+            key,
+        })
+    }
+
+    /// Starts the backoff window for `token` after a failed, timed-out or empty re-query.
+    pub(crate) fn note_requery_failure(&self, token: &str, now: Instant) {
+        let key = token_key(token);
+        let mut gate = lock(&self.requery);
+        gate.failed_until.retain(|_, until| now < *until);
+        let has_room = gate.failed_until.len() < REQUERY_TRACKED_MAX;
+        if has_room || gate.failed_until.contains_key(&key) {
+            gate.failed_until.insert(key, now + REQUERY_FAILURE_BACKOFF);
+        }
+    }
+
+    #[cfg(test)]
+    fn tracked_failures(&self) -> usize {
+        lock(&self.requery).failed_until.len()
+    }
+
+    /// Test seam: lets a test make the next re-query go to Play again without waiting 300 s.
+    #[cfg(test)]
+    pub(crate) fn forget_requery_backoff(&self) {
+        lock(&self.requery).failed_until.clear();
     }
 
     async fn access_token(&self) -> Result<String, PlayError> {
@@ -270,5 +357,60 @@ impl PlayClient {
             return Ok(());
         }
         Err(PlayError::Unavailable)
+    }
+}
+
+#[cfg(test)]
+mod requery_gate_tests {
+    use super::*;
+
+    fn client() -> PlayClient {
+        PlayClient::mock(Url::parse("http://127.0.0.1:1/").unwrap(), 21_600)
+    }
+
+    #[test]
+    fn failed_requery_is_blocked_until_the_backoff_window_ends() {
+        let play = client();
+        let failed_at = Instant::now();
+        play.note_requery_failure("tok", failed_at);
+
+        assert!(play.begin_requery("tok", failed_at).is_none());
+        assert!(
+            play.begin_requery("tok", failed_at + Duration::from_secs(299))
+                .is_none()
+        );
+        assert!(
+            play.begin_requery("tok", failed_at + REQUERY_FAILURE_BACKOFF)
+                .is_some()
+        );
+        assert!(play.begin_requery("other", failed_at).is_some());
+    }
+
+    #[test]
+    fn only_one_requery_per_token_is_in_flight_and_the_guard_releases_on_drop() {
+        let play = client();
+        let now = Instant::now();
+        let ticket = play
+            .begin_requery("tok", now)
+            .expect("first re-query starts");
+
+        assert!(play.begin_requery("tok", now).is_none());
+        assert!(play.begin_requery("other", now).is_some());
+        drop(ticket);
+        assert!(play.begin_requery("tok", now).is_some());
+    }
+
+    #[test]
+    fn failure_map_is_capped_and_sweeps_expired_entries() {
+        let play = client();
+        let now = Instant::now();
+        for n in 0..REQUERY_TRACKED_MAX + 10 {
+            play.note_requery_failure(&format!("tok-{n}"), now);
+        }
+        assert_eq!(play.tracked_failures(), REQUERY_TRACKED_MAX);
+
+        // Entries whose window has ended are dropped on the next failure.
+        play.note_requery_failure("fresh", now + REQUERY_FAILURE_BACKOFF);
+        assert_eq!(play.tracked_failures(), 1);
     }
 }
