@@ -38,17 +38,19 @@ pnpm dev:app        # chỉ Expo Go LAN
 pnpm dev:client     # backend + Expo dev build (expo start --dev-client)
 ```
 
-Script (`scripts/dev.mjs`) chỉ dùng module có sẵn của Node, không cài thêm package. Backend có mặc định `GEONAMES_PATH=crates/api/data/cities15000.txt`, `WEATHER_PROVIDER=fixture`, `PORT=8080`; biến đã có sẵn trong shell được ưu tiên:
+Script (`scripts/dev.mjs`) chỉ dùng module có sẵn của Node, không cài thêm package. Backend cần `OWM_API_KEY` (bắt buộc, thời tiết thật từ OpenWeatherMap). `pnpm dev` / `pnpm dev:api` tự đọc `OWM_API_KEY` từ `.env.local` ở root repo (git-ignored, không commit, script không in giá trị); biến đã có sẵn trong shell được ưu tiên. Thiếu key ở cả hai nơi → script báo lỗi rõ và thoát, không chạy cargo. Backend có mặc định `GEONAMES_PATH=crates/api/data/cities15000.txt`, `PORT=8080`. `WEATHER_PROVIDER` tuỳ chọn, chỉ nhận `owm`; chế độ fixture không còn chạy được (fixture chỉ là test double cho test/CI):
 
 ```powershell
-# PowerShell
-$env:WEATHER_PROVIDER='owm'; $env:OWM_API_KEY='...'; pnpm dev
+# PowerShell (tuỳ chọn, thay cho .env.local)
+$env:OWM_API_KEY='<OWM_API_KEY>'; pnpm dev
 ```
 
 ```sh
-# Bash (Git Bash)
-WEATHER_PROVIDER=owm OWM_API_KEY=... pnpm dev
+# Bash (Git Bash, tuỳ chọn, thay cho .env.local)
+OWM_API_KEY=<OWM_API_KEY> pnpm dev
 ```
+
+`.env.local` ở root (một dòng là đủ): `OWM_API_KEY=<OWM_API_KEY>`. Giá trị đứng một mình trên dòng (không ghi `# ghi chú` cùng dòng); lưu UTF-8 (PowerShell 5.1 `echo … > .env.local` ghi UTF-16 → script báo thiếu key; dùng editor hoặc `Set-Content -Encoding utf8`). `pnpm dev` xử lý được BOM/CRLF; nạp thủ công bằng `set -a; . ./.env.local` thì cần UTF-8 không BOM và xuống dòng LF.
 
 - Thiếu file GeoNames → script in lệnh tải `sh crates/api/scripts/fetch-geonames.sh` rồi thoát, không chạy cargo. Thiếu `apps/mobile/node_modules` → chạy `pnpm --dir apps/mobile install`.
 - Cổng backend đang bận (thường do `weather-api` cũ) → script báo lỗi kèm cách tìm và tắt process đó, rồi thoát.
@@ -63,17 +65,17 @@ Các lệnh chạy thủ công từng bước bên dưới vẫn dùng được.
 # 1. Tải dữ liệu thành phố GeoNames (cities15000, CC-BY 4.0) → crates/api/data/ (git-ignored)
 sh crates/api/scripts/fetch-geonames.sh
 
-# 2. Chạy với provider fixture (dữ liệu mẫu, không cần key OWM)
-GEONAMES_PATH=crates/api/data/cities15000.txt WEATHER_PROVIDER=fixture PORT=8080 \
+# 2. Chạy thật (cần OWM_API_KEY; đặt trong shell, hoặc dùng `pnpm dev:api` để tự đọc .env.local)
+GEONAMES_PATH=crates/api/data/cities15000.txt OWM_API_KEY=<OWM_API_KEY> PORT=8080 \
   cargo run -p weather-api
 
 # 3. Thử
 curl "http://localhost:8080/v1/weather?lat=21.03&lon=105.85&lang=vi" -H "X-Install-Id: dev"
 ```
 
-Biến môi trường chính: `GEONAMES_PATH` (bắt buộc), `WEATHER_PROVIDER` (`fixture` | `owm`, mặc định `fixture`), `BIND_ADDR` (mặc định `0.0.0.0`), `PORT` (mặc định `8080`), `WEATHER_CACHE_TTL_SECS`, `OWM_API_KEY` (khi `owm`, từ Layer 5). Danh sách đầy đủ: `SPECIFICATIONS.md` R-70.
+Biến môi trường chính: `GEONAMES_PATH` (bắt buộc), `OWM_API_KEY` (bắt buộc; thiếu → server không khởi động với lỗi `missing required env var OWM_API_KEY`), `WEATHER_PROVIDER` (tuỳ chọn, chỉ nhận `owm`; giá trị khác → lỗi khởi động), `BIND_ADDR` (mặc định `0.0.0.0`), `PORT` (mặc định `8080`), `WEATHER_CACHE_TTL_SECS`. Danh sách đầy đủ: `SPECIFICATIONS.md` R-70.
 
-Docker: `crates/api/Dockerfile` (build từ root repo).
+Docker: `crates/api/Dockerfile` (build từ root repo). Image không chứa key: khi `docker run` phải truyền `OWM_API_KEY` (xem `crates/api/README.md`), thiếu thì container dừng với lỗi rõ. Khi dựng staging/prod, đưa `OWM_API_KEY` vào secret của nơi deploy.
 
 ## Mobile (`apps/mobile`)
 
