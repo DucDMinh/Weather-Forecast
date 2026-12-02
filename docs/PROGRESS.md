@@ -3,7 +3,7 @@
 > **File tự sinh — đừng sửa tay.** Nguồn: `.context/progress.json` (sự thật về trạng thái) + `tasks/weather-app/` + `docs/diagrams/layer-plan.md`.
 > Sinh lại: `node scripts/gen-progress.mjs`. Quy ước cập nhật tiến độ: xem `README.md` § Tiến độ.
 
-- **Task xong:** 58/78
+- **Task xong:** 59/78
 - **Layer đang mở:** 8 / 14 (layer 0–14)
 - Mỗi layer kết thúc bằng checkpoint duyệt; layer N+1 chỉ bắt đầu khi layer N xong + được duyệt.
 
@@ -19,7 +19,7 @@
 | 5 |  | ✅ xong |
 | 6 |  | ✅ xong |
 | 7 |  | ✅ xong |
-| 8 |  | 🔄 4/5 ← đang mở |
+| 8 |  | ✅ xong ← đang mở |
 | 9 |  | ⏳ chưa làm |
 | 10 |  | ⏳ chưa làm |
 | 11 |  | ⏳ chưa làm |
@@ -121,13 +121,13 @@
 | [layer-7/task-02](../tasks/weather-app/layer-7-task-02.md) | VIP store (cache local `/v1/me`, trạng thái unknown) + client `/v1/me` | ✅ | STRICT PASS (round 2) | 2026-12-01 |
 | [layer-7/task-03](../tasks/weather-app/layer-7-task-03.md) | Nền tảng native: package ID thật, MAX, Adjust, Firebase (Analytics, Crashlytics, Messaging), In-App Review, Play Billing lib, notifications lib | ✅ | STRICT PASS (round 1) | 2026-12-01 |
 
-## Layer 8 — 🔄 4/5
+## Layer 8 — ✅ xong
 
 | Task | Nội dung | Trạng thái | Review | Ngày |
 |---|---|---|---|---|
 | [layer-8/task-01](../tasks/weather-app/layer-8-task-01.md) | Play Developer API client + `POST /v1/billing/verify` (idempotent) | ✅ | PASS (round 2) | 2026-12-02 |
 | [layer-8/task-02](../tasks/weather-app/layer-8-task-02.md) | App billing: SDK wrapper (file DUY NHẤT import SDK billing) — connect + products | ✅ | PASS (round 1) | 2026-12-02 |
-| [layer-8/task-03](../tasks/weather-app/layer-8-task-03.md) | ads-service (file DUY NHẤT import MAX) + consent UMP + Adjust sau consent | ⏳ |  |  |
+| [layer-8/task-03](../tasks/weather-app/layer-8-task-03.md) | ads-service (file DUY NHẤT import MAX) + consent UMP + Adjust sau consent | ✅ | PASS (round 1) | 2026-12-02 |
 | [layer-8/task-04](../tasks/weather-app/layer-8-task-04.md) | Analytics wrapper: Firebase events + Adjust events/revenue + Crashlytics | ✅ | PASS (round 1) | 2026-12-02 |
 | [layer-8/task-05](../tasks/weather-app/layer-8-task-05.md) | Menu ngăn kéo: Đánh giá (In-App Review) + Chia sẻ (share sheet) | ✅ | PASS (round 1) | 2026-12-02 |
 

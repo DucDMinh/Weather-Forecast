@@ -53,12 +53,15 @@ const config: ExpoConfig = {
     ],
     'expo-notifications',
     ['./plugins/with-admob-app-id', { appId: ADMOB_APP_ID }],
+    './plugins/with-max-mediation',
     ...firebasePlugins,
   ],
   extra: {
     apiUrl: process.env.EXPO_PUBLIC_API_URL ?? '',
     // Build-time only (not EXPO_PUBLIC_*): read by src/config/env.ts via expo-constants. Blank = no ads.
     applovinSdkKey: process.env.APPLOVIN_SDK_KEY ?? '',
+    applovinPrivacyPolicyUrl: process.env.MAX_PRIVACY_POLICY_URL ?? '',
+    applovinTermsOfServiceUrl: process.env.MAX_TERMS_OF_SERVICE_URL ?? '',
   },
 };
 
