@@ -17,7 +17,7 @@ build (initial)
 R-50 (connect/products), R-60 (step 2 chuẩn bị)
 
 ## OQ Gate
-**OQ#8** (token đã gắn install khác) + **OQ#9** (RTDN hay re-query) + OQ#5 (product/offer trên Play Console)
+**Đã chốt** OQ#8/#9 (decision #52) và cách tích hợp OQ#5 (decision #56). Product ID lấy từ env; giá và trial lấy từ Play.
 
 ## Description
 SDK Play Billing (`react-native-iap` 17.6.1) đã cài ở L7-B1, KHÔNG sửa `package.json`/lockfile (decision #54); `billing/billingSdk.ts` là file duy nhất import SDK: connect, lấy products (weekly/yearly/monthly theo env; monthly bỏ khi env trống), purchases đang giữ.
