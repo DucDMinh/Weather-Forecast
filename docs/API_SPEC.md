@@ -530,7 +530,21 @@ Chọn subscription: bản ghi `play_subscriptions` của install có `supersede
 
 Nguồn: `crates/api/src/me.rs`, `crates/api/src/installs.rs`, migration `crates/api/migrations/0002_billing.sql`. Test: `crates/api/tests/me_api.rs`, `crates/api/tests/installs_repo.rs` (DB cases cần `TEST_DATABASE_URL`).
 
-Phần gọi Play Developer API để re-query trạng thái (OQ#9) thuộc layer-8-task-01 — `/v1/me` hiện chỉ đọc subscription và ghi upsert `installs`, không gọi Play.
+Khi đã cấu hình Google Play, subscription hết hạn hoặc quá `PLAY_REQUERY_TTL_SECS` kể từ lần xác minh gần nhất được truy vấn lại (mặc định 21600 giây). Nếu Play lỗi hoặc timeout, trả dữ liệu hiện có trong DB.
+
+## 4B. `POST /v1/billing/verify` **[spec R-07, R-10; decision #52]**
+
+Gửi header `X-Install-Id` (UUID) và JSON `{"purchaseToken":"<Play purchase token>"}`. Backend xác minh qua `purchases.subscriptionsv2.get` rồi acknowledge nếu giao dịch đang cấp quyền VIP và cần acknowledge. Token đã gắn với một lượt cài được chuyển sang lượt cài đang xác minh. Nếu Play trả về token bị thay thế, backend loại token cũ khỏi phép tính VIP, kể cả khi token đó được gửi lên sau.
+
+Response 200 gồm `vip` theo §4A và `firstPurchase` (boolean). `firstPurchase` chỉ là `true` một lần trên mỗi token cấp quyền VIP. Giao dịch đang chờ thanh toán chưa cấp VIP và chưa được acknowledge.
+
+| HTTP | Code | Điều kiện |
+|---|---|---|
+| 400 | `invalid_params` | Header cài đặt sai hoặc JSON không đúng schema |
+| 400 | `purchase_invalid` | Token rỗng, sai định dạng hoặc bị Play từ chối |
+| 503 | `upstream_unavailable` | Chưa cấu hình Play/DB, hoặc Play/DB đang lỗi |
+
+Cấu hình backend qua `GOOGLE_PLAY_PACKAGE` và `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON`. Giữ token và thông tin service account ngoài log.
 
 ## 5. Endpoint chưa triển khai (Phase 4/5)
 
@@ -538,8 +552,6 @@ Chỉ ghi điều spec đã nói; task tương ứng sẽ bổ sung schema đầ
 
 | Endpoint | Spec | Task bổ sung |
 |---|---|---|
-| `GET /v1/me` | Đã triển khai — xem §4A | layer-7-task-01 (done) |
-| `POST /v1/billing/verify` | Verify purchase Play trước acknowledge, trả VIP + `firstPurchase`; token sai → 400 `purchase_invalid` (R-07) | Phase 4 (decision #52) |
 | `PUT /v1/push`, `DELETE /v1/push` | Đăng ký/huỷ: FCM token, toạ độ làm tròn, timezone, lang, loại bật, giờ tóm tắt (R-08) | layer-12-task-01 |
 
 ---

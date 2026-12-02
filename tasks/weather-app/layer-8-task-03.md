@@ -17,7 +17,7 @@ build (initial)
 R-40, R-47
 
 ## OQ Gate
-**OQ#1**
+**OQ#1 đã chốt** (decision #53). Checkpoint cold-start đang hoãn tới khi có máy Android thật (decision #56).
 
 ## Description
 `ads-config` (ID theo env, test device), `ads-service` (init MAX + terms-and-privacy/UMP flow, GDPR/unknown → tắt chia sẻ bên thứ ba + `eea=1`, start Adjust theo kết quả consent, preload interstitial, listener toàn cục đăng ký 1 lần), `ad-events` (event bus), `ads-store` (cờ full-screen tính lại từ mọi ad đang mở; coi ad đã đóng 1 s sau khi app active lại).
