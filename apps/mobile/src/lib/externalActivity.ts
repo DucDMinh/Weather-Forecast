@@ -1,6 +1,6 @@
 import { AppState, type AppStateStatus } from 'react-native';
 
-export type ExternalActivityKind = 'rating' | 'share' | 'in-app-review' | 'permission' | 'legal';
+export type ExternalActivityKind = 'rating' | 'share' | 'in-app-review' | 'permission' | 'legal' | 'ad-click';
 
 const RETURN_WINDOW_MS = 1_000;
 const activeCalls = new Set<symbol>();
