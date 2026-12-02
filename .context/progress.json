@@ -706,6 +706,13 @@
       "scopeVersion": 4,
       "update": "spec/updates/2026-12-01-l7a-oq8-oq9.md"
     },
-    "status": "done (gate dev build hoãn — decision #55)"
+    "status": "done (gate dev build hoãn — decision #55)",
+    "gateG1": {
+      "status": "achieved",
+      "date": "2026-12-02",
+      "device": "Samsung SM-A515F, Android 13",
+      "decision": "decision #59",
+      "scope": "native libs L7 cold-start OK trên RN 0.88; chưa kiểm ads/UMP/mediation/billing runtime (cần dev build mới bằng code hiện tại)"
+    }
   }
 }
