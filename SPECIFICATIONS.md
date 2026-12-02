@@ -1,6 +1,6 @@
 ---
-spec_version: 1.3.1
-updated_at: 2026-12-01
+spec_version: 1.4.0
+updated_at: 2026-12-02
 source: docs/specs/2026-11-28-weather-app-design.md (Approved 2026-11-28 · Amendment 2026-11-29 approved)
 status: greenfield — chưa có code app
 ---
@@ -250,11 +250,11 @@ Bật thông báo → xin quyền → lấy FCM token → `PUT /v1/push` (toạ 
 ## 7. Non-functional
 
 ### R-70 Bảo mật key & dữ liệu
-- Key OWM chỉ ở backend (`OWM_API_KEY`), **không** nằm trong APK.
+- Key OWM chỉ ở backend (`OWM_API_KEY`), **không** nằm trong APK. `OWM_API_KEY` **bắt buộc** khi chạy backend (không còn chế độ demo/fixture khi chạy thật); thiếu → server không khởi động, lỗi nêu tên biến. Bộ fixture OWM chỉ là test double cho test/CI.
 - Secret chỉ qua env / secret nơi deploy; `apps/mobile/.env.local`, `google-services.json`, `docs/MONETIZATION_PLAYBOOK.md` git-ignored.
 - Privacy Policy phải nêu FCM token + toạ độ làm tròn lưu server.
 - Env app: `APPLOVIN_SDK_KEY`, `EXPO_PUBLIC_MAX_ANDROID_BANNER_ID`, `EXPO_PUBLIC_MAX_ANDROID_INTERSTITIAL_ID`, `EXPO_PUBLIC_MAX_TEST_DEVICE_IDS`, `EXPO_PUBLIC_ADJUST_APP_TOKEN`, `EXPO_PUBLIC_ADJUST_PURCHASE_EVENT_TOKEN`, `EXPO_PUBLIC_ADJUST_ENVIRONMENT`, `EXPO_PUBLIC_SUB_WEEKLY_ID`, `EXPO_PUBLIC_SUB_YEARLY_ID`, `EXPO_PUBLIC_SUB_MONTHLY_ID`, `EXPO_PUBLIC_API_URL` (AdMob App ID qua config plugin).
-- Env backend: `DATABASE_URL`, `OWM_API_KEY`, `BILLING_REF_SECRET`, `GOOGLE_PLAY_PACKAGE`, `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON`, `FCM_PROJECT_ID`, `FCM_SERVICE_ACCOUNT_JSON`, `WEATHER_CACHE_TTL_SECS`, `GEONAMES_PATH` (bắt buộc — đường dẫn file GeoNames `cities15000`), `WEATHER_PROVIDER` (`fixture`|`owm`, mặc định `fixture`), `BIND_ADDR` (mặc định `0.0.0.0`), `PORT` (mặc định `8080`), `RATE_LIMIT_IP_PER_MIN` (mặc định `300`, > 0 — R-04), `WEATHER_CACHE_MAX_ENTRIES` (mặc định `5000`, > 0 — R-03).
+- Env backend: `DATABASE_URL`, `OWM_API_KEY`, `BILLING_REF_SECRET`, `GOOGLE_PLAY_PACKAGE`, `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON`, `FCM_PROJECT_ID`, `FCM_SERVICE_ACCOUNT_JSON`, `WEATHER_CACHE_TTL_SECS`, `GEONAMES_PATH` (bắt buộc — đường dẫn file GeoNames `cities15000`), `WEATHER_PROVIDER` (tuỳ chọn; chỉ chấp nhận `owm` — mặc định `owm`; giá trị khác, kể cả `fixture`, → lỗi khởi động; backend luôn lấy thời tiết thật, decision #57), `BIND_ADDR` (mặc định `0.0.0.0`), `PORT` (mặc định `8080`), `RATE_LIMIT_IP_PER_MIN` (mặc định `300`, > 0 — R-04), `WEATHER_CACHE_MAX_ENTRIES` (mặc định `5000`, > 0 — R-03).
 Nguồn: design §Approach, §Env vars.
 
 ### R-71 Chất lượng & CI
@@ -276,4 +276,4 @@ Checklist playbook §11.11; AAB ký upload key; bundle đúng package ID; không
 | 6. Release | R-70, R-72 |
 
 ## 9. Open questions `[cần xác nhận]`
-1. ~~Tên app + Android package~~ — **đã chốt 2026-12-01: "Live Weather, Rain & AQI", `app.liveweather.android`** (decision #53); còn chờ app Firebase cho package này (`google-services.json`). 2. Nơi deploy backend — bước DevOps. 3. Đăng ký OWM One Call 3.0 + quota Air Pollution — **chặn Phase 2**. 4. Bản địa hoá tên thành phố. 5. ~~Cách lấy product ID, giá và trial~~ — **đã chốt 2026-12-02** (decision #56). Product ID lấy từ env; giá và trial do Play Console cấu hình. 6. Copy GDPR, URL Privacy Policy / Terms. 7. Điều kiện cảnh báo mưa 1–2h + nội dung tóm tắt hàng ngày (R-09) — trước Phase 5. 8. ~~Xử lý token Play đã gắn install khác~~ — **đã chốt 2026-12-01: chuyển sang install mới** (decision #52). 9. ~~RTDN hay re-query~~ — **đã chốt 2026-12-01: re-query Play API** (decision #52).
+1. ~~Tên app + Android package~~ — **đã chốt 2026-12-01: "Live Weather, Rain & AQI", `app.liveweather.android`** (decision #53); còn chờ app Firebase cho package này (`google-services.json`). 2. Nơi deploy backend — bước DevOps. 3. Đăng ký OWM One Call 3.0 + quota Air Pollution — **chặn Phase 2**. 4. Bản địa hoá tên thành phố. 5. ~~Cách lấy product ID, giá và trial~~ — **đã chốt 2026-12-02** (decision #57). Product ID lấy từ env; giá và trial do Play Console cấu hình. 6. Copy GDPR, URL Privacy Policy / Terms. 7. Điều kiện cảnh báo mưa 1–2h + nội dung tóm tắt hàng ngày (R-09) — trước Phase 5. 8. ~~Xử lý token Play đã gắn install khác~~ — **đã chốt 2026-12-01: chuyển sang install mới** (decision #52). 9. ~~RTDN hay re-query~~ — **đã chốt 2026-12-01: re-query Play API** (decision #52).

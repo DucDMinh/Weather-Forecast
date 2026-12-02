@@ -1,88 +1,117 @@
 {
-  "specVersion": "1.3.1",
-  "scopeVersion": 5,
-  "generatedAt": "2026-12-01T22:58:00+07:00",
-  "trigger": "initial-build",
-  "workItem": "start/weather-app",
-  "note": "Initial build đang tiếp tục — Layer 7 lane B (layer-7-task-03 nền tảng native: package/tên app, cài SDK MAX/Adjust/RNFB/iap/notifications/store-review, Firebase gate theo google-services.json, plugin AdMob App ID, .env.example + src/config/env.ts). Spec delta giữa build: §0 + §9 mục 1 chốt OQ#1 (tên \"Live Weather, Rain & AQI\", nhãn launcher \"Live Weather\", package app.liveweather.android) — decision #53; wiring native L8/L9 qua plugin cục bộ — decision #54 (.context/decisions.md); delta spec/updates/2026-12-01-l7b-oq1-native.md. Không đổi R-xx (PATCH). Thay scope v4 (layer-7 lane A — delta spec/updates/2026-12-01-l7a-oq8-oq9.md); test lane A đã bàn giao ở v4, không liệt kê lại. Task: tasks/weather-app/layer-7-task-03.md. Review: .context/review-reports/build-weather-app-layer-7-task-03-round-1-review.md (STRICT PASS).",
+  "specVersion": "1.4.0",
+  "scopeVersion": 6,
+  "generatedAt": "2026-12-02T09:55:00+07:00",
+  "trigger": "feature-update",
+  "workItem": "feature/backend-real-weather-only",
+  "note": "CR-009 (MODIFY, post-build) — từ bug Cầu Giấy hiện 0°: backend mặc định WEATHER_PROVIDER=fixture trả kịch bản mẫu theo hash toạ độ (onecall_overcast.json, temp -0.5 cho 21.0286,105.7836) nên app hiện 0°. Quyết định #56 (thay Decision 1, .context/decisions.md): backend luôn lấy thời tiết thật (OWM); OWM_API_KEY bắt buộc; WEATHER_PROVIDER chỉ chấp nhận owm; FixtureProvider chỉ còn là test double. Delta spec: spec/updates/2026-12-02-backend-real-weather-only.md (spec 1.3.1 → 1.4.0, MINOR, sửa R-70 Env backend + bảo mật key OWM). Thay hoàn toàn scope v5 (initial-build, layer-7 lane B); lịch sử v5 nằm ở git + spec/updates. Contract /v1/weather (R-02) KHÔNG đổi. Review STRICT: T01 (tasks/feature-backend-real-weather-only/phase-1-task-01.md) round 1 PASS (.context/review-reports/feature-backend-real-weather-only-phase-1-task-01-round-1-review.md); T02 (phase-1-task-02.md) round 1 FAIL → round 2 PASS (…-task-02-round-2-review.md). Residual: (1) kiểm OWM thật cho 21.0286,105.7836 (phải ra nhiệt độ thật, không còn -0.5) CHƯA chạy — cần session chính/user với OWM_API_KEY thật; (2) test cần Postgres (TEST_DATABASE_URL) không chạy local — các test DB-backed return sớm; (3) PowerShell chưa chạy trực tiếp (dev.mjs kiểm bằng node/Git Bash).",
   "specRefs": [
     "R-70"
   ],
-  "specRefsChanged": [],
+  "specRefsChanged": [
+    "R-70"
+  ],
   "specSections": [
-    "§0 (tên app + Android package)",
-    "§9 mục 1 (OQ#1 đã chốt)"
+    "§7 R-70 Bảo mật key & dữ liệu (dòng \"Key OWM chỉ ở backend\" + dòng \"Env backend\")",
+    "§1 R-02 / R-03 / R-04 / R-30 (không đổi — chỉ ảnh hưởng nguồn dữ liệu và regression)"
   ],
   "changed": {
     "files": [
       "SPECIFICATIONS.md",
       ".context/decisions.md",
-      "tasks/weather-app/layer-7-task-03.md",
-      "tasks/weather-app/layer-8-task-03.md",
-      "apps/mobile/app.config.ts",
-      "apps/mobile/plugins/with-admob-app-id.js",
-      "apps/mobile/package.json",
-      "apps/mobile/pnpm-lock.yaml",
-      "apps/mobile/tsconfig.json",
-      "apps/mobile/.env.example",
-      "apps/mobile/src/config/env.ts",
-      "apps/mobile/src/config/env.test.ts"
+      "spec/CHANGELOG.md",
+      "spec/updates/2026-12-02-backend-real-weather-only.md",
+      "spec/changes/BACKLOG.md",
+      "spec/changes/2026-12-02-backend-real-weather-only.md",
+      "spec/test-scope/current.json",
+      "tasks/feature-backend-real-weather-only/phase-1-task-01.md",
+      "tasks/feature-backend-real-weather-only/phase-1-task-02.md",
+      "crates/api/src/config.rs",
+      "crates/api/src/lib.rs",
+      "crates/api/src/weather/cache.rs",
+      "crates/api/src/weather/mod.rs",
+      "crates/api/src/weather/provider.rs",
+      "crates/api/tests/db_migrate.rs",
+      "crates/api/tests/geo_api.rs",
+      "crates/api/tests/healthz.rs",
+      "crates/api/tests/me_api.rs",
+      "crates/api/tests/weather_api.rs",
+      "crates/api/tests/weather_normalize.rs",
+      "crates/api/tests/weather_ratelimit.rs",
+      "crates/api/Dockerfile",
+      ".github/workflows/ci.yml",
+      "scripts/dev.mjs",
+      "README.md",
+      "docs/DEMO.md",
+      "crates/api/README.md",
+      "apps/mobile/README.md"
     ],
     "modules": [
-      "mobile.appConfig",
-      "mobile.plugins.admobAppId",
-      "mobile.config.env",
-      "mobile.dependencies"
+      "api.config",
+      "api.weather.provider",
+      "api.weather.mod",
+      "api.weather.cache",
+      "api.lib (seam test router_with_provider / app_with_weather_provider)",
+      "api.tests",
+      "api.docker",
+      "ci.api",
+      "tooling.devScript",
+      "docs.runbook"
     ]
   },
   "impact": {
     "direct": [
-      "mobile.appConfig (§0, decision #53): android.package = app.liveweather.android; name (nhãn launcher) = \"Live Weather\"; slug không đổi; tên Play Store \"Live Weather, Rain & AQI\" chỉ là metadata store, không nằm trong code",
-      "mobile.appConfig Firebase gate (R-70, chuẩn bị R-46): có apps/mobile/google-services.json → khai android.googleServicesFile + plugin @react-native-firebase/app|analytics|crashlytics|messaging; không có file → không khai cả hai, expo prebuild vẫn chạy, app không init Firebase",
-      "mobile.plugins.admobAppId (R-70 \"AdMob App ID qua config plugin\", chuẩn bị R-40): prebuild ghi meta-data com.google.android.gms.ads.APPLICATION_ID vào <application> của AndroidManifest",
-      "mobile.appConfig plugins/extra: thêm plugin expo-notifications; extra.applovinSdkKey lấy từ APPLOVIN_SDK_KEY lúc build (không phải EXPO_PUBLIC_*), rỗng khi không đặt",
-      "mobile.config.env (R-70): đọc typed EXPO_PUBLIC_API_URL, EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID, EXPO_PUBLIC_MAX_ANDROID_{BANNER,INTERSTITIAL,REWARDED,NATIVE,MREC,APP_OPEN}_ID, EXPO_PUBLIC_MAX_TEST_DEVICE_IDS (phân tách dấu phẩy, bỏ phần tử rỗng), EXPO_PUBLIC_ADJUST_{APP_TOKEN,PURCHASE_EVENT_TOKEN,ENVIRONMENT} (production|sandbox), EXPO_PUBLIC_SUB_{WEEKLY,YEARLY,MONTHLY}_ID; thiếu/rỗng/chỉ khoảng trắng → undefined (tắt tính năng), không crash; giá trị được trim; APPLOVIN_SDK_KEY đọc qua expo-constants extra",
-      "mobile.dependencies: package.json/lockfile có react-native-applovin-max 9.6.0, react-native-adjust 5.8.2, @react-native-firebase/{app,analytics,crashlytics,messaging} 27.2.0, react-native-iap 17.6.1 + react-native-nitro-modules 0.36.5 (lockfile), expo-notifications ~58.1.10, expo-store-review ~58.0.3, dev @types/node; .env.example chỉ có tên biến, không giá trị thật"
+      "R-70 / api.config: OWM_API_KEY bắt buộc — thiếu, rỗng hoặc chỉ khoảng trắng → backend KHÔNG khởi động, lỗi `missing required env var OWM_API_KEY` (ConfigError::Missing), không panic; thông báo lỗi và Debug không lộ giá trị key",
+      "R-70 / api.config: WEATHER_PROVIDER tuỳ chọn, chỉ chấp nhận `owm` (mặc định khi không set); `fixture`, chuỗi rỗng/khoảng trắng hoặc giá trị lạ → lỗi khởi động ConfigError::Invalid (expected owm), nêu đúng tên biến",
+      "api.weather.provider: không còn đường chọn FixtureProvider khi chạy binary (đã bỏ WeatherProviderKind, Config.weather_provider, nhánh Fixture của provider_from_env); FixtureProvider + crates/api/fixtures/owm/* chỉ còn là test double dùng trực tiếp trong integration test (vẫn pub)",
+      "api.docker: crates/api/Dockerfile không còn `WEATHER_PROVIDER=fixture`; OWM_API_KEY truyền lúc docker run (-e passthrough hoặc --env-file), không bake vào image",
+      "tooling.devScript: `pnpm dev` / `pnpm dev:api` tự nạp OWM_API_KEY từ <root>/.env.local khi biến chưa có trong shell (biến trong shell thắng; chuỗi chỉ khoảng trắng coi như chưa set; chỉ lấy đúng OWM_API_KEY); thiếu key ở cả hai nơi → báo lỗi tiếng Việt rõ, exit ≠ 0, không spawn cargo; không in giá trị key ở mọi nhánh; `pnpm dev:app` (chỉ Expo) KHÔNG đòi key và không đọc .env.local; WEATHER_PROVIDER trong shell khác `owm` (vd `fixture`) bị chặn ở preflight, owm/không set → OK",
+      "R-02 contract: `GET /v1/weather` (routes.rs, docs/API_SPEC.md) KHÔNG đổi — chỉ nguồn dữ liệu đổi từ fixture sang OWM thật",
+      "docs.runbook: README.md, docs/DEMO.md, crates/api/README.md, apps/mobile/README.md bỏ mọi hướng dẫn chạy fixture/demo (chỉ còn nhắc fixture = test double); thêm hướng dẫn OWM_API_KEY qua .env.local / shell / docker; DEMO mục \"Không thể cập nhật\" (CR-006) tái hiện không dựa vào fixture",
+      "ci.api: .github/workflows/ci.yml bỏ `WEATHER_PROVIDER: fixture`, KHÔNG thêm secret mới; test dùng FixtureProvider trực tiếp + OWM_API_KEY giả qua lookup trong test",
+      "api.tests: config test mới/viết lại (6 case: thiếu key, key rỗng/khoảng trắng, có key không set provider → OK, provider=owm → OK, provider=fixture → Invalid, giá trị lạ → Invalid); db_migrate/me_api thêm OWM_API_KEY giả vào lookup và bỏ WEATHER_PROVIDER=fixture; weather_normalize dùng FixtureProvider::new() trực tiếp; weather_api/weather_ratelimit dùng seam app_with_weather_provider"
     ],
     "dependents": [
-      "R-40/R-41/R-42/R-43/R-45 ads (Layer 8): SDK MAX đã cài, AdMob App ID trong manifest; MAX mediation adapters + Maven repo + init MAX CHƯA nối (L8 qua plugin cục bộ, decision #54) — không sinh test ads runtime ở scope này",
-      "R-46 analytics/Crashlytics + Adjust (L8/L9): lib RNFB analytics/crashlytics + react-native-adjust đã cài; chưa khởi tạo, chưa có google-services.json — no-op",
-      "R-50 billing (layer-8-task-02): react-native-iap + nitro-modules đã cài; wrapper chưa build",
-      "R-61 push client (layer-11-task-02): RNFB messaging + expo-notifications đã cài; client chưa build",
-      "R-25 In-App Review: expo-store-review đã cài; chưa nối mục Đánh giá"
+      "Mọi màn hiển thị nhiệt độ/thời tiết — Home (nhiệt độ hiện tại, cao/thấp), dải giờ, dải ngày, Locations (card nhiệt độ), chi tiết theo giờ (R-26), chi tiết theo ngày (R-27), nền theo thời tiết (R-28): khi backend có key sẽ nhận dữ liệu OWM THẬT thay vì 4 kịch bản mẫu — cần retest bằng dữ liệu thật (giá trị, đơn vị °C/°F, mô tả, icon, mưa/UV/gió theo thực tế thời điểm chạy); test/giá trị cũ dựa trên số của fixture không còn áp dụng cho backend chạy thật",
+      "R-30 banner \"Không thể cập nhật\": khi OWM lỗi / hết quota / key sai, backend trả 503 `upstream_unavailable` hoặc `quota_exceeded` → app hiện banner (thay vì số demo); cache cũ (nếu có) vẫn hiển thị kèm banner",
+      "R-03 cache / R-04 rate limit / geo search (/v1/geo): không đổi hành vi (cache key, TTL, WEATHER_CACHE_MAX_ENTRIES, RATE_LIMIT_IP_PER_MIN); chỉ lưu ý khi cache miss giờ gọi OWM thật nên tốn quota One Call 3.0",
+      "/v1/me, /healthz, installs (R-05/R-06/R-50...): không đổi; integration test của chúng chỉ đổi cách dựng Config/router (OWM_API_KEY giả)",
+      "Môi trường staging/dev/Docker: bắt buộc có OWM_API_KEY thật trước khi chạy backend, nếu thiếu server không lên; lệnh/script cũ còn `WEATHER_PROVIDER=fixture` sẽ báo lỗi khởi động thay vì âm thầm chạy demo",
+      "CI api job (.github/workflows/ci.yml): không cần secret; chạy test bằng FixtureProvider trực tiếp + key giả"
     ],
     "regression": [
-      "CI mobile: pnpm --dir apps/mobile install --frozen-lockfile pass với lockfile mới (pnpm 10.28.0); typecheck/lint/Jest (39 suites) pass",
-      "Expo Go vẫn chạy app: không import native SDK (MAX/Adjust/RNFB/iap/notifications) ở top-level code app",
-      "R-22: android.blockedPermissions ACCESS_BACKGROUND_LOCATION vẫn có hiệu lực trong manifest prebuild sau khi thêm plugin expo-notifications/Firebase; plugin expo-location giữ cấu hình foreground-only",
-      "extra.apiUrl (EXPO_PUBLIC_API_URL) không đổi — api client weather/geo/me hoạt động như cũ",
-      "Không còn tham chiếu package com.example.weather trong code/backend (chỉ còn trong lịch sử docs/task)",
-      "Không secret nào trong tracked files: apps/mobile/.env.local, google-services.json, docs/MONETIZATION_PLAYBOOK.md git-ignored"
+      "cargo fmt --all --check, cargo clippy -p weather-api --all-targets -- -D warnings, cargo test -p weather-api PASS (reviewer round 1 T01: unit 48, db_migrate 3, geo_api 7, healthz 1, installs_repo 4, me_api 7, owm_provider 9, owm_route 4, owm_secrecy 1, ratelimit 7, weather_api 9, weather_normalize 8, weather_ratelimit 3)",
+      "Test DB-backed (db_migrate, me_api, installs_repo...) chỉ thực sự chạy khi có TEST_DATABASE_URL (Postgres thật) — chạy lại trên môi trường có Postgres; nhớ ghi chú DB test public schema từ scope v4 (cần reset trước khi dùng sqlx migrate)",
+      "owm_provider / owm_route / owm_secrecy: OwmProvider vẫn hoạt động, key OWM không lộ trong log/Debug/error (R-70)",
+      "GET /v1/weather với toạ độ Cầu Giấy 21.0286,105.7836 và 21.0369,105.7907: không còn trả `current.temp -0.5` của fixture overcast; nhiệt độ khớp OWM thật ở thời điểm gọi",
+      "Màn Home/Locations với nhiều toạ độ khác nhau (HN, TP.HCM, nước ngoài): nhiệt độ/nền hợp lý theo địa lý (không còn gán kịch bản theo hash toạ độ)",
+      "Nền động R-28 theo thời tiết thật (nắng/mưa/âm u/sương mù) và dòng mưa R-21 chỉ hiện khi OWM thực sự có mưa — retest không dựa vào 4 kịch bản fixture",
+      "App khi backend sai key/hết quota: banner \"Không thể cập nhật\" (R-30) hiện đúng, không crash, không hiện số demo",
+      "pnpm dev (cả backend + Expo) hoạt động trên Windows/Git Bash với .env.local có OWM_API_KEY; pnpm dev:app không đòi key; port probe/tree-kill/prefix [api] giữ nguyên",
+      "Docker image build không còn biến WEATHER_PROVIDER mặc định; container thiếu OWM_API_KEY dừng với lỗi rõ",
+      "Không có secret trong tracked files: .env.local (chứa OWM_API_KEY thật) vẫn git-ignored; docs chỉ dùng placeholder <OWM_API_KEY>"
     ]
   },
   "acceptance": [
-    "§0/decision #53: expo prebuild --platform android → manifest applicationId/namespace app.liveweather.android, android:label = \"Live Weather\"",
-    "R-70: manifest prebuild có meta-data com.google.android.gms.ads.APPLICATION_ID (AdMob App ID qua config plugin)",
-    "R-70: không có google-services.json → expo config không có googleServicesFile và không có plugin @react-native-firebase/*, prebuild PASS; có file → cả hai xuất hiện",
-    "R-70: env.ts — biến có giá trị → đọc đúng (đã trim); thiếu/rỗng/khoảng trắng → undefined, không throw; EXPO_PUBLIC_MAX_TEST_DEVICE_IDS tách theo dấu phẩy bỏ phần tử rỗng; EXPO_PUBLIC_ADJUST_ENVIRONMENT chỉ nhận production|sandbox; APPLOVIN_SDK_KEY đọc từ extra",
-    "R-70: .env.example khai đủ tên biến app (không giá trị thật); grep tracked files không có giá trị từ .env.local do task này thêm",
-    "pnpm install --frozen-lockfile + typecheck + lint + Jest pass"
+    "R-70: chạy backend không có OWM_API_KEY (không set / rỗng / chỉ khoảng trắng) → process thoát ≠ 0 với thông báo `missing required env var OWM_API_KEY`; thông báo không chứa giá trị key",
+    "R-70: WEATHER_PROVIDER không set → dùng OWM; =owm → OK; =fixture / rỗng / giá trị lạ → lỗi khởi động `Invalid WEATHER_PROVIDER expected owm`, exit 1",
+    "api.tests: cargo test -p weather-api PASS gồm 6 case config (a)-(f) (thiếu key, key rỗng/khoảng trắng, không set provider, =owm, =fixture, giá trị lạ) + 5 bộ integration (db_migrate, me_api, weather_api, weather_normalize, weather_ratelimit); cargo fmt/clippy -D warnings sạch",
+    "tooling.devScript: dev.mjs có OWM_API_KEY giả duy nhất chỉ trong .env.local → backend nhận key; key ở shell thắng .env.local; thiếu key → exit ≠ 0, cargo không được spawn; `dev:app` không đòi key; WEATHER_PROVIDER=fixture bị chặn; grep output script với key giả không thấy giá trị key ở mọi nhánh (reviewer round 2: 8 kịch bản PASS)",
+    "docs: grep README.md, docs/DEMO.md, crates/api/README.md, apps/mobile/README.md, scripts/ — không còn `WEATHER_PROVIDER=fixture`, \"chế độ fixture\", \"mặc định fixture\" như hướng dẫn chạy (chỉ nhắc fixture là test double hoặc ghi chú lịch sử `[x]` trong DEMO)",
+    "api.docker + ci.api: Dockerfile và ci.yml không còn `WEATHER_PROVIDER` fixture; CI không có secret mới",
+    "R-02: contract /v1/weather không đổi (routes.rs, docs/API_SPEC.md không có diff)",
+    "[CẦN SESSION CHÍNH/USER, chưa chạy] Backend chạy với OWM_API_KEY thật: GET /v1/weather?lat=21.0286&lon=105.7836 trả nhiệt độ từ OWM (khác -0.5 của fixture overcast), app Home hiển thị nhiệt độ thật cho khu vực Cầu Giấy",
+    "[CẦN SESSION CHÍNH/USER, chưa chạy] Giả lập OWM lỗi/hết quota/key sai → backend 503 upstream_unavailable/quota_exceeded → app hiện banner \"Không thể cập nhật\" (R-30)"
   ],
   "knownLimitations": [
-    "Crashlytics test crash (AC task-03) HOÃN: chưa có google-services.json cho app.liveweather.android (decision #53) — Firebase/Analytics/Crashlytics/Messaging no-op tới khi user thêm file rồi build lại.",
-    "Chưa chạy dev build trên máy (expo run:android): tương thích RN 0.88 new-arch của applovin-max 9.6, adjust 5.8, RNFB 27, iap 17 + nitro 0.36 chưa chứng minh; cần smoke cold-start khi chưa có google-services.json. Bằng chứng manifest prebuild lấy từ báo cáo builder (reviewer kiểm tĩnh).",
-    "Wiring native CHƯA làm: MAX mediation adapters (Google, Meta, Mintegral, Unity, Liftoff, DT Exchange, Yandex, Bigo, Pangle + Maven repo Pangle/Mintegral), Adjust, react-native-iap — chuyển L8/L9 qua config plugin cục bộ apps/mobile/plugins/ (decision #54), không sửa package.json.",
-    "pnpm \"Ignored build scripts\" (@firebase/util, @parcel/watcher, protobufjs) chưa approve-builds; approve sau sẽ thêm onlyBuiltDependencies (trái luật đóng băng package.json).",
-    "Expo Go chưa chạy thử thực tế sau task này (chỉ suy từ việc không có import native top-level). Push trong Expo Go Android không hỗ trợ — L11 phải import lazy/guard.",
-    "EXPO_PUBLIC_ADJUST_ENVIRONMENT để trống → undefined; L8 phải mặc định sandbox ở dev và kiểm tra production khi build store.",
-    "Review MINOR task-03: tsconfig thêm node types cho toàn bộ app code; env.ts/.env.example khai REWARDED/NATIVE/MREC/APP_OPEN ID (ngoài scope §0, không dùng) và EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID — chưa có trong danh sách Env app R-70 (gap intent doc, cần CR nếu muốn sửa R-70); react-native-nitro-modules khai ^0.36.5 (lockfile pin 0.36.5); giá trị Adjust app token có sẵn trong một số tracked docs từ trước task này (owner cần dọn).",
-    "Kế thừa scope v4 (layer-7 lane A, còn mở): R-07 OQ#8 (chuyển token sang install mới) và OQ#9 (re-query Play API khi /v1/me gặp bản ghi hết hạn/last_verified_at quá hạn) mới chốt ở spec — CHƯA build (layer-8-task-01). /v1/me hiện chỉ đọc DB, không gọi Play. Test template không sinh test chạy được cho 2 hành vi này ở scope v4.",
-    "Kế thừa scope v4 (layer-7 lane A, còn mở): DB test (TEST_DATABASE_URL) public schema đã có bảng 0001+0002 áp bằng raw SQL, KHÔNG có bản ghi _sqlx_migrations → sqlx migrate run trên DB này sẽ lỗi 'relation already exists'; cần reset DB test trước khi dùng sqlx migrate.",
-    "Kế thừa scope v4 (layer-7 lane A, còn mở): VIP store chưa nối UI/ads/paywall (Layer 8): selectAdsAllowed/selectVipStatus chưa có consumer; refresh() không tự chạy khi khởi động app (caller L8 gọi); không dedupe refresh in-flight (response về sau ghi đè).",
-    "Kế thừa scope v4 (layer-7 lane A, còn mở): Review MINOR chuyển sang layer-8-task-01: F1 billingRef tính lại từ secret hiện tại vs installs.billing_ref lưu lúc tạo (lệch nếu rotate BILLING_REF_SECRET); F9 play_subscriptions.updated_at không có trigger; F3 /v1/me upsert install cho mọi UUID, không rate limit (R-04 chỉ /v1/weather); F4 chưa có test 'có pool nhưng DB lỗi → 503'.",
-    "Kế thừa scope v4 (layer-7 lane A, còn mở): Review task-02 round-2 MINOR: setVipFromVerify trước khi hydrate xong làm mất billingRef đã cache (đến lần refetch kế tiếp); test waitForHydration chưa chứng minh await là cần thiết.",
-    "Kế thừa scope v4 (layer-7 lane A, còn mở): /v1/me chưa đối chiếu end-to-end app ↔ backend thật (client test dùng HTTP mock theo contract decision #52).",
-    "Kế thừa scope v3 (chưa đổi): CR-007 CHƯA kiểm trên máy (user hoãn device verify 2026-12-01) — 360/411 dp × vi/ru/id × 12h/24h top nhiệt độ 6 cột bằng nhau; test Jest CR-007 mô phỏng textLayout, không layout thật; CR-004 font scale hệ thống > 1.0 chưa kiểm; CR-005 S11 NoLocationView chưa chụp Tối/Sáng trên máy; CR-006 chỉ tài liệu, không có test tự động."
+    "Repro Verification của task-01 vẫn BLOCKED: bước live OWM (21.0286,105.7836 không còn -0.5) chưa chạy vì builder/reviewer không dùng key thật; phải do session chính/user chạy trước khi đóng CR-009.",
+    "Test cần Postgres (TEST_DATABASE_URL) không chạy local: các test DB-backed return sớm nên đường DATABASE_URL + migration chưa kiểm với Postgres thật ở change này.",
+    "PowerShell chưa chạy trực tiếp scripts/dev.mjs (đã kiểm node --check + 8 kịch bản bằng Git Bash/node ở reviewer round 2). Lưu ý PowerShell 5.1 `>` ghi UTF-16: ghi .env.local bằng `Set-Content -Encoding utf8`; parser .env.local tối giản — giá trị đứng một mình, không comment cùng dòng.",
+    "Review MINOR còn mở của task-02 (không chặn PASS): MINOR-A comment ở scripts/dev.mjs:65-66 nói regex dùng escape nhưng code vẫn chứa U+FEFF literal (chức năng đúng; dòng MINOR-3 trong task file ghi sai); MINOR-B docs/DEMO.md:67 sai một phần (xem review round 2). Review MINOR T01: aislop ci.yml:42 bỏ qua theo chỉ đạo; Repro BLOCKED (xem trên).",
+    "Hệ quả vận hành: máy dev/staging bắt buộc có OWM_API_KEY (One Call 3.0 — OQ#3); hết quota → app hiện banner thay vì số demo; mọi lần cache miss tốn quota OWM thật.",
+    "Kế thừa scope v5 (layer-7 lane B, còn mở, không thuộc change này): Crashlytics test crash hoãn do chưa có google-services.json (decision #53); chưa chạy dev build native (expo run:android) cho MAX/Adjust/RNFB/iap/nitro trên RN 0.88; wiring native MAX adapters/Adjust/iap chuyển L8/L9 (decision #54); pnpm \"Ignored build scripts\" chưa approve-builds; EXPO_PUBLIC_ADJUST_ENVIRONMENT trống → undefined.",
+    "Kế thừa scope v4 (layer-7 lane A, còn mở): R-07 OQ#8 (chuyển token sang install mới) và OQ#9 (re-query Play API khi /v1/me gặp bản ghi hết hạn) mới chốt ở spec — CHƯA build (layer-8-task-01); /v1/me chỉ đọc DB, không gọi Play. DB test public schema có bảng 0001+0002 áp bằng raw SQL, không có _sqlx_migrations → sqlx migrate run lỗi 'relation already exists', cần reset DB test. VIP store chưa nối UI/ads/paywall (L8).",
+    "Kế thừa scope v3 (chưa đổi): CR-007 CHƯA kiểm trên máy (user hoãn device verify 2026-12-01) — 360/411 dp × vi/ru/id × 12h/24h top nhiệt độ 6 cột bằng nhau; CR-004 font scale hệ thống > 1.0 chưa kiểm; CR-005 S11 NoLocationView chưa chụp Tối/Sáng trên máy; CR-006 chỉ tài liệu, không có test tự động."
   ],
   "risk": "medium"
 }
