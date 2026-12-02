@@ -7,9 +7,10 @@ use axum::{Json, Router};
 use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
-use sqlx::PgPool;
+use sqlx::{PgConnection, PgPool};
 use std::time::Instant;
 use time::OffsetDateTime;
+use uuid::Uuid;
 
 use super::play::{PlayClient, PlayError};
 use crate::config::BillingRefSecret;
@@ -85,6 +86,11 @@ async fn verify(
         .await
         .map_err(database_error)?;
 
+        // Before the install row is written: two first verifies of a new install would otherwise race
+        // on its unique billing_ref and one would fail.
+        lock_install(&mut tx, install_id)
+            .await
+            .map_err(database_error)?;
         let billing_ref = installs::billing_ref(&secret, install_id);
         installs::upsert_install(&mut *tx, install_id, &billing_ref)
             .await
@@ -142,6 +148,9 @@ async fn verify(
             .await
             .map_err(database_error)?;
         }
+        let install_reported_other_token = install_reported_other(&mut tx, install_id, token)
+            .await
+            .map_err(database_error)?;
         let reported = sqlx::query(
             "INSERT INTO billing_events (event_key, kind, purchase_token, install_id)
              SELECT $1, 'verify', token, install_id
@@ -161,7 +170,7 @@ async fn verify(
         tx.commit().await.map_err(database_error)?;
         return Ok(Json(VerifyResponse {
             vip: vip_from_subscription(current),
-            first_purchase: reported.rows_affected() == 1,
+            first_purchase: reported.rows_affected() == 1 && !install_reported_other_token,
         }));
     }
 
@@ -242,6 +251,40 @@ async fn confirm_expired(pool: &PgPool, current: &CurrentSubscription) -> Result
     .await
     .map_err(database_error)?;
     Ok(())
+}
+
+/// Advisory-lock key for one install. Two tokens of the same install take this lock so their
+/// "first purchase" checks cannot both see an empty history.
+pub(super) fn install_lock_key(install_id: Uuid) -> String {
+    format!("install:{install_id}")
+}
+
+/// Holds the install lock until the transaction ends.
+async fn lock_install(conn: &mut PgConnection, install_id: Uuid) -> Result<(), sqlx::Error> {
+    sqlx::query("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))")
+        .bind(install_lock_key(install_id))
+        .execute(conn)
+        .await?;
+    Ok(())
+}
+
+/// True when this install already has a `verify` event for a different token. The install lock
+/// must be held, otherwise a concurrent verify can commit its event after this check.
+async fn install_reported_other(
+    conn: &mut PgConnection,
+    install_id: Uuid,
+    token: &str,
+) -> Result<bool, sqlx::Error> {
+    sqlx::query_scalar(
+        "SELECT EXISTS (
+             SELECT 1 FROM billing_events
+             WHERE kind = 'verify' AND install_id = $1 AND purchase_token IS DISTINCT FROM $2
+         )",
+    )
+    .bind(install_id)
+    .bind(token)
+    .fetch_one(conn)
+    .await
 }
 
 fn event_key(kind: &str, token: &str) -> String {

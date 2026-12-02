@@ -551,7 +551,15 @@ Nếu Play lỗi, timeout hoặc backoff đang bật, `/v1/me` trả dữ liệu
 
 Gửi header `X-Install-Id` (UUID) và JSON `{"purchaseToken":"<Play purchase token>"}`. Backend xác minh qua `purchases.subscriptionsv2.get` rồi acknowledge nếu giao dịch đang cấp quyền VIP và cần acknowledge. Token đã gắn với một lượt cài được chuyển sang lượt cài đang xác minh. Nếu Play trả về token bị thay thế, backend loại token cũ khỏi phép tính VIP, kể cả khi token đó được gửi lên sau.
 
-Response 200 gồm `vip` theo §4A và `firstPurchase` (boolean). `firstPurchase` chỉ là `true` một lần trên mỗi token cấp quyền VIP. Giao dịch đang chờ thanh toán chưa cấp VIP và chưa được acknowledge.
+Response 200 gồm `vip` theo §4A và `firstPurchase` (boolean). `firstPurchase` theo **lượt cài (install)**, không theo token: `true` chỉ khi token vừa xác minh được ghi mới và lượt cài đó CHƯA từng có sự kiện xác minh nào của token khác. Vì vậy:
+
+- Verify lại cùng token trên cùng lượt cài → `false` (idempotent).
+- Token thứ hai của cùng lượt cài (resubscribe, đổi gói, nâng/hạ cấp; có hoặc không có `linkedPurchaseToken`) → `false`, `vip` vẫn đúng.
+- Token cũ được chuyển sang lượt cài mới (OQ#8) → `false`.
+- Lượt cài khác xác minh token của chính nó lần đầu → `true`.
+- Giới hạn đã chấp nhận: cài lại app (install id mới) rồi mua token MỚI vẫn → `true`, vì app không có tài khoản để nhận diện.
+
+Hai lần verify đồng thời của cùng lượt cài được tuần tự hoá, nên tối đa một request nhận `true`. Giao dịch đang chờ thanh toán chưa cấp VIP và chưa được acknowledge; không ghi sự kiện nên không tiêu lượt `true` của token hợp lệ đến sau.
 
 | HTTP | Code | Điều kiện |
 |---|---|---|
