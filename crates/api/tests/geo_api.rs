@@ -11,6 +11,7 @@ use weather_api::config::Config;
 fn test_config() -> Config {
     Config::from_lookup(|name| match name {
         "GEONAMES_PATH" => Some("tests/fixtures/cities_sample.txt".to_owned()),
+        "OWM_API_KEY" => Some("test-key".to_owned()),
         _ => None,
     })
     .expect("test config is valid")

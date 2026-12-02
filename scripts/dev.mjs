@@ -5,12 +5,14 @@
 //   pnpm dev:api        → chỉ backend
 //   pnpm dev:app        → chỉ Expo Go LAN
 //   pnpm dev:client     → backend + Expo dev build (expo start --dev-client)
-// Env backend có default (GEONAMES_PATH, WEATHER_PROVIDER=fixture, PORT=8080); biến đã có trong shell thắng:
-//   PowerShell: $env:WEATHER_PROVIDER='owm'; $env:OWM_API_KEY='...'; pnpm dev
-//   Bash:       WEATHER_PROVIDER=owm OWM_API_KEY=... pnpm dev
+// Env backend: GEONAMES_PATH, PORT có default. OWM_API_KEY bắt buộc: lấy từ shell, thiếu thì đọc
+// từ <ROOT>/.env.local (chỉ biến này, không in giá trị). WEATHER_PROVIDER tuỳ chọn, chỉ nhận 'owm'.
+// Biến đã có trong shell thắng:
+//   PowerShell: $env:OWM_API_KEY='...'; pnpm dev
+//   Bash:       OWM_API_KEY=... pnpm dev
 // Child nào thoát trước thì tắt child còn lại (Windows: taskkill /T để không để weather-api.exe mồ côi).
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { dirname, join, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
@@ -19,6 +21,8 @@ import { fileURLToPath } from 'node:url';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const EXPO_CLI = join(ROOT, 'apps', 'mobile', 'node_modules', 'expo', 'bin', 'cli');
 const GEONAMES_HINT = 'sh crates/api/scripts/fetch-geonames.sh';
+const ENV_LOCAL_FILE = join(ROOT, '.env.local');
+const OWM_KEY_NAME = 'OWM_API_KEY';
 
 const args = process.argv.slice(2);
 const runApi = !args.includes('app');
@@ -28,13 +32,72 @@ const devClient = args.includes('--dev-client');
 const children = [];
 let stopping = false;
 
+function unquote(value) {
+  const quote = value[0];
+  const wrapped = (quote === '"' || quote === "'") && value.length >= 2 && value.endsWith(quote);
+  return wrapped ? value.slice(1, -1) : value;
+}
+
+// Parser tối giản: chỉ quan tâm dòng `[export ]NAME=VALUE` khớp `name`; mọi dòng khác bỏ qua.
+// Không throw và không bao giờ đưa giá trị vào thông báo lỗi.
+function parseEnvLine(rawLine, name) {
+  const line = rawLine.trim();
+  if (line === '' || line.startsWith('#')) return undefined;
+  const match = /^(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$/.exec(line);
+  if (!match || match[1] !== name) return undefined;
+  return unquote(match[2].trim()).trim();
+}
+
+// Chuỗi chỉ gồm khoảng trắng coi như chưa set (backend cũng trim rồi báo thiếu).
+function hasValue(value) {
+  return typeof value === 'string' && value.trim() !== '';
+}
+
+// Đọc một biến từ ROOT/.env.local. Thiếu file = bình thường (trả undefined); lỗi khác chỉ in mã lỗi.
+function readVarFromEnvLocal(name) {
+  let text;
+  try {
+    text = readFileSync(ENV_LOCAL_FILE, 'utf8');
+  } catch (err) {
+    if (err.code !== 'ENOENT') console.error(`[api] không đọc được ${ENV_LOCAL_FILE} (${err.code})`);
+    return undefined;
+  }
+  // BOM (escape để không lẫn ký tự vô hình) + CRLF: file tạo trên Windows hay có cả hai.
+  for (const rawLine of text.replace(/^\uFEFF/, '').split(/\r?\n/)) {
+    const value = parseEnvLine(rawLine, name);
+    if (value !== undefined) return value;
+  }
+  return undefined;
+}
+
+// Shell thắng: chỉ khi shell không có key (hoặc chỉ khoảng trắng) mới lấy từ .env.local.
 function backendEnv() {
-  return {
+  const env = {
     GEONAMES_PATH: 'crates/api/data/cities15000.txt',
-    WEATHER_PROVIDER: 'fixture',
     PORT: '8080',
     ...process.env,
   };
+  if (!hasValue(env[OWM_KEY_NAME])) {
+    const fileValue = readVarFromEnvLocal(OWM_KEY_NAME);
+    if (fileValue !== undefined) env[OWM_KEY_NAME] = fileValue;
+  }
+  return env;
+}
+
+// Chặn cấu hình cũ: WEATHER_PROVIDER chỉ còn 'owm' (fixture không còn chạy được qua env).
+function checkWeatherProvider(env) {
+  if (env.WEATHER_PROVIDER === undefined || env.WEATHER_PROVIDER === 'owm') return true;
+  console.error(`[api] WEATHER_PROVIDER=${env.WEATHER_PROVIDER} không còn được hỗ trợ (chỉ còn 'owm').`);
+  console.error('      Bỏ biến này: PowerShell: Remove-Item Env:WEATHER_PROVIDER   Bash: unset WEATHER_PROVIDER');
+  return false;
+}
+
+function checkOwmKey(env) {
+  if (hasValue(env[OWM_KEY_NAME])) return true;
+  console.error(`[api] thiếu ${OWM_KEY_NAME} (không có trong shell lẫn ${ENV_LOCAL_FILE}).`);
+  console.error(`      Cách sửa: đặt ${OWM_KEY_NAME}=<OWM_API_KEY> vào .env.local ở root repo (không commit),`);
+  console.error(`      hoặc PowerShell: $env:${OWM_KEY_NAME}='...'   Bash: export ${OWM_KEY_NAME}=...`);
+  return false;
 }
 
 // Trên Windows, listener 0.0.0.0 và listener `::` không chặn nhau khi probe một host,
@@ -57,6 +120,7 @@ async function isPortFree(port, env) {
 }
 
 async function preflightBackend(env) {
+  if (!checkWeatherProvider(env) || !checkOwmKey(env)) return false;
   const geonamesFile = resolve(ROOT, env.GEONAMES_PATH);
   if (!existsSync(geonamesFile)) {
     console.error(`[api] thiếu dữ liệu GeoNames: ${geonamesFile}`);
@@ -138,8 +202,9 @@ function startExpo() {
   supervise(child, '[app]', 'Expo');
 }
 
+// `dev:app` không chạy backend nên không đọc .env.local (không đụng secret).
 async function main() {
-  const env = backendEnv();
+  const env = runApi ? backendEnv() : null;
   if (runApi && !(await preflightBackend(env))) process.exit(1);
   if (runApp && !preflightExpo()) process.exit(1);
 

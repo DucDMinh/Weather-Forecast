@@ -8,8 +8,8 @@
 //! | `GOOGLE_PLAY_PACKAGE` | no | — (required with Google Play service account) |
 //! | `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` | no | — (secret, required with Play package) |
 //! | `PLAY_REQUERY_TTL_SECS` | no | `21600` (6 hours, see decision #52) |
-//! | `WEATHER_PROVIDER`       | no       | `fixture` (`fixture` \| `owm`) |
-//! | `OWM_API_KEY`            | yes if `owm` | — (secret, never logged) |
+//! | `OWM_API_KEY`            | yes      | — (secret, never logged) |
+//! | `WEATHER_PROVIDER`       | no       | `owm` (the only accepted value) |
 //! | `WEATHER_CACHE_TTL_SECS` | no       | `600`     |
 //! | `WEATHER_CACHE_MAX_ENTRIES` | no    | `5000` (>= 1) |
 //! | `RATE_LIMIT_IP_PER_MIN`  | no       | `300` (>= 1)  |
@@ -91,13 +91,6 @@ impl fmt::Debug for BillingRefSecret {
     }
 }
 
-/// Which upstream serves weather data. `Fixture` lets the demo run without an OWM key.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum WeatherProviderKind {
-    Fixture,
-    Owm,
-}
-
 /// Google Play service account JSON. Its content must stay out of logs.
 #[derive(Clone)]
 pub struct PlayServiceAccount(String);
@@ -121,9 +114,8 @@ pub struct Config {
     pub cache_ttl: Duration,
     pub cache_max_entries: NonZeroUsize,
     pub rate_limit_ip_per_min: NonZeroU32,
-    pub weather_provider: WeatherProviderKind,
-    /// Present whenever `weather_provider` is `Owm` (checked in `from_lookup`).
-    pub owm_api_key: Option<OwmApiKey>,
+    /// Backend always serves real OWM weather; there is no runtime fixture mode.
+    pub owm_api_key: OwmApiKey,
     pub geonames_path: PathBuf,
     pub database_url: Option<DatabaseUrl>,
     /// Present whenever `database_url` is (checked in `from_lookup`).
@@ -170,18 +162,14 @@ impl Config {
             return Err(ConfigError::Missing("BILLING_REF_SECRET"));
         }
 
-        let weather_provider = match lookup("WEATHER_PROVIDER").as_deref() {
-            None | Some("fixture") => WeatherProviderKind::Fixture,
-            Some("owm") => WeatherProviderKind::Owm,
-            Some(other) => return Err(invalid("WEATHER_PROVIDER", other, "fixture | owm")),
-        };
+        if let Some(other) = lookup("WEATHER_PROVIDER").filter(|value| value != "owm") {
+            return Err(invalid("WEATHER_PROVIDER", &other, "owm"));
+        }
         let owm_api_key = lookup("OWM_API_KEY")
             .map(|value| value.trim().to_owned())
             .filter(|value| !value.is_empty())
-            .map(OwmApiKey::new);
-        if weather_provider == WeatherProviderKind::Owm && owm_api_key.is_none() {
-            return Err(ConfigError::Missing("OWM_API_KEY"));
-        }
+            .map(OwmApiKey::new)
+            .ok_or(ConfigError::Missing("OWM_API_KEY"))?;
 
         let cache_ttl_secs = parse_or(
             "WEATHER_CACHE_TTL_SECS",
@@ -222,7 +210,6 @@ impl Config {
             cache_ttl: Duration::from_secs(cache_ttl_secs),
             cache_max_entries,
             rate_limit_ip_per_min,
-            weather_provider,
             owm_api_key,
             geonames_path,
             database_url,
@@ -270,13 +257,19 @@ mod tests {
         Config::from_lookup(|name| vars.get(name).cloned())
     }
 
+    const FAKE_KEY: &str = "test-key-value";
+
     #[test]
-    fn defaults_apply_when_only_required_var_is_set() {
-        let config = config_from(&[("GEONAMES_PATH", "data/cities15000.txt")]).unwrap();
+    fn defaults_apply_when_only_required_vars_are_set() {
+        let config = config_from(&[
+            ("GEONAMES_PATH", "data/cities15000.txt"),
+            ("OWM_API_KEY", FAKE_KEY),
+        ])
+        .unwrap();
         assert_eq!(config.cache_ttl, Duration::from_secs(600));
         assert_eq!(config.cache_max_entries.get(), 5_000);
         assert_eq!(config.rate_limit_ip_per_min.get(), 300);
-        assert_eq!(config.weather_provider, WeatherProviderKind::Fixture);
+        assert_eq!(config.owm_api_key, OwmApiKey::new(FAKE_KEY));
         assert_eq!(config.geonames_path, PathBuf::from("data/cities15000.txt"));
         assert_eq!(config.bind_addr, "0.0.0.0:8080".parse().unwrap());
     }
@@ -294,8 +287,7 @@ mod tests {
             ("PORT", "3000"),
         ])
         .unwrap();
-        assert_eq!(config.weather_provider, WeatherProviderKind::Owm);
-        assert_eq!(config.owm_api_key, Some(OwmApiKey::new("test-key")));
+        assert_eq!(config.owm_api_key, OwmApiKey::new("test-key"));
         assert_eq!(config.cache_ttl, Duration::from_secs(60));
         assert_eq!(config.cache_max_entries.get(), 10);
         assert_eq!(config.rate_limit_ip_per_min.get(), 120);
@@ -304,46 +296,61 @@ mod tests {
 
     #[test]
     fn missing_geonames_path_names_the_variable() {
-        let err = config_from(&[]).unwrap_err();
+        let err = config_from(&[("OWM_API_KEY", FAKE_KEY)]).unwrap_err();
         assert_eq!(err, ConfigError::Missing("GEONAMES_PATH"));
         assert!(err.to_string().contains("GEONAMES_PATH"));
 
-        let blank = config_from(&[("GEONAMES_PATH", "  ")]).unwrap_err();
+        let blank = config_from(&[("GEONAMES_PATH", "  "), ("OWM_API_KEY", FAKE_KEY)]).unwrap_err();
         assert_eq!(blank, ConfigError::Missing("GEONAMES_PATH"));
     }
 
     #[test]
-    fn invalid_provider_is_rejected() {
-        let err = config_from(&[("GEONAMES_PATH", "g"), ("WEATHER_PROVIDER", "yahoo")]);
-        assert!(matches!(
-            err,
-            Err(ConfigError::Invalid {
-                var: "WEATHER_PROVIDER",
-                ..
-            })
-        ));
-    }
-
-    #[test]
-    fn owm_provider_without_api_key_fails_at_startup_naming_the_variable() {
-        let err = config_from(&[("GEONAMES_PATH", "g"), ("WEATHER_PROVIDER", "owm")]).unwrap_err();
+    fn missing_owm_api_key_fails_at_startup_naming_the_variable() {
+        let err = config_from(&[("GEONAMES_PATH", "g")]).unwrap_err();
         assert_eq!(err, ConfigError::Missing("OWM_API_KEY"));
         assert!(err.to_string().contains("OWM_API_KEY"));
 
-        let blank = config_from(&[
+        for blank in ["", "   "] {
+            let err = config_from(&[("GEONAMES_PATH", "g"), ("OWM_API_KEY", blank)]).unwrap_err();
+            assert_eq!(err, ConfigError::Missing("OWM_API_KEY"), "{blank:?}");
+            assert!(err.to_string().contains("OWM_API_KEY"));
+        }
+    }
+
+    #[test]
+    fn owm_is_the_only_accepted_weather_provider() {
+        let with_default = config_from(&[("GEONAMES_PATH", "g"), ("OWM_API_KEY", FAKE_KEY)]);
+        assert!(with_default.is_ok());
+        let explicit_owm = config_from(&[
             ("GEONAMES_PATH", "g"),
+            ("OWM_API_KEY", FAKE_KEY),
             ("WEATHER_PROVIDER", "owm"),
-            ("OWM_API_KEY", "   "),
-        ])
-        .unwrap_err();
-        assert_eq!(blank, ConfigError::Missing("OWM_API_KEY"));
+        ]);
+        assert!(explicit_owm.is_ok());
+
+        for value in ["fixture", "yahoo", "OWM", "", "   "] {
+            let err = config_from(&[
+                ("GEONAMES_PATH", "g"),
+                ("OWM_API_KEY", FAKE_KEY),
+                ("WEATHER_PROVIDER", value),
+            ])
+            .unwrap_err();
+            assert!(
+                matches!(
+                    &err,
+                    ConfigError::Invalid { var: "WEATHER_PROVIDER", expected, .. } if *expected == "owm"
+                ),
+                "{value:?} -> {err:?}"
+            );
+            assert!(err.to_string().contains("WEATHER_PROVIDER"));
+            assert!(!err.to_string().contains(FAKE_KEY));
+        }
     }
 
     #[test]
     fn api_key_is_redacted_in_debug_output() {
         let config = config_from(&[
             ("GEONAMES_PATH", "g"),
-            ("WEATHER_PROVIDER", "owm"),
             ("OWM_API_KEY", "super-secret-value"),
         ])
         .unwrap();
@@ -354,11 +361,12 @@ mod tests {
 
     #[test]
     fn billing_ref_secret_is_required_only_when_database_url_is_set() {
-        let without_db = config_from(&[("GEONAMES_PATH", "g")]).unwrap();
+        let without_db = config_from(&[("GEONAMES_PATH", "g"), ("OWM_API_KEY", FAKE_KEY)]).unwrap();
         assert!(without_db.billing_ref_secret.is_none());
 
         let with_db = config_from(&[
             ("GEONAMES_PATH", "g"),
+            ("OWM_API_KEY", FAKE_KEY),
             ("DATABASE_URL", "postgres://localhost/db"),
             ("BILLING_REF_SECRET", "  secret-value  "),
         ])
@@ -371,6 +379,7 @@ mod tests {
         for secret in [None, Some("   ")] {
             let mut vars = vec![
                 ("GEONAMES_PATH", "g"),
+                ("OWM_API_KEY", FAKE_KEY),
                 ("DATABASE_URL", "postgres://localhost/db"),
             ];
             if let Some(value) = secret {
@@ -386,6 +395,7 @@ mod tests {
     fn billing_ref_secret_is_redacted_in_debug_output() {
         let config = config_from(&[
             ("GEONAMES_PATH", "g"),
+            ("OWM_API_KEY", FAKE_KEY),
             ("DATABASE_URL", "postgres://localhost/db"),
             ("BILLING_REF_SECRET", "super-secret-billing"),
         ])
@@ -407,7 +417,12 @@ mod tests {
             ("PORT", "70000"),
             ("BIND_ADDR", "not-an-ip"),
         ] {
-            let err = config_from(&[("GEONAMES_PATH", "g"), (var, value)]).unwrap_err();
+            let err = config_from(&[
+                ("GEONAMES_PATH", "g"),
+                ("OWM_API_KEY", FAKE_KEY),
+                (var, value),
+            ])
+            .unwrap_err();
             assert!(
                 matches!(&err, ConfigError::Invalid { var: v, .. } if *v == var),
                 "{var}={value} -> {err:?}"

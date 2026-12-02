@@ -42,6 +42,43 @@
       "specDelta": "none (tooling dev) — không spec-validator, không sinh test-scope (user duyệt plan 2026-12-01)",
       "completedAt": "2026-12-01",
       "residualRisk": "Ctrl+C thật / đóng cửa sổ terminal / PowerShell chưa nghiệm thu trực tiếp"
+    },
+    {
+      "id": "CR-009",
+      "slug": "backend-real-weather-only",
+      "workItem": "feature-backend-real-weather-only",
+      "classification": "MODIFY",
+      "status": "done",
+      "source": "bug \"khu vực Cầu Giấy hiển thị sai nhiệt độ\" (/fix-bug 2026-12-02) — root cause: backend mặc định WEATHER_PROVIDER=fixture, kịch bản overcast -0.5 °C → app làm tròn \"0°\"",
+      "decision": "user 2026-12-02: backend luôn lấy dữ liệu thật; giữ FixtureProvider làm test double; pnpm dev tự đọc OWM_API_KEY từ .env.local (decision #57)",
+      "pending": [],
+      "tasks": [
+        {
+          "task": "phase-1/task-01",
+          "review": "STRICT PASS",
+          "round": 1,
+          "report": ".context/review-reports/feature-backend-real-weather-only-phase-1-task-01-round-1-review.md"
+        },
+        {
+          "task": "phase-1/task-02",
+          "review": "STRICT FAIL",
+          "round": 1,
+          "report": ".context/review-reports/feature-backend-real-weather-only-phase-1-task-02-round-1-review.md"
+        },
+        {
+          "task": "phase-1/task-02",
+          "review": "STRICT PASS",
+          "round": 2,
+          "report": ".context/review-reports/feature-backend-real-weather-only-phase-1-task-02-round-2-review.md"
+        }
+      ],
+      "changeFile": "spec/changes/archive/2026-12-02-backend-real-weather-only.md",
+      "specDelta": "spec 1.3.1 → 1.4.0 (spec/updates/2026-12-02-backend-real-weather-only.md); scope v6 (spec/test-scope/current.json)",
+      "specValidation": ".context/review-reports/feature-backend-real-weather-only-spec-validation.md (PASS có điều kiện → G-1 OWM thật ĐÃ KIỂM 2026-12-02; G-3/G-6/G-9 đã xử lý)",
+      "startedAt": "2026-12-02",
+      "residualRisk": "Test Postgres chưa chạy local (CI job api chạy sau export); PowerShell chưa chạy trực tiếp; db_migrate không còn kiểm route /v1/weather qua app_with_database (MINOR)",
+      "liveVerify": "2026-12-02: 21.0286,105.7836 → 23.03 °C Clouds (OWM thật), không còn -0.5",
+      "completedAt": "2026-12-02"
     }
   ],
   "bugs": [

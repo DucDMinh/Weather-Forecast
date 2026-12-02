@@ -27,7 +27,6 @@ COPY --from=geonames /data/cities15000.txt /app/data/cities15000.txt
 
 ENV BIND_ADDR=0.0.0.0 \
     PORT=8080 \
-    WEATHER_PROVIDER=fixture \
     GEONAMES_PATH=/app/data/cities15000.txt
 
 USER app

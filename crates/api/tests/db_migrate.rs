@@ -11,7 +11,7 @@ use weather_api::config::Config;
 fn test_config(database_url: Option<&str>) -> Config {
     Config::from_lookup(|name| match name {
         "GEONAMES_PATH" => Some("tests/fixtures/cities_sample.txt".to_owned()),
-        "WEATHER_PROVIDER" => Some("fixture".to_owned()),
+        "OWM_API_KEY" => Some("test-key".to_owned()),
         "DATABASE_URL" => database_url.map(str::to_owned),
         "BILLING_REF_SECRET" => Some("test-billing-ref-secret".to_owned()),
         _ => None,
@@ -20,13 +20,12 @@ fn test_config(database_url: Option<&str>) -> Config {
 }
 
 #[tokio::test]
-async fn weather_and_geo_work_without_postgres() {
+async fn geo_works_without_postgres() {
+    // /v1/weather is not checked here: it would call real OWM with the fake key. Its routing is
+    // covered with an injected FixtureProvider in weather_api.rs / weather_ratelimit.rs.
     for database_url in [None, Some("  ")] {
         let router = app_with_database(&test_config(database_url)).await.unwrap();
-        for path in [
-            "/v1/weather?lat=21.0285&lon=105.8542&lang=vi",
-            "/v1/geo/search?q=Hanoi",
-        ] {
+        for path in ["/v1/geo/search?q=Hanoi"] {
             let request = Request::get(path).body(Body::empty()).unwrap();
             let response = router.clone().oneshot(request).await.unwrap();
             assert_eq!(response.status(), StatusCode::OK, "{path}");

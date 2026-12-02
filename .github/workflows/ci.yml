@@ -1,6 +1,7 @@
 # CI for the Weather App (R-71). Commands are copied verbatim from .context/project-config.md
 # (api_lint, api_typecheck, test, install, web_typecheck, web_lint) — keep them in sync.
-# No secrets: tests run against the fixture weather provider, never the real OWM API.
+# No secrets: tests inject FixtureProvider directly and use a fake OWM_API_KEY in Config lookups;
+# nothing in CI calls the real OWM API.
 name: CI
 
 on:
@@ -38,7 +39,6 @@ jobs:
     name: api (fmt + clippy + check + test + docker)
     runs-on: ubuntu-latest
     env:
-      WEATHER_PROVIDER: fixture
       TEST_DATABASE_URL: postgres://weather:weather@127.0.0.1:5432/weather?sslmode=disable
     services:
       postgres:

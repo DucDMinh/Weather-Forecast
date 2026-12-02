@@ -13,17 +13,33 @@ pub mod notify;
 pub mod ratelimit;
 pub mod weather;
 
+use std::sync::Arc;
+
 use axum::routing::get;
 use axum::{Extension, Router};
 use tower_http::trace::TraceLayer;
 
 use crate::config::Config;
+use crate::weather::provider::WeatherProvider;
 
 /// Builds the application router. Fallible because feature modules may load data at startup
 /// (e.g. the GeoNames index from `GEONAMES_PATH`).
 pub fn app(config: &Config) -> anyhow::Result<Router> {
+    assemble_app(config, weather::router(config)?)
+}
+
+/// Same router as [`app`] but with the weather provider injected. Tests use this to serve
+/// `FixtureProvider` without calling OWM; the production binary never reaches it.
+pub fn app_with_weather_provider(
+    config: &Config,
+    provider: Arc<dyn WeatherProvider>,
+) -> anyhow::Result<Router> {
+    assemble_app(config, weather::router_with_provider(config, provider))
+}
+
+fn assemble_app(config: &Config, weather_routes: Router) -> anyhow::Result<Router> {
     let v1 = Router::new()
-        .merge(weather::router(config)?)
+        .merge(weather_routes)
         .merge(geo::router(config)?)
         .merge(me::router())
         .merge(billing::router())

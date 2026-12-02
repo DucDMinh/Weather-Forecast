@@ -1,44 +1,40 @@
 # Demo Layer 4–5 — hướng dẫn chạy + checklist nghiệm thu
 
-Mốc DEMO = human checkpoint Layer 4 và Layer 5 ("core hoàn chỉnh"). Demo chạy **local** (decision #9): backend + app Android qua Expo Go hoặc dev build. Backend có 2 chế độ: `fixture` (dữ liệu mẫu, không gọi OWM) và `owm` (thời tiết thật từ OpenWeatherMap, Layer 5). Chi tiết từng phần: `crates/api/README.md`, `apps/mobile/README.md`.
+Mốc DEMO = human checkpoint Layer 4 và Layer 5 ("core hoàn chỉnh"). Demo chạy **local** (decision #9): backend + app Android qua Expo Go hoặc dev build. Backend luôn lấy thời tiết thật từ OpenWeatherMap (cần `OWM_API_KEY`; fixture chỉ là test double cho test/CI, không chạy được qua env). Chi tiết từng phần: `crates/api/README.md`, `apps/mobile/README.md`.
 
 ## 1. Chạy demo
 
 Mọi lệnh chạy từ root repo, trong Git Bash / shell POSIX (riêng `pnpm dev` có thêm ví dụ PowerShell).
 
-**Cách nhanh — một terminal:** từ root repo chạy `pnpm dev` (backend + Expo Go LAN) hoặc `pnpm dev:client` (backend + dev build). Chế độ backend đổi bằng env như sau:
+**Cách nhanh — một terminal:** từ root repo chạy `pnpm dev` (backend + Expo Go LAN) hoặc `pnpm dev:client` (backend + dev build). Script tự đọc `OWM_API_KEY` từ `.env.local` ở root (một dòng `OWM_API_KEY=<OWM_API_KEY>`; KHÔNG commit, KHÔNG in ra log). Hoặc đặt key trong shell (shell thắng `.env.local`):
 
 ```powershell
-# PowerShell — thời tiết thật OWM (key chỉ truyền qua env của shell; KHÔNG commit, KHÔNG in ra log)
-$env:WEATHER_PROVIDER='owm'; $env:OWM_API_KEY='...'; pnpm dev
+# PowerShell — key chỉ truyền qua env của shell
+$env:OWM_API_KEY='<OWM_API_KEY>'; pnpm dev
 ```
 
 ```sh
-# Bash (Git Bash) — cùng ý nghĩa; hoặc nạp key từ .env.local ở root như mục b) bên dưới
-WEATHER_PROVIDER=owm OWM_API_KEY=... pnpm dev
-# hoặc: set -a; . ./.env.local; set +a; WEATHER_PROVIDER=owm pnpm dev
+# Bash (Git Bash) — cùng ý nghĩa; hoặc để key trong .env.local ở root
+OWM_API_KEY=<OWM_API_KEY> pnpm dev
 ```
 
-Không set env nào thì mặc định là `fixture`. Trên PowerShell, `$env:...` giữ nguyên tới khi đóng cửa sổ: muốn quay lại `fixture` thì chạy `Remove-Item Env:WEATHER_PROVIDER, Env:OWM_API_KEY`. `apps/mobile/.env.local` vẫn cần `EXPO_PUBLIC_API_URL` trỏ tới IP LAN (bảng bên dưới). Cách chạy từng terminal như dưới vẫn dùng được; chi tiết: `README.md` gốc.
+Thiếu `OWM_API_KEY` ở cả shell lẫn `.env.local` → script báo lỗi và thoát, không chạy backend. Định dạng `.env.local`: một dòng `OWM_API_KEY=<OWM_API_KEY>`, giá trị đứng một mình (không ghi `# ghi chú` cùng dòng), lưu UTF-8. PowerShell 5.1 `echo … > .env.local` ghi UTF-16 → script báo thiếu key; dùng editor hoặc `Set-Content -Encoding utf8`. Trên PowerShell, `$env:...` giữ nguyên tới khi đóng cửa sổ: muốn bỏ thì chạy `Remove-Item Env:OWM_API_KEY`. `apps/mobile/.env.local` vẫn cần `EXPO_PUBLIC_API_URL` trỏ tới IP LAN (bảng bên dưới). Cách chạy từng terminal như dưới vẫn dùng được; chi tiết: `README.md` gốc.
 
-**Backend** (terminal 1) — chọn 1 trong 2 chế độ:
+**Backend** (terminal 1):
 
 ```sh
 sh crates/api/scripts/fetch-geonames.sh        # lần đầu: tải GeoNames → crates/api/data/
 
-# a) Dữ liệu mẫu (không cần key, kịch bản cố định — xem §2)
-GEONAMES_PATH=crates/api/data/cities15000.txt WEATHER_PROVIDER=fixture PORT=8080 \
-  cargo run -p weather-api
-
-# b) Thời tiết thật OWM (cần OWM_API_KEY trong .env.local ở root repo — KHÔNG commit, KHÔNG in key ra log)
+# Thời tiết thật OWM (cần OWM_API_KEY trong .env.local ở root repo — KHÔNG commit, KHÔNG in key ra log)
+# (nạp thủ công kiểu này cần .env.local là UTF-8 KHÔNG BOM + xuống dòng LF; không chắc thì dùng `pnpm dev:api`, script tự xử lý BOM/CRLF)
 set -a; . ./.env.local; set +a
-GEONAMES_PATH=crates/api/data/cities15000.txt WEATHER_PROVIDER=owm PORT=8080 \
+GEONAMES_PATH=crates/api/data/cities15000.txt PORT=8080 \
   cargo run -p weather-api
 
 curl http://localhost:8080/healthz              # kiểm tra backend đã lên
 ```
 
-`WEATHER_PROVIDER=owm` mà thiếu `OWM_API_KEY` → backend dừng ngay khi khởi động với lỗi rõ ràng.
+Thiếu `OWM_API_KEY` → backend dừng ngay khi khởi động với lỗi `missing required env var OWM_API_KEY`. `WEATHER_PROVIDER` tuỳ chọn, chỉ nhận `owm`.
 
 **App** (terminal 2) — tạo `apps/mobile/.env.local` từ `.env.example`, điền `EXPO_PUBLIC_API_URL`:
 
@@ -48,38 +44,20 @@ curl http://localhost:8080/healthz              # kiểm tra backend đã lên
 | Dev build trên emulator | `pnpm --dir apps/mobile android` | `http://10.0.2.2:8080` |
 | Dev build trên máy thật | `pnpm --dir apps/mobile android` | `http://<IP-LAN>:8080` |
 
-Đổi `.env.local` → dừng và chạy lại Metro. Đổi chế độ backend (fixture ↔ owm) không cần chạy lại Metro: kéo xuống làm mới trên app là đủ.
+Đổi `.env.local` → dừng và chạy lại Metro. Khởi động lại backend không cần chạy lại Metro: kéo xuống làm mới trên app là đủ.
 
 ## 2. Lưu ý dữ liệu trước khi nghiệm thu
 
-### 2a. Chế độ `fixture`
+Fixture (kịch bản mẫu theo toạ độ) đã bỏ khỏi chạy thật; dữ liệu là thời tiết thật từ OWM.
 
-Provider `fixture` chọn **1 trong 4 kịch bản** theo toạ độ (làm tròn 2 số lẻ, `crates/api/src/weather/provider.rs`). Cùng vị trí → luôn cùng kịch bản; giờ được dời theo giờ hiện tại cho trông như dữ liệu thật.
-
-| Kịch bản | Nền | Thử bằng thành phố (thêm qua tìm kiếm S5) |
-|---|---|---|
-| Nắng + có cảnh báo | `sun` | London (GB), Sydney (AU), Tokyo (JP) |
-| Mưa | `rain` | Ho Chi Minh City (VN), Seoul (KR), Berlin (DE) |
-| Đêm quang | `night` | Hanoi (VN), Paris (FR), Huế (VN) |
-| Âm u, **không có AQI** | `overcast` | Đà Nẵng (VN), Bangkok (TH), Cần Thơ (VN) |
-
-Chọn đúng quốc gia trong kết quả tìm (vd London **GB**, không phải London ở Canada). Nên thêm vị trí bằng **tìm kiếm**, không dựa vào GPS (GPS cho kịch bản tuỳ toạ độ máy). Kiểm nhanh 1 toạ độ: `curl "http://localhost:8080/v1/weather?lat=<lat>&lon=<lon>&lang=vi" -H "X-Install-Id: dev"` rồi xem `current.weather[0].icon`.
-
-Hành vi **đúng, không phải lỗi** khi chạy fixture:
-- Chữ mô tả thời tiết luôn tiếng Anh (fixture bỏ qua `lang`) → đổi ngôn ngữ ở Cài đặt chỉ đổi chữ giao diện, **không** đổi mô tả thời tiết. Dùng chế độ `owm` để thấy mô tả đổi theo ngôn ngữ.
-- Dòng mưa 60 phút: kịch bản **mưa** có mưa từng phút; nắng và âm u có dữ liệu từng phút nhưng không mưa → câu "không mưa"; kịch bản đêm không có dữ liệu từng phút → dòng ẩn.
-- Kịch bản đêm luôn là đêm, bất kể giờ thật.
-- Kịch bản âm u ẩn cả khối AQI (giả lập `air: null`).
-- Kịch bản nắng có khối cảnh báo.
-
-### 2b. Chế độ `owm` (Layer 5)
+### 2a. Dữ liệu thời tiết thật (OWM, Layer 5)
 
 - Mô tả thời tiết theo ngôn ngữ app (vd vi "mây đen u ám"); đổi ngôn ngữ ở Cài đặt → kéo làm mới → mô tả đổi theo.
 - Dòng mưa 60 phút và khối cảnh báo **có thể vắng** ở nhiều nơi (vd Hà Nội — decision #36): OWM không trả thì app ẩn dòng/khối, không báo lỗi.
 - Toạ độ được làm tròn 0.01 trước khi gọi OWM. Mỗi lần làm mới gọi OWM 2 request (One Call + Air Pollution, song song); cache server + trần theo IP vẫn bật nên dùng demo bình thường không lo hết quota.
 - OWM lỗi/quá hạn (8 s) → app nhận 503 với message cố định → banner "Không thể cập nhật" (có cache) hoặc màn lỗi (chưa có cache).
 
-### 2c. Chung
+### 2b. Chung
 
 - Server cache 600 s (`WEATHER_CACHE_TTL_SECS`) → "Cập nhật lúc" không đổi trong 10 phút dù làm mới. Muốn thấy đổi nhanh: chạy backend với `WEATHER_CACHE_TTL_SECS=60`.
 
@@ -87,17 +65,21 @@ Hành vi **đúng, không phải lỗi** khi chạy fixture:
 
 Đánh dấu `[x]` khi đạt; ghi lỗi kèm màn + bước tái hiện.
 
+Các mục `[x]` gắn nhãn **[lịch sử L4, dữ liệu mẫu fixture]** là bản ghi lịch sử: đã đạt trên dữ liệu mẫu fixture ở Layer 4, trước khi bỏ fixture. Các mục `[x]` không gắn nhãn đó (khối Layer 5, mục lỗi server dùng key giả) đã nghiệm thu với backend OWM. Fixture không còn chạy được, nên mục nào có `[ ] [OWM thật]` phải kiểm lại với thời tiết thật trước khi coi là nghiệm thu.
+
 **Onboarding (lần đầu mở app / sau khi xoá dữ liệu app)**
 - [x] Bước 1 Ngôn ngữ → bước 2 Quyền vị trí → bước 3 °C/°F, xong vào Home
 - [x] Cho quyền vị trí → Home hiện vị trí GPS; từ chối → Home hiện "Chưa chọn vị trí" (S11) với nút "CHỌN THÀNH PHỐ", drawer/Cài đặt vẫn dùng được
 - [x] Mở lại app → không hiện onboarding nữa
 
 **Home**
-- [x] Đủ khối: header vị trí, nhiệt độ hiện tại + cao/thấp + mô tả, theo giờ, theo ngày, chi tiết (UV, gió, áp suất, …), AQI (trừ kịch bản âm u), mặt trời/mặt trăng, cảnh báo (kịch bản nắng)
+- [ ] [OWM thật] Đủ khối: header vị trí, nhiệt độ hiện tại + cao/thấp + mô tả, theo giờ, theo ngày, chi tiết (UV, gió, áp suất, …), AQI, mặt trời/mặt trăng; cảnh báo chỉ hiện khi OWM trả cho vị trí đó (vắng thì ẩn khối, không lỗi — §2a)
   Ghi chú nghiệm thu L5: ngày trăng không mọc (vd Hà Nội 01/12, pha hạ huyền) → OWM `moonrise = 0` (API_SPEC §3.5) → card trăng vẫn đủ 3 phần, ô "Trăng mọc" hiện "Không mọc hôm nay" (CR-001, 2026-12-01).
-- [x] Nền đủ 4 biến thể `sun` / `rain` / `night` / `overcast` (fixture, thêm các thành phố ở §2a); vuốt ngang giữa vị trí → mỗi trang 1 nền
+- [x] [lịch sử L4, dữ liệu mẫu fixture] Nền đủ 4 biến thể `sun` / `rain` / `night` / `overcast`; vuốt ngang giữa vị trí → mỗi trang 1 nền
+- [ ] [OWM thật] Nền theo trạng thái thời tiết thật: kiểm ở các vị trí OWM đang ở đúng trạng thái (nắng/mưa/đêm/âm u); vuốt ngang → mỗi trang 1 nền
 - [x] Kéo xuống để làm mới chạy được; có skeleton khi tải lần đầu
-- [x] Dòng mưa 60 phút (fixture, thành phố kịch bản mưa, vd Ho Chi Minh City): hiện câu tóm tắt mưa; chạm → mở rộng biểu đồ 60 phút ngay trong Home
+- [x] [lịch sử L4, dữ liệu mẫu fixture — Ho Chi Minh City, kịch bản mưa] Dòng mưa 60 phút: hiện câu tóm tắt mưa; chạm → mở rộng biểu đồ 60 phút ngay trong Home
+- [ ] [OWM thật] Dòng mưa 60 phút: chỉ thấy khi thời điểm thật ở vị trí đó có mưa; không mưa hoặc OWM không trả thì dòng ẩn/câu "không mưa", không phải lỗi. Kiểm khi có mưa thật, chạm → mở rộng biểu đồ 60 phút
 - [x] Nút ☰ mở drawer; đầu drawer hiện "{vị trí} · {nhiệt độ} {mô tả}" của vị trí đang xem
 - [x] Chạm "Thêm" ở tiêu đề khối theo giờ → màn chi tiết theo giờ (S8)
 - [x] Chạm 1 hàng ngày → màn chi tiết theo ngày (S9) mở đúng ngày đó; đổi tab ngày được
@@ -114,8 +96,8 @@ Hành vi **đúng, không phải lỗi** khi chạy fixture:
 - [x] Giao diện: Hệ thống / Sáng / Tối
 - [x] Cài đặt giữ nguyên sau khi tắt mở lại app
 
-**Layer 5 — thời tiết thật + ngôn ngữ (chạy backend chế độ `owm`)**
-- [x] Home hiện dữ liệu thật của vị trí đang xem (nhiệt độ/mô tả khớp nguồn khác, vd trang OWM); vắng dòng mưa 60 phút/cảnh báo không báo lỗi (§2b)
+**Layer 5 — thời tiết thật + ngôn ngữ (chạy backend với OWM thật)**
+- [x] Home hiện dữ liệu thật của vị trí đang xem (nhiệt độ/mô tả khớp nguồn khác, vd trang OWM); vắng dòng mưa 60 phút/cảnh báo không báo lỗi (§2a)
 - [x] Đổi ngôn ngữ → kéo làm mới → mô tả thời tiết đổi theo ngôn ngữ
 - [x] Số thập phân theo ngôn ngữ app (G8, decision #32): vi "4,2 km", "1,5 m/s"; en "4.2 km". Xem ở khối chi tiết (tầm nhìn, gió, áp suất), dòng mưa, S8, S9
 - [x] Chạy qua Home, S6, S8, S9, onboarding với **ít nhất 3 ngôn ngữ mới** (gợi ý: hi, ru, ja hoặc zh): chữ hiển thị đúng ngôn ngữ, không còn chuỗi tiếng Anh sót, không có ô vuông/lỗi font
@@ -129,14 +111,14 @@ Hành vi **đúng, không phải lỗi** khi chạy fixture:
 
 - [x] Đã xem 1 vị trí, app đang mở → bật chế độ máy bay (emulator: tắt mạng) → kéo làm mới hoặc ra nền rồi vào lại: Home vẫn hiện dữ liệu cache + banner "Ngoại tuyến — cập nhật lúc …" + nút "Thử lại"
 - [x] Bật mạng lại → tự tải, banner biến mất
-- [x] Lỗi server có cache (decision #16): đã xem 1 vị trí, app đang mở, máy có mạng → dừng backend rồi chạy lại ở chế độ `owm` với key **giả** (không dùng/in key thật) để backend **trả về** 503 `upstream_unavailable`:
+- [x] Lỗi server có cache (decision #16): đã xem 1 vị trí, app đang mở, máy có mạng → dừng backend rồi chạy lại backend với key **giả** (không dùng/in key thật) để backend **trả về** 503 `upstream_unavailable`:
 
   ```bash
-  OWM_API_KEY=khong-hop-le GEONAMES_PATH=crates/api/data/cities15000.txt WEATHER_PROVIDER=owm PORT=8080 \
+  OWM_API_KEY=khong-hop-le GEONAMES_PATH=crates/api/data/cities15000.txt PORT=8080 \
     cargo run -p weather-api
   ```
 
-  → kéo làm mới: Home vẫn hiện cache + banner cam "Không thể cập nhật — dữ liệu lúc …" (khác banner Ngoại tuyến). Dừng backend, chạy lại bằng lệnh thật ở §1 (b) → kéo làm mới: tải được, banner mất.
+  → kéo làm mới: Home vẫn hiện cache + banner cam "Không thể cập nhật — dữ liệu lúc …" (khác banner Ngoại tuyến). Dừng backend, chạy lại bằng key thật (`pnpm dev:api`, §1) → kéo làm mới: tải được, banner mất.
 
   Ghi chú: chỉ tắt backend (không chạy lại) → banner "Ngoại tuyến" là **đúng** (xem ghi chú đầu mục). Khi deploy sau reverse proxy, backend chết thường được proxy trả 502 → app hiện banner lỗi server.
 - [x] (Tuỳ chọn) Vị trí chưa có cache + không mạng → màn lỗi "Không có kết nối mạng" + "Thử lại". Cách thử: thêm vị trí mới (cần mạng), tắt mạng **trước khi** dữ liệu tải xong — khó canh, bỏ qua nếu không tái hiện được

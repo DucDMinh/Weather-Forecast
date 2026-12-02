@@ -106,10 +106,13 @@ fn weather_app(
 fn full_app() -> Router {
     let config = Config::from_lookup(|name| match name {
         "GEONAMES_PATH" => Some("tests/fixtures/cities_sample.txt".to_owned()),
+        "OWM_API_KEY" => Some("test-key".to_owned()),
         _ => None,
     })
     .expect("test config is valid");
-    weather_api::app(&config).expect("app builds")
+    let provider: Arc<dyn WeatherProvider> =
+        Arc::new(FixtureProvider::new().expect("bundled fixtures parse"));
+    weather_api::app_with_weather_provider(&config, provider).expect("app builds")
 }
 
 fn get(uri: &str) -> Request<Body> {

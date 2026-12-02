@@ -26,16 +26,16 @@ cp apps/mobile/.env.example apps/mobile/.env.local
 
 ## Chạy nhanh bằng `pnpm dev` (từ root repo)
 
-`pnpm dev` ở root chạy backend (`crates/api`, cổng 8080) và Expo Go LAN trong cùng một terminal. Dùng `pnpm dev:api` (chỉ backend), `pnpm dev:app` (chỉ Expo Go) hoặc `pnpm dev:client` (Expo dev build). Override env backend như sau:
+`pnpm dev` ở root chạy backend (`crates/api`, cổng 8080) và Expo Go LAN trong cùng một terminal. Dùng `pnpm dev:api` (chỉ backend), `pnpm dev:app` (chỉ Expo Go; không cần key) hoặc `pnpm dev:client` (Expo dev build). Backend cần `OWM_API_KEY` (thời tiết thật): đặt một dòng `OWM_API_KEY=<OWM_API_KEY>` trong `.env.local` ở root repo (git-ignored, không commit, script không in giá trị), hoặc đặt trong shell:
 
 ```powershell
 # PowerShell
-$env:WEATHER_PROVIDER='owm'; $env:OWM_API_KEY='...'; pnpm dev
+$env:OWM_API_KEY='<OWM_API_KEY>'; pnpm dev
 ```
 
 ```sh
 # Bash (Git Bash)
-WEATHER_PROVIDER=owm OWM_API_KEY=... pnpm dev
+OWM_API_KEY=<OWM_API_KEY> pnpm dev
 ```
 
 `EXPO_PUBLIC_API_URL` vẫn đặt trong `apps/mobile/.env.local` (IP LAN của máy dev, xem bảng bên dưới); đổi file này thì dừng và chạy lại `pnpm dev`. Chi tiết hành vi script: `README.md` gốc, mục "Chạy nhanh bằng `pnpm dev`".

@@ -14,7 +14,7 @@
 
 ## Decisions
 
-### Decision 1: Fixture weather provider cho demo
+### Decision 1: Fixture weather provider cho demo — **SUPERSEDED bởi Decision 57 (2026-12-02)**
 - **Date:** 2026-11-29 (user duyệt tại checkpoint Layer 0)
 - **Context:** Demo không được chặn bởi OQ#3 (key OWM One Call 3.0).
 - **Decision:** `WEATHER_PROVIDER=fixture|owm` (default `fixture`); `FixtureProvider` đọc fixture OWM nhúng sẵn.
@@ -335,3 +335,10 @@
 - **Date:** 2026-12-02 (user chốt)
 - **Decision:** OQ#5 đã rõ cho việc tích hợp app. Product ID tuần, năm, tháng lấy từ các biến `EXPO_PUBLIC_SUB_*_ID`; gói tháng được bỏ qua nếu env trống. Giá theo khu vực và trial đủ điều kiện do Play Console cấu hình và SDK Play trả về. Hoãn cold-start của Task 03 tới khi có máy Android thật; các task Layer 8 độc lập tiếp tục theo tiêu chí riêng.
 - **Ref:** `SPECIFICATIONS.md` §9, `layer-8-task-02`, `layer-8-task-03`
+
+### Decision 57: Backend luôn lấy thời tiết thật (OWM), bỏ chế độ demo `fixture` khi chạy (CR-009, thay Decision 1)
+- **Date:** 2026-12-02 (user chốt qua `/fix-bug` "khu vực Cầu Giấy hiển thị sai nhiệt độ")
+- **Context:** Backend mặc định `WEATHER_PROVIDER=fixture`; `FixtureProvider` chọn 1 trong 4 kịch bản mẫu theo hash toạ độ, không xét địa lý. Toạ độ Cầu Giấy (~21.03, 105.78) rơi vào `onecall_overcast.json` (`temp -0.5`, daily `-3/2`), app làm tròn `-0.5` → `0°`. Root cause là dữ liệu demo, không phải lỗi hiển thị (`units.ts` đúng).
+- **Decision:** (1) Server chỉ chạy OWM thật: `OWM_API_KEY` bắt buộc, thiếu → không khởi động, lỗi nêu tên biến. (2) `WEATHER_PROVIDER` tuỳ chọn, chỉ chấp nhận `owm` (mặc định); giá trị khác (kể cả `fixture`) → lỗi khởi động, để lệnh cũ không âm thầm đổi chế độ. (3) `FixtureProvider` + fixture JSON **giữ làm test double** cho test/CI (CI không có secret), không chọn được qua env khi chạy thật. (4) `scripts/dev.mjs` tự nạp `OWM_API_KEY` từ `.env.local` ở root (không in key ra log; biến đã set trong shell thắng); thiếu key → báo lỗi rõ rồi dừng. (5) `Dockerfile` bỏ `WEATHER_PROVIDER=fixture`.
+- **Hệ quả:** máy dev/staging bắt buộc có `OWM_API_KEY`; hết quota OWM → app hiện banner "Không thể cập nhật" (R-30) thay vì số demo.
+- **Ref:** `spec/changes/2026-12-02-backend-real-weather-only.md`, `spec/updates/2026-12-02-backend-real-weather-only.md`, SPECIFICATIONS.md R-70 (Env backend + bảo mật key OWM)

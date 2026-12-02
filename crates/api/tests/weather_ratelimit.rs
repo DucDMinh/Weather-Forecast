@@ -14,7 +14,7 @@ use serde_json::Value;
 use tower::ServiceExt;
 use weather_api::config::Config;
 use weather_api::ratelimit::{INSTALL_ID_HEADER, RateLimiter};
-use weather_api::weather::provider::FixtureProvider;
+use weather_api::weather::provider::{FixtureProvider, WeatherProvider};
 use weather_api::weather::routes::{self, UPSTREAM_TIMEOUT, WeatherDeps};
 
 const HANOI: &str = "/v1/weather?lat=21.0285&lon=105.8542&lang=vi";
@@ -37,13 +37,16 @@ fn weather_app(limiter: RateLimiter) -> Router {
 fn full_app(extra: &[(&str, &str)]) -> Router {
     let config = Config::from_lookup(|name| match name {
         "GEONAMES_PATH" => Some("tests/fixtures/cities_sample.txt".to_owned()),
+        "OWM_API_KEY" => Some("test-key".to_owned()),
         _ => extra
             .iter()
             .find(|(var, _)| *var == name)
             .map(|(_, value)| (*value).to_owned()),
     })
     .expect("test config is valid");
-    weather_api::app(&config).expect("app builds")
+    let provider: Arc<dyn WeatherProvider> =
+        Arc::new(FixtureProvider::new().expect("bundled fixtures parse"));
+    weather_api::app_with_weather_provider(&config, provider).expect("app builds")
 }
 
 fn get_with_install(uri: &str, install_id: &str) -> Request<Body> {

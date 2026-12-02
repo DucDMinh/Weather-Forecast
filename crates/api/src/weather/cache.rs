@@ -300,14 +300,17 @@ mod tests {
 
     #[test]
     fn ttl_comes_from_config() {
-        let default = Config::from_lookup(|name| (name == "GEONAMES_PATH").then(|| "g".into()));
+        let default = Config::from_lookup(|name| match name {
+            "GEONAMES_PATH" | "OWM_API_KEY" => Some("g".into()),
+            _ => None,
+        });
         assert_eq!(
             TestCache::from_config(&default.unwrap()).ttl,
             Duration::from_secs(600)
         );
 
         let custom = Config::from_lookup(|name| match name {
-            "GEONAMES_PATH" => Some("g".into()),
+            "GEONAMES_PATH" | "OWM_API_KEY" => Some("g".into()),
             "WEATHER_CACHE_TTL_SECS" => Some("42".into()),
             "WEATHER_CACHE_MAX_ENTRIES" => Some("7".into()),
             _ => None,
