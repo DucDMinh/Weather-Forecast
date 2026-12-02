@@ -2,13 +2,15 @@
 // Notifications (Phase 5), Remove ads / Restore / Ad privacy (Phase 3-4) and Terms & Privacy (OQ#6)
 // are hidden, not disabled; later tasks add those rows. The ad banner lives at the app root.
 import type { TFunction } from 'i18next';
+import { isRunningInExpoGo } from 'expo';
 import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { openMediationDebugger } from '@/ads/adsService';
 import i18n, { getDeviceLanguage } from '@/i18n';
 import { LANGUAGE_NAMES } from '@/i18n/languages';
 import type { UnitSettings } from '@/settings/schema';
@@ -59,6 +61,7 @@ export function SettingsScreen() {
             ))}
           </Card>
         </View>
+        {__DEV__ && Platform.OS === 'android' && !isRunningInExpoGo() ? <MediationDebuggerRow /> : null}
         {version ? (
           <Text style={[theme.type.caption, styles.version, { color: theme.colors.text.tertiary }]}>
             {t('version', { version })}
@@ -66,6 +69,28 @@ export function SettingsScreen() {
         ) : null}
       </ScrollView>
     </SafeAreaView>
+  );
+}
+
+function MediationDebuggerRow() {
+  const { t } = useTranslation('errors', { i18n });
+  const [opening, setOpening] = useState(false);
+  const label = 'MAX Mediation Debugger';
+
+  const open = async () => {
+    if (opening) return;
+    setOpening(true);
+    try {
+      if (!(await openMediationDebugger())) Alert.alert(label, t('generic.body'));
+    } finally {
+      setOpening(false);
+    }
+  };
+
+  return (
+    <Card padding="list">
+      <SettingRow label={label} onPress={open} accessibilityState={{ busy: opening }} divider={false} />
+    </Card>
   );
 }
 
