@@ -91,7 +91,7 @@ Cron 15': cảnh báo mưa (mưa trong 1–2h tới) + cảnh báo nguy hiểm (
 - Chống trùng: mỗi alert id gửi 1 lần / thiết bị; cảnh báo mưa tối đa 1 lần / 3h / thiết bị; tóm tắt 1 lần/ngày theo timezone thiết bị.
 - FCM token invalid → xoá đăng ký.
 - Toạ độ đăng ký làm tròn 2 số lẻ (cùng key cache R-03).
-- Điều kiện "mưa trong 1–2h tới" (nguồn minutely/hourly, ngưỡng mm hoặc xác suất, cửa sổ thời gian) + nội dung tóm tắt hàng ngày `[cần xác nhận]` (OQ#7) — chốt trước task cron.
+- Điều kiện "mưa trong 1–2h tới" (nguồn minutely/hourly, ngưỡng mm hoặc xác suất, cửa sổ thời gian) + nội dung tóm tắt hàng ngày `[GIẢ ĐỊNH — Decision 62]` (OQ#7): mưa ≥ 0,5 mm trong 60 phút tới (minutely) hoặc pop ≥ 60% trong 2 giờ tới (hourly) và hiện không mưa; tóm tắt = nhiệt độ cao/thấp + xác suất mưa + tình trạng chính. Hằng số, đổi sau được.
 - AC: unit test logic chọn thiết bị (giờ tóm tắt theo timezone, chống trùng mưa/alert) pass; thiết bị thật nhận đủ 3 loại.
 
 ### R-10 Contract chung
