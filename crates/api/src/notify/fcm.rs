@@ -179,11 +179,15 @@ async fn classify_response(response: Response) -> Result<SendOutcome, FcmError> 
     if status.is_success() {
         return Ok(SendOutcome::Sent);
     }
-    if status == StatusCode::NOT_FOUND {
-        return Ok(SendOutcome::InvalidToken);
-    }
     let body = response.text().await.unwrap_or_default();
-    if has_unregistered_code(&body) {
+    classify_failure(status, &body)
+}
+
+/// Only the standard FCM `UNREGISTERED` error code marks a token dead. A bare 404 (proxy, wrong
+/// project path, outage page) is not proof the device is gone, so it stays an error and the
+/// registration is kept.
+fn classify_failure(status: StatusCode, body: &str) -> Result<SendOutcome, FcmError> {
+    if has_unregistered_code(body) {
         return Ok(SendOutcome::InvalidToken);
     }
     Err(FcmError::Upstream(status.as_u16()))
@@ -200,4 +204,37 @@ fn has_unregistered_code(body: &str) -> bool {
                 .any(|detail| detail.error_code.as_deref() == Some(UNREGISTERED_CODE))
         })
         .unwrap_or(false)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const UNREGISTERED_BODY: &str =
+        r#"{"error":{"code":404,"status":"NOT_FOUND","details":[{"errorCode":"UNREGISTERED"}]}}"#;
+
+    #[test]
+    fn unregistered_fcm_error_marks_token_invalid() {
+        assert_eq!(
+            classify_failure(StatusCode::NOT_FOUND, UNREGISTERED_BODY),
+            Ok(SendOutcome::InvalidToken)
+        );
+    }
+
+    #[test]
+    fn bare_not_found_is_an_error_not_an_invalid_token() {
+        assert_eq!(
+            classify_failure(StatusCode::NOT_FOUND, ""),
+            Err(FcmError::Upstream(404))
+        );
+        assert_eq!(
+            classify_failure(StatusCode::NOT_FOUND, "<html>404 page</html>"),
+            Err(FcmError::Upstream(404))
+        );
+        let not_found_without_details = r#"{"error":{"code":404,"status":"NOT_FOUND"}}"#;
+        assert_eq!(
+            classify_failure(StatusCode::NOT_FOUND, not_found_without_details),
+            Err(FcmError::Upstream(404))
+        );
+    }
 }

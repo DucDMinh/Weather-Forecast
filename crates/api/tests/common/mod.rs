@@ -16,6 +16,7 @@ use serde_json::Value;
 use tower::ServiceExt;
 use weather_api::config::OwmApiKey;
 use weather_api::ratelimit::RateLimiter;
+use weather_api::weather::cache::WeatherCache;
 use weather_api::weather::owm::{OWM_CALL_TIMEOUT, OwmProvider};
 use weather_api::weather::routes::{self, WeatherDeps};
 use wiremock::matchers::{method, path, query_param};
@@ -63,8 +64,10 @@ pub fn weather_app(provider: OwmProvider, upstream_timeout: Duration) -> Router 
         "/v1",
         routes::router(WeatherDeps {
             provider: Arc::new(provider),
-            cache_ttl: Duration::from_secs(600),
-            cache_max_entries: NonZeroUsize::new(100).unwrap(),
+            cache: Arc::new(
+                WeatherCache::new(Duration::from_secs(600))
+                    .with_max_entries(NonZeroUsize::new(100).unwrap()),
+            ),
             upstream_timeout,
             limiter: RateLimiter::default(),
         }),

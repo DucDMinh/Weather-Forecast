@@ -16,6 +16,7 @@ use serde_json::Value;
 use tower::ServiceExt;
 use weather_api::config::Config;
 use weather_api::ratelimit::RateLimiter;
+use weather_api::weather::cache::WeatherCache;
 use weather_api::weather::provider::{
     FixtureProvider, ProviderError, ProviderFuture, WeatherProvider, unix_now,
 };
@@ -95,8 +96,9 @@ fn weather_app(
         "/v1",
         routes::router(WeatherDeps {
             provider,
-            cache_ttl,
-            cache_max_entries: NonZeroUsize::new(100).unwrap(),
+            cache: Arc::new(
+                WeatherCache::new(cache_ttl).with_max_entries(NonZeroUsize::new(100).unwrap()),
+            ),
             upstream_timeout: FAST_TIMEOUT,
             limiter,
         }),

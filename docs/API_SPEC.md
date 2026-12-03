@@ -598,9 +598,11 @@ Cấu hình backend qua `GOOGLE_PLAY_PACKAGE` và `GOOGLE_PLAY_SERVICE_ACCOUNT_J
 
 **DELETE:** xoá dòng của chính install gọi, không ảnh hưởng install khác. Không có dòng vẫn trả 200 (idempotent). Sau DELETE, install không còn dòng nào để cron chọn gửi (L13).
 
-**Chưa có:** rate limit riêng cho `/v1/push` (không nằm trong task này, chưa có quyết định); cron gửi và dedupe (`last_rain_alert_at`, `last_summary_date`, `sent_alert_ids`) thuộc layer 13.
+**Chưa có:** rate limit riêng cho `/v1/push` (không nằm trong task này, chưa có quyết định); cron gửi và dedupe (`last_rain_alert_at`, `last_summary_date`, `sent_alert_ids`) đã có ở layer 13 (xem ghi chú cron bên dưới).
 
-Nguồn: `crates/api/src/notify/push_routes.rs`, `crates/api/migrations/0003_push.sql`. Test: `crates/api/tests/push_api.rs` (validation và no-DB chạy luôn; case DB cần `TEST_DATABASE_URL`).
+**Cron gửi (as-built layer 13, không phải endpoint):** `crates/api/src/notify/cron.rs` chỉ chạy khi có `DATABASE_URL` và cấu hình FCM; thiếu cấu hình thì log và bỏ qua, server vẫn khởi động. Mỗi phút xét tóm tắt hằng ngày; mỗi 15 phút xét thêm cảnh báo mưa và cảnh báo thời tiết nghiêm trọng. Lượt theo phút chỉ lấy thời tiết cho thiết bị đang đến hạn tóm tắt (trong cửa sổ, chưa gửi hôm nay), nên ô toạ độ không có thiết bị đến hạn không tốn lượt gọi OWM. Thời tiết dùng chung cache với `/v1/weather` theo (ô toạ độ 2 số lẻ, `lang` của đăng ký). Trạng thái đã gửi chỉ được ghi cho lần FCM nhận thành công; lỗi tạm thời (5xx, lỗi xác thực, lỗi mạng) để lượt sau gửi lại. Tóm tắt chỉ gửi trong 30 phút sau `summary_time` theo giờ thiết bị (`SUMMARY_WINDOW_MINUTES`), nên thiết bị đăng ký muộn trong ngày không nhận tóm tắt của ngày đó. Token chỉ bị xoá khi FCM trả lỗi `UNREGISTERED` trong body; 404 trơn không xoá, và mỗi lượt xoá tối đa 100 token. Khoá cảnh báo đã gửi giữ tối đa 50 khoá mới nhất mỗi thiết bị. Múi giờ không hợp lệ thì bỏ qua thiết bị đó, không ảnh hưởng thiết bị khác.
+
+Nguồn: `crates/api/src/notify/push_routes.rs`, `crates/api/src/notify/cron.rs`, `crates/api/migrations/0003_push.sql`. Test: `crates/api/tests/push_api.rs`, `crates/api/tests/notify_cron.rs` (validation và no-DB chạy luôn; case DB cần `TEST_DATABASE_URL`).
 
 ---
 
