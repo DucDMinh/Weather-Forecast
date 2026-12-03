@@ -7,6 +7,8 @@
 //! | `BILLING_REF_SECRET`     | yes if `DATABASE_URL` | — (secret, HMAC key for `billingRef`, R-06) |
 //! | `GOOGLE_PLAY_PACKAGE` | no | — (required with Google Play service account) |
 //! | `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` | no | — (secret, required with Play package) |
+//! | `FCM_PROJECT_ID`         | no       | — (Firebase project id; push sender is disabled when absent) |
+//! | `FCM_SERVICE_ACCOUNT_JSON` | no    | — (secret, service account for FCM HTTP v1; disabled when absent) |
 //! | `PLAY_REQUERY_TTL_SECS` | no | `21600` (6 hours, see decision #52) |
 //! | `OWM_API_KEY`            | yes      | — (secret, never logged) |
 //! | `WEATHER_PROVIDER`       | no       | `owm` (the only accepted value) |
@@ -110,6 +112,29 @@ impl PlayServiceAccount {
     }
 }
 
+/// Firebase service account JSON for FCM HTTP v1 (`FCM_SERVICE_ACCOUNT_JSON`). Its content is
+/// a private key, so `Debug` is redacted and the raw text never leaves this module.
+#[derive(Clone)]
+pub struct FcmServiceAccount(String);
+
+impl FcmServiceAccount {
+    pub fn new(json: impl Into<String>) -> Self {
+        Self(json.into())
+    }
+
+    /// Parsed key for OAuth JWT signing. The error deliberately omits the JSON text.
+    pub fn key(&self) -> anyhow::Result<yup_oauth2::ServiceAccountKey> {
+        serde_json::from_str(&self.0)
+            .map_err(|_| anyhow::anyhow!("invalid FCM_SERVICE_ACCOUNT_JSON"))
+    }
+}
+
+impl fmt::Debug for FcmServiceAccount {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("FcmServiceAccount(<redacted>)")
+    }
+}
+
 #[derive(Debug, Clone)]
 pub struct Config {
     pub bind_addr: SocketAddr,
@@ -124,6 +149,9 @@ pub struct Config {
     pub billing_ref_secret: Option<BillingRefSecret>,
     pub google_play_package: Option<String>,
     pub google_play_service_account: Option<PlayServiceAccount>,
+    /// FCM sender needs both this and `fcm_service_account`; either missing disables it.
+    pub fcm_project_id: Option<String>,
+    pub fcm_service_account: Option<FcmServiceAccount>,
     pub play_requery_ttl_secs: u64,
 }
 
@@ -200,6 +228,10 @@ impl Config {
         let google_play_service_account = lookup("GOOGLE_PLAY_SERVICE_ACCOUNT_JSON")
             .filter(|value| !value.trim().is_empty())
             .map(PlayServiceAccount);
+        // Optional: a missing or blank value only disables the FCM sender, never startup.
+        let fcm_project_id = optional_trimmed(&lookup, "FCM_PROJECT_ID");
+        let fcm_service_account =
+            optional_trimmed(&lookup, "FCM_SERVICE_ACCOUNT_JSON").map(FcmServiceAccount::new);
         // Zero would re-query Play on every /v1/me, so the parser rejects it (m8).
         let play_requery_ttl_secs = parse_or::<std::num::NonZeroU64>(
             "PLAY_REQUERY_TTL_SECS",
@@ -221,9 +253,18 @@ impl Config {
             billing_ref_secret,
             google_play_package,
             google_play_service_account,
+            fcm_project_id,
+            fcm_service_account,
             play_requery_ttl_secs,
         })
     }
+}
+
+/// Trimmed env value, or `None` when unset or blank.
+fn optional_trimmed(lookup: &impl Fn(&str) -> Option<String>, var: &str) -> Option<String> {
+    lookup(var)
+        .map(|value| value.trim().to_owned())
+        .filter(|value| !value.is_empty())
 }
 
 fn parse_or<T: std::str::FromStr>(
@@ -456,5 +497,51 @@ mod tests {
             );
             assert!(err.to_string().contains(var));
         }
+    }
+
+    #[test]
+    fn fcm_vars_are_optional_and_blank_values_count_as_unset() {
+        let unset = config_from(&[("GEONAMES_PATH", "g"), ("OWM_API_KEY", FAKE_KEY)]).unwrap();
+        assert!(unset.fcm_project_id.is_none());
+        assert!(unset.fcm_service_account.is_none());
+
+        let blank = config_from(&[
+            ("GEONAMES_PATH", "g"),
+            ("OWM_API_KEY", FAKE_KEY),
+            ("FCM_PROJECT_ID", "   "),
+            ("FCM_SERVICE_ACCOUNT_JSON", ""),
+        ])
+        .unwrap();
+        assert!(blank.fcm_project_id.is_none());
+        assert!(blank.fcm_service_account.is_none());
+
+        let set = config_from(&[
+            ("GEONAMES_PATH", "g"),
+            ("OWM_API_KEY", FAKE_KEY),
+            ("FCM_PROJECT_ID", "  demo-project  "),
+            (
+                "FCM_SERVICE_ACCOUNT_JSON",
+                "{\"private_key\":\"secret-fcm-key\"}",
+            ),
+        ])
+        .unwrap();
+        assert_eq!(set.fcm_project_id.as_deref(), Some("demo-project"));
+        assert!(set.fcm_service_account.is_some());
+    }
+
+    #[test]
+    fn fcm_service_account_is_redacted_in_debug_output() {
+        let config = config_from(&[
+            ("GEONAMES_PATH", "g"),
+            ("OWM_API_KEY", FAKE_KEY),
+            (
+                "FCM_SERVICE_ACCOUNT_JSON",
+                "{\"private_key\":\"secret-fcm-key\"}",
+            ),
+        ])
+        .unwrap();
+        let debug = format!("{config:?}");
+        assert!(!debug.contains("secret-fcm-key"), "{debug}");
+        assert!(debug.contains("FcmServiceAccount(<redacted>)"), "{debug}");
     }
 }
