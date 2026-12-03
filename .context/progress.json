@@ -280,7 +280,7 @@
     }
   ],
   "totalLayers": 15,
-  "currentLayer": 10,
+  "currentLayer": 11,
   "completedTasks": [
     {
       "task": "layer-0/task-01",
@@ -757,6 +757,27 @@
       "round": 2,
       "report": ".context/review-reports/build-weather-app-layer-10-task-02-round-2-review.md",
       "completedAt": "2026-12-03"
+    },
+    {
+      "task": "layer-11/task-01",
+      "review": "PASS",
+      "round": 1,
+      "report": ".context/review-reports/build-weather-app-layer-11-task-01-round-1-review.md",
+      "completedAt": "2026-12-03"
+    },
+    {
+      "task": "layer-11/task-02",
+      "review": "PASS",
+      "round": 1,
+      "report": ".context/review-reports/build-weather-app-layer-11-task-02-round-1-review.md",
+      "completedAt": "2026-12-03"
+    },
+    {
+      "task": "layer-11/task-03",
+      "review": "PASS",
+      "round": 1,
+      "report": ".context/review-reports/build-weather-app-layer-11-task-03-round-1-review.md",
+      "completedAt": "2026-12-03"
     }
   ],
   "inProgressTask": null,
@@ -867,5 +888,36 @@
       "hàng Terms&Privacy ở Cài đặt dùng getAdsConfig().privacyPolicyUrl, ẩn nếu thiếu (OQ#6)"
     ],
     "checkpoint": "chờ user duyệt commit + mở Layer 11"
+  },
+  "layer11": {
+    "lanes": {
+      "A": {
+        "tasks": [
+          "layer-11/task-01"
+        ],
+        "status": "done",
+        "note": "startup step 2–3 (connect/reconcile/paywall launch) + startupPaywallComplete + usePaywallTriggers + follow-up billing L9 (m1,m2,m3,m4,m5,m7)"
+      },
+      "B": {
+        "tasks": [
+          "layer-11/task-02",
+          "layer-11/task-03"
+        ],
+        "status": "done",
+        "note": "push client (src/push/push.ts) + FCM HTTP v1 sender (notify/fcm.rs + config)"
+      }
+    },
+    "verify": "typecheck 0 lỗi, lint sạch, jest 58 suite / 1142 test PASS; cargo fmt/clippy -D warnings/test -p weather-api PASS",
+    "specValidatorPhase": "bỏ qua theo chỉ đạo focus 2026-12-03",
+    "adsDeferred": "2026-12-03 user: chưa test được ads → làm tính năng trước. Hoãn: Jest never-when/VIP-no-ads integration (R-44), MINOR-A dismissals, flake dismissals.test, AC manual MAX/DebugView, đệm banner",
+    "pendingForRun": [
+      "Manual Play license tester: mua / restore / cài lại / huỷ / pending (R-50) — user chạy dev build",
+      "push client: đường native chưa chạy thiết bị, cần Firebase app thật (OQ#1)",
+      "D1: khoá RSA test-only inline ở crates/api/tests/fcm_sender.rs:16-44 (repo dev công khai) — chờ user chọn phương án",
+      "L12-01 backend /v1/push phải trả JSON {} (không 204) cho PUT/DELETE vì apiRequest ném lỗi khi body rỗng",
+      "task dùng FcmSender (L12/L13): 404 trơn bị coi InvalidToken → giới hạn xoá đăng ký hàng loạt",
+      "MINOR billingSdk.ts:51 connectToPlay() chưa nằm trong timeout 5 phút; m6 paywall nháy khi billing tắt; m8 cảnh báo act paywallCopy.test"
+    ],
+    "checkpoint": "chờ user duyệt commit + mở Layer 12"
   }
 }

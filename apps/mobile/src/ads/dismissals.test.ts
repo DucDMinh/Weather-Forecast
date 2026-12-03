@@ -66,9 +66,25 @@ describe('paywall dismissal counter (R-43)', () => {
     await useDismissalsStore.retryStorageRead();
 
     expect(useDismissalsStore.getState().paywallDismissalsWithoutPurchase).toBe(3);
+    // MINOR-C: the value written to the device is the one the app shows, not only the in-memory count.
+    expect(await storedCount()).toBe(3);
   });
 
-  it('keeps a reset from this session when a late rehydrate finishes', async () => {
+  // MINOR-B: the reset happens after the read has failed, so the late successful read is the one under test.
+  it('keeps a reset from this session when a late rehydrate finishes after a failed read', async () => {
+    await seedStorage(2);
+    jest.spyOn(console, 'warn').mockImplementation(() => {});
+    jest.spyOn(AsyncStorage, 'getItem').mockRejectedValueOnce(new Error('read failed'));
+    await useDismissalsStore.persist.rehydrate();
+
+    useDismissalsStore.getState().reset();
+    await useDismissalsStore.retryStorageRead();
+
+    expect(useDismissalsStore.getState().paywallDismissalsWithoutPurchase).toBe(0);
+    expect(await storedCount()).toBe(0);
+  });
+
+  it('a reset from this session survives a late rehydrate on a clean read', async () => {
     await seedStorage(2);
     useDismissalsStore.getState().reset();
 

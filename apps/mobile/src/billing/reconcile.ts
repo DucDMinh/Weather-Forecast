@@ -21,24 +21,37 @@ export type ReconcilePort<P extends VerifiablePurchase = VerifiablePurchase> = P
   nowMs: () => number;
 };
 
-// Exactly 24 h is not yet due: the window is "more than 24 h" since the last run.
-export function isForegroundReconcileDue(lastAtMs: number | null, nowMs: number): boolean {
-  return lastAtMs === null || nowMs - lastAtMs > FOREGROUND_RECONCILE_INTERVAL_MS;
+// True only while `nowMs` is inside [sinceMs, sinceMs + windowMs). A negative elapsed time means the
+// device clock went back (or the stamp is from the future): that is treated as "no longer inside", so a
+// stored stamp can never freeze the schedule until the clock catches up again (reviewer m4).
+export function isWithinWindow(sinceMs: number, windowMs: number, nowMs: number): boolean {
+  const elapsedMs = nowMs - sinceMs;
+  return elapsedMs >= 0 && elapsedMs < windowMs;
 }
 
+// Exactly 24 h is not yet due: the window is "more than 24 h" since the last run. A future stamp is due.
+export function isForegroundReconcileDue(lastAtMs: number | null, nowMs: number): boolean {
+  if (lastAtMs === null) return true;
+  const elapsedMs = nowMs - lastAtMs;
+  return elapsedMs < 0 || elapsedMs > FOREGROUND_RECONCILE_INTERVAL_MS;
+}
+
+// A stored interval is clamped to the ceiling first, so a corrupt or hand-edited value cannot stall retries.
 export function nextBackoffIntervalMs(previous: ReconcileBackoff | null): number {
   if (!previous) return RECONCILE_BACKOFF_FLOOR_MS;
-  return Math.min(previous.intervalMs * 2, RECONCILE_BACKOFF_CEILING_MS);
+  const clampedPrevious = Math.min(previous.intervalMs, RECONCILE_BACKOFF_CEILING_MS);
+  return Math.min(clampedPrevious * 2, RECONCILE_BACKOFF_CEILING_MS);
 }
 
-function backoffEndsAtMs(backoff: ReconcileBackoff): number {
-  return backoff.failedAtMs + backoff.intervalMs;
+function isInBackoff(backoff: ReconcileBackoff, nowMs: number): boolean {
+  const intervalMs = Math.min(backoff.intervalMs, RECONCILE_BACKOFF_CEILING_MS);
+  return isWithinWindow(backoff.failedAtMs, intervalMs, nowMs);
 }
 
 // Open always tries, except within the floor right after a failed run.
 export async function reconcileOnOpen<P extends VerifiablePurchase>(port: ReconcilePort<P>): Promise<void> {
   const backoff = await port.readBackoff();
-  if (backoff && port.nowMs() - backoff.failedAtMs < RECONCILE_BACKOFF_FLOOR_MS) return;
+  if (backoff && isWithinWindow(backoff.failedAtMs, RECONCILE_BACKOFF_FLOOR_MS, port.nowMs())) return;
   await runReconcile(port);
 }
 
@@ -47,7 +60,7 @@ export async function reconcileOnForeground<P extends VerifiablePurchase>(port: 
   const lastAtMs = await port.readLastReconcileAt();
   if (!isForegroundReconcileDue(lastAtMs, port.nowMs())) return false;
   const backoff = await port.readBackoff();
-  if (backoff && port.nowMs() < backoffEndsAtMs(backoff)) return false;
+  if (backoff && isInBackoff(backoff, port.nowMs())) return false;
   await runReconcile(port);
   return true;
 }

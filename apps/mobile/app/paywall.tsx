@@ -19,6 +19,20 @@ export default function PaywallRoute() {
   const [priceLoadFailed, setPriceLoadFailed] = useState(false);
   const [status, setStatus] = useState<PaywallStatus>('idle');
   const leftRef = useRef(false);
+  // Set on unmount, so a purchase or restore that settles afterwards does not set state on a gone screen (m7).
+  const mountedRef = useRef(true);
+  // Set while a purchase or restore runs: a second tap is ignored even before React re-renders (m2).
+  const busyRef = useRef(false);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
+  const setStatusIfMounted = useCallback((next: PaywallStatus) => {
+    if (mountedRef.current) setStatus(next);
+  }, []);
 
   // Runs once. `dismissedWithoutPurchase` feeds the interstitial policy; a purchase must not count.
   const leave = useCallback(
@@ -73,34 +87,47 @@ export default function PaywallRoute() {
       return;
     }
     if (outcomes.length === 0) {
-      setStatus('idle');
+      setStatusIfMounted('idle');
       return;
     }
     const transientOrRejected = outcomes.some((outcome) => outcome.status === 'retry-later' || outcome.status === 'invalid');
-    setStatus(transientOrRejected ? 'failed' : 'pending');
+    setStatusIfMounted(transientOrRejected ? 'failed' : 'pending');
   };
 
-  const buyPlan = async (productId: string) => {
+  // The single entry for purchase and restore: a call that arrives while one is running is dropped.
+  const runExclusive = async (work: () => Promise<void>): Promise<void> => {
+    if (busyRef.current) return;
+    busyRef.current = true;
     setStatus('busy');
     try {
-      const outcome: PurchaseStartOutcome = await purchaseSubscription({ productId }, purchasePort);      if (outcome.status === 'verified') leave(false);
-      else if (outcome.status === 'blocked-already-held') settleRestore(await restoreHeldPurchases(purchasePort));
-      else setStatus(statusForStart(outcome.status));
-    } catch (error) {
-      console.warn('[paywall] purchase failed', error);
-      setStatus('failed');
+      await work();
+    } finally {
+      busyRef.current = false;
     }
   };
 
-  const restorePurchases = async () => {
-    setStatus('busy');
-    try {
-      settleRestore(await restoreHeldPurchases(purchasePort));
-    } catch (error) {
-      console.warn('[paywall] restore failed', error);
-      setStatus('failed');
-    }
-  };
+  const buyPlan = (productId: string) =>
+    runExclusive(async () => {
+      try {
+        const outcome: PurchaseStartOutcome = await purchaseSubscription({ productId }, purchasePort);
+        if (outcome.status === 'verified') leave(false);
+        else if (outcome.status === 'blocked-already-held') settleRestore(await restoreHeldPurchases(purchasePort));
+        else setStatusIfMounted(statusForStart(outcome.status));
+      } catch (error) {
+        console.warn('[paywall] purchase failed', error);
+        setStatusIfMounted('failed');
+      }
+    });
+
+  const restorePurchases = () =>
+    runExclusive(async () => {
+      try {
+        settleRestore(await restoreHeldPurchases(purchasePort));
+      } catch (error) {
+        console.warn('[paywall] restore failed', error);
+        setStatusIfMounted('failed');
+      }
+    });
 
   // Billing off: nothing to sell, so the route leaves at once and does not count as a dismissal.
   if (!billingOn) return null;

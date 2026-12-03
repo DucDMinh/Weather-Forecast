@@ -18,8 +18,6 @@ import type { PurchasePort, SubscriptionRequest } from './purchase';
 import type { ReconcileBackoff, ReconcilePort } from './reconcile';
 
 export const GATE_TIMEOUT_MS = 30_000;
-// The Play sheet waits on the user, so it gets minutes. A hang there still ends the busy state.
-export const PURCHASE_SHEET_TIMEOUT_MS = 5 * 60 * 1000;
 export const LAST_RECONCILE_KEY = 'billing-last-reconcile-at';
 export const RECONCILE_BACKOFF_KEY = 'billing-reconcile-backoff';
 
@@ -32,6 +30,11 @@ export function withTimeout<T>(work: Promise<T>, timeoutMs: number, label: strin
     timer = setTimeout(() => reject(new Error(`${label} timed out`)), timeoutMs);
   });
   return Promise.race([work, timeout]).finally(() => clearTimeout(timer));
+}
+
+// Test-only: the price cache is module state, so each test starts with it empty.
+export function resetPlaySubscriptionCacheForTests(): void {
+  knownPlaySubscriptions.clear();
 }
 
 // Loads Play prices (with localized display prices and offers) into the cache and returns them.
@@ -65,13 +68,10 @@ function isFreeTrialOffer(offer: SubscriptionOffer): boolean {
   return offer.pricingPhasesAndroid?.pricingPhaseList.some((phase) => phase.priceAmountMicros === '0') ?? false;
 }
 
+// The sheet timeout lives in billingSdk, next to the listeners it has to remove.
 async function requestSubscriptionFor(request: SubscriptionRequest): Promise<PlayPurchase | null> {
   const offerToken = request.offerToken ?? (await resolveOfferToken(request.productId));
-  return withTimeout(
-    requestPlaySubscription({ productId: request.productId, offerToken }),
-    PURCHASE_SHEET_TIMEOUT_MS,
-    'Play purchase sheet',
-  );
+  return requestPlaySubscription({ productId: request.productId, offerToken });
 }
 
 async function getHeldPurchasesWithPrices(): Promise<PlayPurchase[]> {
@@ -85,7 +85,8 @@ export function createPurchasePort(): PurchasePort<PlayPurchase> {
     requestSubscription: requestSubscriptionFor,
     finishPurchase: (purchase) => withTimeout(finishPlayPurchase(purchase), GATE_TIMEOUT_MS, 'Play finish'),
     hasKnownPrice: (productId) => knownPlaySubscriptions.has(productId),
-    applyVerifiedVip: (vip) => useVipStore.getState().setVipFromVerify(vip),
+    applyVerifiedVip: (vip) =>
+      withTimeout(useVipStore.getState().setVipFromVerify(vip), GATE_TIMEOUT_MS, 'VIP apply'),
   };
 }
 

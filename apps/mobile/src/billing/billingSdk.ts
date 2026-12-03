@@ -41,15 +41,24 @@ export async function fetchSubscriptions(): Promise<PlaySubscription[]> {
 
 export type PlaySubscriptionRequest = { productId: string; offerToken: string };
 
+// The Play sheet waits on the user, so it gets minutes. A hang there still ends the busy state.
+export const PURCHASE_SHEET_TIMEOUT_MS = 5 * 60 * 1000;
+
 // react-native-iap v17 reports the Play sheet outcome through listeners, not through requestPurchase's
-// return value. Listeners are removed on every settle path so a finished purchase cannot leak callbacks.
+// return value. Every settle path (result, error, timeout) removes both listeners and the timer, so a
+// finished or abandoned purchase cannot leak callbacks.
 export async function requestSubscription(request: PlaySubscriptionRequest): Promise<PlayPurchase | null> {
   const sdk = await connectToPlay();
   if (!sdk) throw new Error('Play Billing is not available in this build.');
 
   return new Promise<PlayPurchase | null>((resolve, reject) => {
     const listeners: { remove: () => void }[] = [];
+    const timer = setTimeout(
+      () => settle(() => reject(new Error('Play purchase sheet timed out'))),
+      PURCHASE_SHEET_TIMEOUT_MS,
+    );
     const settle = (finish: () => void) => {
+      clearTimeout(timer);
       listeners.forEach((listener) => listener.remove());
       finish();
     };

@@ -167,3 +167,19 @@ Với mỗi OQ còn mở, phương án chung: **A.** User quyết và cung cấp
 | O-4 | consentOpen khi mở lại Ad privacy | ĐÃ ĐÓNG — `uiStore.consentOpen` + `BannerHost` |
 | B-3, B-4 | reconcile + `startupPaywallComplete` | CÒN — `layer-11-task-01` (chủ duy nhất); interstitial fail-closed tới lúc đó |
 | B-8 | Kiểm thiết bị thật | CÒN — user chạy dev build (banner, DebugView, mua/restore) |
+
+## L11 (2026-12-03) — việc nối dây billing đã làm
+
+| # | Việc | Trạng thái / bằng chứng |
+|---|---|---|
+| B-3 | Kết nối billing + `reconcileOnAppOpen/Foreground` | ĐÃ ĐÓNG — `startup/startupSequence.ts` (connect+giá ≤15 s, reconcile ≤15 s, foreground), test `startupSequence.test.ts`; L11-A1 PASS r1 (STRICT) |
+| B-4 | `startupPaywallComplete` đúng lúc (N-2/G-04) | ĐÃ ĐÓNG — set trong `finally` sau khi push `/paywall` hoặc bỏ qua, không chờ đóng paywall; chặn vĩnh viễn không xảy ra (tối đa ~60 s) |
+| — | Paywall khi về từ nền ≥ 10 s | ĐÃ ĐÓNG — `premium/usePaywallTriggers.ts` (+test) |
+| — | Follow-up review L9 task 06/07: m1 m2 m3 m4 m5 m7 | ĐÃ ĐÓNG — billingSdk/purchasePort/reconcile/paywall.tsx + test |
+| — | Push client (R-61) | ĐÃ ĐÓNG — `src/push/push.ts` (+test); L11-B1 PASS r1; native path chưa chạy thiết bị |
+| — | FCM HTTP v1 sender (R-09) | ĐÃ ĐÓNG — `crates/api/src/notify/fcm.rs`, `tests/fcm_sender.rs`; L11-B2 PASS r1 (STRICT) |
+| B-8 | Kiểm thiết bị thật | CÒN — mua/restore bằng Play license tester do user chạy; phần ads hoãn |
+| ADS-DEFERRED | Never-when/VIP-no-ads integration (R-44), MINOR-A dismissals, flake `dismissals.test` (rò `retryStorageRead`), AC manual MAX/DebugView, đệm banner | HOÃN theo chỉ đạo user 2026-12-03 (chưa test được ads) |
+| D1 | Khoá RSA test-only inline trong `tests/fcm_sender.rs:16-44`, repo `dev` công khai | MỞ — chờ user chọn (a) giữ / (b) ghép header bằng `concat!` (khuyến nghị) / (c) dev-dep `rsa` / (d) fixture + allowlist |
+| L12-01 | Backend `/v1/push` phải trả JSON `{}` (không 204) | CHỦ: layer-12-task-01 — `api/client.ts:63-64` ném lỗi khi 2xx body rỗng |
+| L12/13 | Task dùng `FcmSender`: 404 trơn → `InvalidToken` | CHỦ: task xoá đăng ký — chỉ tin 404 khi body là lỗi chuẩn FCM hoặc giới hạn số đăng ký xoá mỗi lô |

@@ -10,8 +10,11 @@ import {
 } from './purchase';
 import {
   FOREGROUND_RECONCILE_INTERVAL_MS,
+  RECONCILE_BACKOFF_CEILING_MS,
   RECONCILE_BACKOFF_FLOOR_MS,
   isForegroundReconcileDue,
+  isWithinWindow,
+  nextBackoffIntervalMs,
   reconcileOnForeground,
   reconcileOnOpen,
   type ReconcileBackoff,
@@ -239,6 +242,21 @@ describe('restore and reconcile (R-50, R-07)', () => {
   it('exactly 24 h since the last run is not yet due', () => {
     expect(isForegroundReconcileDue(NOW_MS - FOREGROUND_RECONCILE_INTERVAL_MS, NOW_MS)).toBe(false);
     expect(isForegroundReconcileDue(NOW_MS - FOREGROUND_RECONCILE_INTERVAL_MS - 1, NOW_MS)).toBe(true);
+  });
+
+  // m4: a device clock that went back must not freeze the schedule until it catches up again.
+  it('a stamp in the future counts as due, not as a recent run', () => {
+    expect(isForegroundReconcileDue(NOW_MS + 60_000, NOW_MS)).toBe(true);
+  });
+
+  it('a failure stamp in the future is not inside the backoff window', () => {
+    expect(isWithinWindow(NOW_MS + 60_000, RECONCILE_BACKOFF_FLOOR_MS, NOW_MS)).toBe(false);
+    expect(isWithinWindow(NOW_MS - 1_000, RECONCILE_BACKOFF_FLOOR_MS, NOW_MS)).toBe(true);
+  });
+
+  it('a stored interval above the ceiling is clamped before the next doubling', () => {
+    const previous: ReconcileBackoff = { failedAtMs: NOW_MS, intervalMs: 10 * RECONCILE_BACKOFF_CEILING_MS };
+    expect(nextBackoffIntervalMs(previous)).toBe(RECONCILE_BACKOFF_CEILING_MS);
   });
 
   it('a Play connection error does not stamp the run', async () => {
