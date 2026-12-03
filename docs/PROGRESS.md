@@ -3,8 +3,8 @@
 > **File tự sinh — đừng sửa tay.** Nguồn: `.context/progress.json` (sự thật về trạng thái) + `tasks/weather-app/` + `docs/diagrams/layer-plan.md`.
 > Sinh lại: `node scripts/gen-progress.mjs`. Quy ước cập nhật tiến độ: xem `README.md` § Tiến độ.
 
-- **Task xong:** 66/80
-- **Layer đang mở:** 9 / 14 (layer 0–14)
+- **Task xong:** 68/80
+- **Layer đang mở:** 10 / 14 (layer 0–14)
 - Mỗi layer kết thúc bằng checkpoint duyệt; layer N+1 chỉ bắt đầu khi layer N xong + được duyệt.
 
 ## Tổng quan layer
@@ -20,8 +20,8 @@
 | 6 |  | ✅ xong |
 | 7 |  | ✅ xong |
 | 8 |  | ✅ xong |
-| 9 |  | ✅ xong ← đang mở |
-| 10 |  | ⏳ chưa làm |
+| 9 |  | ✅ xong |
+| 10 |  | ✅ xong ← đang mở |
 | 11 |  | ⏳ chưa làm |
 | 12 |  | ⏳ chưa làm |
 | 13 |  | ⏳ chưa làm |
@@ -143,12 +143,12 @@
 | [layer-9/task-06](../tasks/weather-app/layer-9-task-06.md) | Billing wiring: SDK mua/finish, PurchasePort prod, reconcile backoff, paywall nối mua/restore/đóng | ✅ | PASS (round 1) | 2026-12-03 |
 | [layer-9/task-07](../tasks/weather-app/layer-9-task-07.md) | Ads gap closure: bộ đếm dismissal (R-43), paywallOpen theo route, revenue banner, trigger đóng paywall | ✅ | PASS (round 2) | 2026-12-03 |
 
-## Layer 10 — ⏳ chưa làm
+## Layer 10 — ✅ xong
 
 | Task | Nội dung | Trạng thái | Review | Ngày |
 |---|---|---|---|---|
-| [layer-10/task-01](../tasks/weather-app/layer-10-task-01.md) | Cài đặt KHÁC + "Gói của bạn" (S12) + mục drawer Gỡ quảng cáo | ⏳ |  |  |
-| [layer-10/task-02](../tasks/weather-app/layer-10-task-02.md) | Startup sequence step 1 + nối ads vào root/navigation + kiểm thiết bị thật | ⏳ |  |  |
+| [layer-10/task-01](../tasks/weather-app/layer-10-task-01.md) | Cài đặt KHÁC + "Gói của bạn" (S12) + mục drawer Gỡ quảng cáo | ✅ | PASS (round 1) | 2026-12-03 |
+| [layer-10/task-02](../tasks/weather-app/layer-10-task-02.md) | Startup sequence step 1 + nối ads vào root/navigation + kiểm thiết bị thật | ✅ | PASS (round 2) | 2026-12-03 |
 
 ## Layer 11 — ⏳ chưa làm
 
