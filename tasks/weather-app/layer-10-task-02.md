@@ -29,6 +29,10 @@ R-60 (step 1), R-40, R-41, R-42, R-46
 ## Acceptance Criteria
 - [ ] Jest: step 1 timeout 30 s không chặn app; lỗi init → app vẫn chạy, ads off
 - [ ] Jest: không interstitial trong onboarding/consent (R-42)
+- [ ] **(gap L9 G-05)** Render test: root dùng `BannerHost` (không còn `BannerSlot` rỗng); có đúng 1 banner; kiểm đệm đáy không bị cộng đôi ở `LocationsScreen` và `HourlyDetailScreen` (SafeAreaView edge bottom + inset của BannerHost): sửa hoặc ghi quyết định vào design-spec §4.21
+- [ ] **(gap L9 G-04)** Jest: `useInterstitialTriggers()` được mount ở root; (`startupPaywallComplete` do **layer-11-task-01 sở hữu duy nhất**, task này KHÔNG set cờ đó); `consentOpen` bật trong lúc consent flow và tắt khi xong
+- [ ] **(hand-off L7 G-6, gap L9 N-6)** Jest: startup gọi `useVipStore.refresh()` lúc khởi động và khi app về foreground; ads/paywall đọc VIP qua `selectVipStatus`/`selectAdsAllowed` (R-45)
+- [ ] **(gap L9 G-03a)** Jest: `startAds()` được gọi ở step 1; `startAdRevenueTracking` được đăng ký cho CẢ ad unit banner lẫn interstitial đúng 1 lần (kiểm không đăng ký trùng khi remount/Fast Refresh)
 - [ ] Manual: banner + interstitial test hiển thị; `ad_impression` thấy trong DebugView (R-46 AC) — ghi bằng chứng
 
 ## Verify
@@ -50,6 +54,9 @@ R-60 (step 1), R-40, R-41, R-42, R-46
 - `apps/mobile/app/_layout.tsx`
 - `apps/mobile/src/features/home/HomeScreen.tsx`
 - `apps/mobile/app/(drawer)/_layout.tsx` (bổ sung replan 2026-11-30)
+- `apps/mobile/src/features/locations/LocationsScreen.tsx` (chỉ nếu kiểm đệm đáy đôi cho thấy phải sửa; bổ sung gap closure L9 2026-12-02)
+- `apps/mobile/src/features/hourly/HourlyDetailScreen.tsx` (như trên)
+- `apps/mobile/src/ads/adsService.ts` (chỉ nếu cần gọi `startAdRevenueTracking`; không đổi logic SDK) (bổ sung gap closure L9 2026-12-02)
 
 ## Notes
 - Step 2–3 (billing, paywall) ở Layer 11 (layer-11-task-01); step 4 (thông báo) ở Layer 13 (layer-13-task-02).

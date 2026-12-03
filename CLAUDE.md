@@ -205,6 +205,30 @@ Code ≠ intent → ghi gap vào gap register (nếu có, vd `docs/changes/TECHN
 - **Session handoff**: dừng ở ranh giới step → ghi Run Journal (write-ahead); session mới resume qua
   `/resume-work` (xem § Session Handoff) — **đĩa là sự thật**, pointer là hint.
 
+## Gap · Open Question · Câu hỏi cho user (bắt buộc, mọi agent)
+
+Áp dụng cho **mọi** gap (do spec-validator, reviewer hay agent tự phát hiện), mọi open question (`OQ#`), mọi
+quyết định cần user, và **mọi câu hỏi hỏi user** (chat thường, `AskUserQuestion`, checkpoint, báo cáo cuối layer).
+
+1. **Ghi sổ, không chỉ nằm trong report/journal.** Mỗi gap/OQ phải có 1 mục trong gap register
+   `docs/changes/TECHNICAL_REQUIREMENT_GAPS.md` (ID, mức HIGH/MED/LOW, trạng thái, chủ, nguồn). Đóng gap phải
+   kèm bằng chứng (test / commit / report). Không có bằng chứng → vẫn `mở`.
+2. **Mỗi mục trình bày cho user phải đủ 6 phần** — thiếu phần nào coi như chưa báo cáo xong:
+   - **Là gì:** 1–2 câu bằng lời thường. Không dùng mã trần (`G-04`, `N-10`, `OQ#6`) mà không giải thích kèm.
+   - **Bằng chứng:** `file:line`, report hoặc decision liên quan.
+   - **Hậu quả nếu bỏ qua:** cụ thể, người dùng/nhà phát triển sẽ thấy gì, rủi ro gì.
+   - **Phương án:** 2–4 phương án; mỗi phương án nêu làm gì, ưu điểm, nhược điểm hoặc chi phí, ai làm.
+   - **Khuyến nghị:** chọn 1 phương án kèm lý do (không liệt kê rồi bỏ lửng).
+   - **Trạng thái và chủ:** mở / có chủ (task nào) / đã đóng (bằng chứng).
+3. **Câu hỏi cho user không được hỏi trần** ("bạn muốn gì?"). Phải tự đứng được vì user có thể chỉ thấy hộp
+   câu hỏi: nêu bối cảnh, hệ quả của từng lựa chọn, và khuyến nghị. Với `AskUserQuestion`: bối cảnh nằm trong
+   `question`, mỗi option có `description` nêu đánh đổi.
+4. **Không tự đóng gap bằng cách đổi intent docs cho khớp code** (xem Doc Impact & Reconcile), và **không bịa dữ
+   liệu** (URL, giá, ID, copy pháp lý) để cho gap "xong". Thiếu dữ liệu → ghi `chờ user` kèm phương án.
+5. **Đã chốt thì ghi lại đúng trạng thái.** Khi OQ/gap đã được quyết thì cập nhật sổ và không nhắc lại là "còn
+   mở". Nếu phát hiện báo cáo trước đó sai (ví dụ liệt kê nhầm), nói rõ và sửa.
+6. Viết bằng tiếng Việt, rõ ràng, có dấu đầy đủ; thuật ngữ kỹ thuật giữ nguyên.
+
 ## Tool Loop Guard
 
 - Không chạy lặp cùng 1 shell/search/read command y hệt quá 1 lần.

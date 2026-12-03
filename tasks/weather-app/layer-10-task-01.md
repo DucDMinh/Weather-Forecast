@@ -34,7 +34,10 @@ Hiện nhóm KHÁC ở Cài đặt: Gỡ quảng cáo → Paywall (VIP → "Gói
 ## Acceptance Criteria
 - [ ] Render test: VIP → hàng thành "Gói của bạn" ở cả Cài đặt và drawer
 - [ ] Restore: spinner + snackbar 2 kết quả
+- [ ] **(gap L9 G-01)** Restore ở Cài đặt dùng `restoreHeldPurchases` với port prod (`billing/purchasePort.ts`, task layer-9-task-06); lỗi tạm (429/503/timeout) → snackbar "thử lại sau", KHÔNG báo "không có gói"
+- [ ] **(gap L9 N-4)** Mọi nơi điều hướng tới `/paywall` (hàng "Gỡ quảng cáo" ở Cài đặt và drawer) kiểm `isBillingConfigured(appEnv)` trước: billing off → ẩn hàng hoặc không điều hướng (route `/paywall` tự rời ngay khi billing off nên không được là màn đầu)
 - [ ] Ad privacy chỉ render khi GDPR
+- [ ] **(gap L9 N-10 / O-4, decision #61)** Mở lại consent / Ad privacy từ Cài đặt → bật `consentOpen` qua `setInterstitialFlags`, `BannerHost` đọc cờ này để banner thu lại (R-41); đóng form → tắt cờ — test
 - [ ] **G6 (spec-validator L3):** nối `onOpenChange` của mọi OptionSheet (S6 Cài đặt…) vào cờ `sheetOpen` của UI store (idempotent với StrictMode) để never-when R-44 nhận biết sheet đang mở — test
 
 ## Verify
@@ -70,4 +73,5 @@ Hiện nhóm KHÁC ở Cài đặt: Gỡ quảng cáo → Paywall (VIP → "Gói
 - `apps/mobile/src/ui/uiStore.ts` (bổ sung replan 2026-11-30)
 
 ## Notes
+- Gap closure L9 (2026-12-02): link Terms/Privacy trong màn paywall S7 KHÔNG nằm trong spec (link ở Cài đặt, task này). Thêm vào S7 chỉ qua change request sau khi OQ#6 có URL.
 - (none)

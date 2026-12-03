@@ -4,6 +4,7 @@
 
 | Version | Ngày | Loại | Thay đổi | Scope sinh |
 |---|---|---|---|---|
+| 1.5.2 | 2026-12-03 | patch (làm rõ, post-build) | R-43 ghi rõ `SettingRow`/`OptionSheet` thuộc `noInterstitial`; R-50 làm rõ "mỗi lần mở" trừ cửa sổ backoff sau lỗi tạm; decision #61 (gap L9 O-2..O-5) | scope v8 (không đổi) |
 | 1.5.1 | 2026-12-02 | patch (BUG, post-build) | R-07/R-46 làm rõ `firstPurchase` theo INSTALL (resubscribe/đổi gói/replay/restore → false; install mới mua token mới vẫn true); không đổi shape response, không migration; decision #60 (CR-011) | scope v8 |
 | 1.5.0 | 2026-12-02 | minor (BUG+MODIFY, post-build) | R-04 thêm rate limit riêng cho `/v1/billing/verify` và `/v1/me` (429, không gọi Play); R-07 re-query Play chỉ khi chưa xác nhận hết hạn hoặc quá TTL + backoff + single-flight + deadline `/v1/me`; R-70 thêm `PLAY_REQUERY_TTL_SECS` (> 0); decision #58 tinh chỉnh #52 (CR-010, từ review độc lập L8-T01) | scope v7 |
 | 1.4.0 | 2026-12-02 | minor (MODIFY, post-build) | R-70 Env backend: backend luôn lấy thời tiết thật — `WEATHER_PROVIDER` chỉ chấp nhận `owm` (mặc định), `OWM_API_KEY` bắt buộc (thiếu → không khởi động), fixture chỉ còn là test double test/CI; thay Decision 1 bằng decision #57 (từ bug Cầu Giấy hiện 0 °C do dữ liệu demo) | scope v6 |
