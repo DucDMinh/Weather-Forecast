@@ -280,7 +280,7 @@
     }
   ],
   "totalLayers": 15,
-  "currentLayer": 8,
+  "currentLayer": 9,
   "completedTasks": [
     {
       "task": "layer-0/task-01",
@@ -694,13 +694,62 @@
       "round": 1,
       "report": ".context/review-reports/build-weather-app-layer-8-task-03-round-1-review.md",
       "completedAt": "2026-12-02"
+    },
+    {
+      "task": "layer-9/task-01",
+      "review": "PASS",
+      "round": 2,
+      "report": ".context/review-reports/build-weather-app-layer-9-task-01-round-2-review.md",
+      "completedAt": "2026-12-03"
+    },
+    {
+      "task": "layer-9/task-02",
+      "review": "PASS",
+      "round": 2,
+      "report": ".context/review-reports/build-weather-app-layer-9-task-02-round-2-review.md",
+      "completedAt": "2026-12-03"
+    },
+    {
+      "task": "layer-9/task-03",
+      "review": "PASS",
+      "round": 2,
+      "report": ".context/review-reports/build-weather-app-layer-9-task-03-round-2-review.md",
+      "completedAt": "2026-12-03"
+    },
+    {
+      "task": "layer-9/task-04",
+      "review": "PASS",
+      "round": 2,
+      "report": ".context/review-reports/build-weather-app-layer-9-task-04-round-2-review.md",
+      "completedAt": "2026-12-03"
+    },
+    {
+      "task": "layer-9/task-05",
+      "review": "PASS",
+      "round": 1,
+      "report": ".context/review-reports/build-weather-app-layer-9-task-05-round-1-review.md",
+      "completedAt": "2026-12-03"
+    },
+    {
+      "task": "layer-9/task-06",
+      "review": "PASS",
+      "round": 1,
+      "report": ".context/review-reports/build-weather-app-layer-9-task-06-round-1-review.md",
+      "completedAt": "2026-12-03"
+    },
+    {
+      "task": "layer-9/task-07",
+      "review": "PASS",
+      "round": 2,
+      "report": ".context/review-reports/build-weather-app-layer-9-task-07-round-2-review.md",
+      "completedAt": "2026-12-03"
     }
   ],
   "inProgressTask": null,
   "spec": {
-    "specVersion": "1.3.1",
-    "scopeVersion": 5,
-    "update": "spec/updates/2026-12-01-l7b-oq1-native.md"
+    "specVersion": "1.5.2",
+    "scopeVersion": 8,
+    "update": "spec/updates/2026-12-03-l9-gap-decisions.md"
   },
   "layer7": {
     "lanes": {
@@ -743,5 +792,40 @@
       "decision": "decision #59",
       "scope": "native libs L7 cold-start OK trên RN 0.88; chưa kiểm ads/UMP/mediation/billing runtime (cần dev build mới bằng code hiện tại)"
     }
+  },
+  "layer9": {
+    "lanes": {
+      "A": {
+        "tasks": [
+          "layer-9/task-01",
+          "layer-9/task-02",
+          "layer-9/task-06"
+        ],
+        "status": "done",
+        "note": "billing purchase/reconcile + paywall S7 + billing wiring"
+      },
+      "B": {
+        "tasks": [
+          "layer-9/task-03",
+          "layer-9/task-04",
+          "layer-9/task-05",
+          "layer-9/task-07"
+        ],
+        "status": "done",
+        "note": "BannerHost + interstitial/TapGate + revenue + ads gap closure"
+      }
+    },
+    "phaseValidation": ".context/review-reports/build-weather-app-layer-9-spec-validation.md + -addendum.md (PASS có điều kiện)",
+    "verify": "typecheck 0 lỗi, lint sạch, jest 54 suite / 1086 test PASS",
+    "gapRegister": "docs/changes/TECHNICAL_REQUIREMENT_GAPS.md",
+    "decisions": "decision #61 (O-2..O-5 chốt 2026-12-03)",
+    "openForUser": [
+      "O-1 link Terms/Privacy ở paywall (chờ URL OQ#6)"
+    ],
+    "pendingWork": [
+      "O-2 đổi phụ đề paywall 9 locale + design-spec S7 (chờ user cho phép chạy)",
+      "B-1..B-8 nối dây L10/L11"
+    ],
+    "checkpoint": "chờ user duyệt trước khi mở Layer 10"
   }
 }

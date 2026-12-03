@@ -55,6 +55,8 @@ R-42, R-43, R-47
 - `apps/mobile/src/ui/PillButton.tsx`
 - `apps/mobile/src/ui/IconButton.tsx`
 - `apps/mobile/src/ui/uiStore.ts` (bổ sung replan 2026-11-30)
+- `apps/mobile/src/features/home/HomeHeader.tsx`, `apps/mobile/src/features/home/HomeScreen.tsx` (chỉ thêm `noInterstitial` cho nút Menu; bổ sung sau review round 1, 2026-12-02)
+- `apps/mobile/src/ui/TapGate.test.tsx` (bổ sung sau review round 1, 2026-12-02)
 
 ## Notes
 - (none)- **Residual L2 (F5):** `noInterstitial` mới khai báo trên PillButton/IconButton, chưa đọc/chưa truyền xuống — task này nối vào TapGate.

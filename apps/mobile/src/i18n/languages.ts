@@ -31,6 +31,7 @@ export const NAMESPACES = [
   'drawer',
   'onboarding',
   'errors',
+  'paywall',
 ] as const;
 export type Namespace = (typeof NAMESPACES)[number];
 

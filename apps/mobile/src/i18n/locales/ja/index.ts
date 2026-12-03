@@ -11,6 +11,7 @@ import hourly from './hourly.json';
 import locations from './locations.json';
 import metrics from './metrics.json';
 import onboarding from './onboarding.json';
+import paywall from './paywall.json';
 import settings from './settings.json';
 import units from './units.json';
 
@@ -31,5 +32,6 @@ export const ja: LocaleBundle = {
     drawer,
     onboarding,
     errors,
+    paywall,
   },
 };

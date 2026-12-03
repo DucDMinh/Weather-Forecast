@@ -474,7 +474,7 @@ Theo phase: nhóm Thông báo hiện từ Phase 5; KHÁC/Gỡ quảng cáo + Kh�
 ### S7. Paywall (R-24) — `Paywall.dc.html`
 
 Full-screen modal, nền `bg.app`, padding 16/20/24/20, gap 16. **Không banner** (slot collapse). Không interstitial trong màn.
-1. Hàng đầu: overline "GÓI KHÔNG QUẢNG CÁO" `accent.sky` · nút đóng × 44 (label "Đóng").
+1. Hàng đầu: overline "PREMIUM" `accent.sky` (đổi từ "GÓI KHÔNG QUẢNG CÁO" ngày 2026-12-02: chữ cũ tương đương "no ads" bị R-24 cấm; code + 9 locale đã dùng "PREMIUM"/bản dịch trung tính) · nút đóng × 44 (label "Đóng").
 2. Tiêu đề `headlineL` 2 dòng: "Bầu trời trong hơn." / "Ứng dụng yên tĩnh hơn."
 3. Phụ đề `bodyS` `text.secondary`: "Dành chỗ cho dự báo, không phải quảng cáo."
 4. Card lợi ích (padding 16, gap 12): ✓ (`status.success`) "Không banner và quảng cáo xen kẽ" · ✓ "Hỗ trợ nhà phát triển". **Cấm** "unlimited", "no ads" và bản dịch tương đương ở 9 locale (R-24 AC).
@@ -587,7 +587,7 @@ Giả định còn lại (**ĐX**, chưa có quyết định riêng; chỉnh đ�
 | Zero em-dash trong copy UI | ⚠ Copy do spec này đề xuất không dùng; chuỗi R-30 giữ `—` theo quyết định user (OQ-D8) |
 | Theme lock / 1 màu nhấn / 1 hệ bo góc | ✔ Sky là nhấn duy nhất (violet chỉ cho dữ liệu đồ hoạ + mục Gỡ quảng cáo); bo góc 20/16/12/999 |
 | Tương phản nút, form, chữ trên nền | ✔ OQ-D1 đã duyệt (§3.3–3.4, token §1) |
-| Eyebrow / overline | ⚠ Mẫu đã duyệt dùng overline nhóm (CƠ BẢN, ĐƠN VỊ, KHÁC, GÓI KHÔNG QUẢNG CÁO, tên app ở onboarding). Giữ vì là nhãn nhóm chức năng; ghi nhận xung đột với impeccable "cấm eyebrow" |
+| Eyebrow / overline | ⚠ Mẫu đã duyệt dùng overline nhóm (CƠ BẢN, ĐƠN VỊ, KHÁC, PREMIUM [trước đây "GÓI KHÔNG QUẢNG CÁO", đổi theo R-24], tên app ở onboarding). Giữ vì là nhãn nhóm chức năng; ghi nhận xung đột với impeccable "cấm eyebrow" |
 | Đường kẻ trái màu > 1 dp | ⚠ Nhóm con Thông báo (2 dp `border.divider`) theo mẫu; màu trung tính, giữ |
 | Sparkline / vòng tiến độ | ✔ Đường nhiệt độ và vòng AQI đi kèm số liệu thật, không thay nội dung |
 | Icon từ bộ nhất quán, không glyph chữ | ✔ `lucide-react-native` (OQ-D9); chữ viết tắt ở hàng Chi tiết thay bằng icon (§4.7) |

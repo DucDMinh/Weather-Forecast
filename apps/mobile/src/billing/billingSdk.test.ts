@@ -2,13 +2,27 @@ import { Platform } from 'react-native';
 
 import type { AppEnv } from '@/config/env';
 
-import { connectBilling, fetchSubscriptions, getHeldPurchases } from './billingSdk';
+import {
+  connectBilling,
+  fetchSubscriptions,
+  finishPurchase,
+  getHeldPurchases,
+  requestSubscription,
+  type PlayPurchase,
+} from './billingSdk';
 
 let mockSubscriptions: AppEnv['subscriptions'];
 const mockIsRunningInExpoGo = jest.fn<boolean, []>();
 const mockInitConnection = jest.fn<Promise<boolean>, []>();
 const mockFetchProducts = jest.fn();
 const mockGetAvailablePurchases = jest.fn();
+const mockFinishTransaction = jest.fn();
+const mockRequestPurchase = jest.fn();
+// Captured so a test can deliver the Play sheet result the way the SDK does (event, not return value).
+let purchaseListener: ((purchase: unknown) => void) | undefined;
+let errorListener: ((error: unknown) => void) | undefined;
+const mockRemovePurchaseListener = jest.fn();
+const mockRemoveErrorListener = jest.fn();
 
 jest.mock('expo', () => ({
   ...jest.requireActual<object>('expo'),
@@ -19,6 +33,16 @@ jest.mock('react-native-iap', () => ({
   initConnection: () => mockInitConnection(),
   fetchProducts: (request: unknown) => mockFetchProducts(request),
   getAvailablePurchases: (options: unknown) => mockGetAvailablePurchases(options),
+  finishTransaction: (args: unknown) => mockFinishTransaction(args),
+  requestPurchase: (args: unknown) => mockRequestPurchase(args),
+  purchaseUpdatedListener: (listener: (purchase: unknown) => void) => {
+    purchaseListener = listener;
+    return { remove: mockRemovePurchaseListener };
+  },
+  purchaseErrorListener: (listener: (error: unknown) => void) => {
+    errorListener = listener;
+    return { remove: mockRemoveErrorListener };
+  },
 }));
 
 jest.mock('@/config/env', () => ({
@@ -38,6 +62,10 @@ beforeEach(() => {
   mockInitConnection.mockResolvedValue(true);
   mockFetchProducts.mockResolvedValue(null);
   mockGetAvailablePurchases.mockResolvedValue([]);
+  mockFinishTransaction.mockResolvedValue(undefined);
+  mockRequestPurchase.mockResolvedValue(null);
+  purchaseListener = undefined;
+  errorListener = undefined;
 });
 
 afterEach(() => {
@@ -97,4 +125,86 @@ it('does not treat a failed connection as an empty purchase list', async () => {
   await expect(getHeldPurchases()).rejects.toThrow('Could not connect to Google Play Billing.');
   expect(mockGetAvailablePurchases).not.toHaveBeenCalled();
   await expect(getHeldPurchases()).resolves.toEqual([]);
+});
+
+// connectToPlay awaits initConnection before the listeners exist, so the test waits for real macrotask ticks.
+const flushAsyncWork = () => new Promise<void>((resolve) => setImmediate(resolve));
+
+const HELD: PlayPurchase = {
+  store: 'google',
+  productId: 'yearly',
+  purchaseToken: 'token-1',
+  purchaseState: 'purchased',
+  isAcknowledgedAndroid: false,
+} as PlayPurchase;
+
+describe('finishPurchase (idempotent, R-50)', () => {
+  it('treats a purchase the backend already acknowledged as finished', async () => {
+    await expect(finishPurchase({ ...HELD, isAcknowledgedAndroid: true })).resolves.toBeUndefined();
+    expect(mockFinishTransaction).not.toHaveBeenCalled();
+  });
+
+  it('finishes an unacknowledged purchase with isConsumable false', async () => {
+    await expect(finishPurchase(HELD)).resolves.toBeUndefined();
+    expect(mockFinishTransaction).toHaveBeenCalledWith({ purchase: HELD, isConsumable: false });
+  });
+
+  it('resolves when finish fails only because the backend acknowledged it meanwhile', async () => {
+    mockFinishTransaction.mockRejectedValueOnce(new Error('already acknowledged'));
+    mockGetAvailablePurchases.mockResolvedValueOnce([{ ...HELD, isAcknowledgedAndroid: true }]);
+
+    await expect(finishPurchase(HELD)).resolves.toBeUndefined();
+  });
+
+  it('rethrows a real finish failure so the purchase stays queued for retry', async () => {
+    mockFinishTransaction.mockRejectedValueOnce(new Error('play unavailable'));
+    mockGetAvailablePurchases.mockResolvedValueOnce([{ ...HELD, isAcknowledgedAndroid: false }]);
+
+    await expect(finishPurchase(HELD)).rejects.toThrow('play unavailable');
+  });
+});
+
+describe('requestSubscription (event-based Play sheet)', () => {
+  const REQUEST = { productId: 'yearly', offerToken: 'offer-yearly' };
+
+  it('sends the subs request with the selected offer token and resolves with the purchase event', async () => {
+    const pending = requestSubscription(REQUEST);
+    await flushAsyncWork();
+    purchaseListener?.({ ...HELD, store: 'google' });
+
+    await expect(pending).resolves.toEqual(expect.objectContaining({ productId: 'yearly' }));
+    expect(mockRequestPurchase).toHaveBeenCalledWith({
+      type: 'subs',
+      request: {
+        google: { skus: ['yearly'], subscriptionOffers: [{ sku: 'yearly', offerToken: 'offer-yearly' }] },
+      },
+    });
+    expect(mockRemovePurchaseListener).toHaveBeenCalled();
+    expect(mockRemoveErrorListener).toHaveBeenCalled();
+  });
+
+  it('resolves null when the user cancels the Play sheet', async () => {
+    const pending = requestSubscription(REQUEST);
+    await flushAsyncWork();
+    errorListener?.({ code: 'user-cancelled', message: 'cancelled' });
+
+    await expect(pending).resolves.toBeNull();
+    expect(mockRemovePurchaseListener).toHaveBeenCalled();
+  });
+
+  it('rejects on another Play error and removes the listeners', async () => {
+    const pending = requestSubscription(REQUEST);
+    await flushAsyncWork();
+    errorListener?.({ code: 'service-error', message: 'play down' });
+
+    await expect(pending).rejects.toThrow('play down');
+    expect(mockRemoveErrorListener).toHaveBeenCalled();
+  });
+
+  it('rejects and removes the listeners when requestPurchase itself throws', async () => {
+    mockRequestPurchase.mockRejectedValueOnce(new Error('not prepared'));
+
+    await expect(requestSubscription(REQUEST)).rejects.toThrow('not prepared');
+    expect(mockRemovePurchaseListener).toHaveBeenCalled();
+  });
 });

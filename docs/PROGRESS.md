@@ -3,8 +3,8 @@
 > **File tự sinh — đừng sửa tay.** Nguồn: `.context/progress.json` (sự thật về trạng thái) + `tasks/weather-app/` + `docs/diagrams/layer-plan.md`.
 > Sinh lại: `node scripts/gen-progress.mjs`. Quy ước cập nhật tiến độ: xem `README.md` § Tiến độ.
 
-- **Task xong:** 59/78
-- **Layer đang mở:** 8 / 14 (layer 0–14)
+- **Task xong:** 66/80
+- **Layer đang mở:** 9 / 14 (layer 0–14)
 - Mỗi layer kết thúc bằng checkpoint duyệt; layer N+1 chỉ bắt đầu khi layer N xong + được duyệt.
 
 ## Tổng quan layer
@@ -19,8 +19,8 @@
 | 5 |  | ✅ xong |
 | 6 |  | ✅ xong |
 | 7 |  | ✅ xong |
-| 8 |  | ✅ xong ← đang mở |
-| 9 |  | ⏳ chưa làm |
+| 8 |  | ✅ xong |
+| 9 |  | ✅ xong ← đang mở |
 | 10 |  | ⏳ chưa làm |
 | 11 |  | ⏳ chưa làm |
 | 12 |  | ⏳ chưa làm |
@@ -131,15 +131,17 @@
 | [layer-8/task-04](../tasks/weather-app/layer-8-task-04.md) | Analytics wrapper: Firebase events + Adjust events/revenue + Crashlytics | ✅ | PASS (round 1) | 2026-12-02 |
 | [layer-8/task-05](../tasks/weather-app/layer-8-task-05.md) | Menu ngăn kéo: Đánh giá (In-App Review) + Chia sẻ (share sheet) | ✅ | PASS (round 1) | 2026-12-02 |
 
-## Layer 9 — ⏳ chưa làm
+## Layer 9 — ✅ xong
 
 | Task | Nội dung | Trạng thái | Review | Ngày |
 |---|---|---|---|---|
-| [layer-9/task-01](../tasks/weather-app/layer-9-task-01.md) | App billing lifecycle: purchase → verify → finish, restore, reconcile | ⏳ |  |  |
-| [layer-9/task-02](../tasks/weather-app/layer-9-task-02.md) | Màn Paywall (S7) + copy 9 ngôn ngữ không chứa "unlimited"/"no ads" | ⏳ |  |  |
-| [layer-9/task-03](../tasks/weather-app/layer-9-task-03.md) | BannerHost thật thay ruột BannerSlot | ⏳ |  |  |
-| [layer-9/task-04](../tasks/weather-app/layer-9-task-04.md) | Interstitial runner `maybeShowThen` + trigger hooks + TapGate | ⏳ |  |  |
-| [layer-9/task-05](../tasks/weather-app/layer-9-task-05.md) | Revenue: impression revenue → Firebase + Adjust | ⏳ |  |  |
+| [layer-9/task-01](../tasks/weather-app/layer-9-task-01.md) | App billing lifecycle: purchase → verify → finish, restore, reconcile | ✅ | PASS (round 2) | 2026-12-03 |
+| [layer-9/task-02](../tasks/weather-app/layer-9-task-02.md) | Màn Paywall (S7) + copy 9 ngôn ngữ không chứa "unlimited"/"no ads" | ✅ | PASS (round 2) | 2026-12-03 |
+| [layer-9/task-03](../tasks/weather-app/layer-9-task-03.md) | BannerHost thật thay ruột BannerSlot | ✅ | PASS (round 2) | 2026-12-03 |
+| [layer-9/task-04](../tasks/weather-app/layer-9-task-04.md) | Interstitial runner `maybeShowThen` + trigger hooks + TapGate | ✅ | PASS (round 2) | 2026-12-03 |
+| [layer-9/task-05](../tasks/weather-app/layer-9-task-05.md) | Revenue: impression revenue → Firebase + Adjust | ✅ | PASS (round 1) | 2026-12-03 |
+| [layer-9/task-06](../tasks/weather-app/layer-9-task-06.md) | Billing wiring: SDK mua/finish, PurchasePort prod, reconcile backoff, paywall nối mua/restore/đóng | ✅ | PASS (round 1) | 2026-12-03 |
+| [layer-9/task-07](../tasks/weather-app/layer-9-task-07.md) | Ads gap closure: bộ đếm dismissal (R-43), paywallOpen theo route, revenue banner, trigger đóng paywall | ✅ | PASS (round 2) | 2026-12-03 |
 
 ## Layer 10 — ⏳ chưa làm
 

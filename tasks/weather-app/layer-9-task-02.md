@@ -69,6 +69,7 @@ Modal full-screen: weekly (trial nếu có offer) + yearly (chọn sẵn), month
 - `apps/mobile/src/i18n/locales/pt/index.ts`
 - `apps/mobile/src/i18n/locales/es/index.ts`
 - `apps/mobile/app/_layout.tsx` (bổ sung replan 2026-11-30)
+- `apps/mobile/src/i18n/languages.ts` (chỉ thêm `paywall` vào `NAMESPACES`; scope dispatcher cấp thêm 2026-12-02)
 
 ## Notes
 - Namespace mới `paywall` → tạo đủ 9 file JSON + đăng ký namespace trong `index.ts` của cả 9 ngôn ngữ (task duy nhất ở layer 10 sửa các file này).

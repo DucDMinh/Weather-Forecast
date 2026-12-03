@@ -33,6 +33,8 @@ function AppShell() {
       <StatusBar style={theme.scheme === 'dark' ? 'light' : 'dark'} />
       <Stack screenOptions={{ contentStyle: { backgroundColor: theme.colors.bg.app } }}>
         <Stack.Screen name="(drawer)" options={{ headerShown: false }} />
+        {/* S7 (R-24): full-screen modal over the drawer; the paywall route is excluded from interstitials. */}
+        <Stack.Screen name="paywall" options={{ presentation: 'fullScreenModal', headerShown: false }} />
       </Stack>
       {/* The one ad slot of the app (R-41, design-spec §0.4): fixed below every screen. */}
       <BannerSlot />

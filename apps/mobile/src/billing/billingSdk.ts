@@ -39,6 +39,73 @@ export async function fetchSubscriptions(): Promise<PlaySubscription[]> {
   );
 }
 
+export type PlaySubscriptionRequest = { productId: string; offerToken: string };
+
+// react-native-iap v17 reports the Play sheet outcome through listeners, not through requestPurchase's
+// return value. Listeners are removed on every settle path so a finished purchase cannot leak callbacks.
+export async function requestSubscription(request: PlaySubscriptionRequest): Promise<PlayPurchase | null> {
+  const sdk = await connectToPlay();
+  if (!sdk) throw new Error('Play Billing is not available in this build.');
+
+  return new Promise<PlayPurchase | null>((resolve, reject) => {
+    const listeners: { remove: () => void }[] = [];
+    const settle = (finish: () => void) => {
+      listeners.forEach((listener) => listener.remove());
+      finish();
+    };
+    listeners.push(
+      sdk.purchaseUpdatedListener((purchase) => {
+        if (isPlayPurchase(purchase) && purchase.productId === request.productId) {
+          settle(() => resolve(purchase));
+        }
+      }),
+    );
+    listeners.push(
+      sdk.purchaseErrorListener((error) =>
+        settle(() => (String(error.code) === 'user-cancelled' ? resolve(null) : reject(new Error(error.message)))),
+      ),
+    );
+    // Promise.resolve().then keeps a synchronous throw from requestPurchase on the reject path (listeners removed).
+    Promise.resolve()
+      .then(() =>
+        sdk.requestPurchase({
+          type: 'subs',
+          request: {
+            google: {
+              skus: [request.productId],
+              subscriptionOffers: [{ sku: request.productId, offerToken: request.offerToken }],
+            },
+          },
+        }),
+      )
+      .catch((error: unknown) => settle(() => reject(error)));
+  });
+}
+
+// Idempotent: a purchase the backend already acknowledged (after verify) is finished, not an error.
+// A failed finish is re-checked against Play before it is reported, since the acknowledge may have landed.
+export async function finishPurchase(purchase: PlayPurchase): Promise<void> {
+  if (purchase.isAcknowledgedAndroid === true) return;
+  const sdk = await connectToPlay();
+  if (!sdk) throw new Error('Could not connect to Google Play Billing.');
+
+  try {
+    await sdk.finishTransaction({ purchase, isConsumable: false });
+  } catch (error) {
+    if (await isAcknowledgedOnPlay(purchase.purchaseToken)) return;
+    throw error;
+  }
+}
+
+async function isAcknowledgedOnPlay(purchaseToken: string | null | undefined): Promise<boolean> {
+  const held = await getHeldPurchases();
+  return held.some((purchase) => purchase.purchaseToken === purchaseToken && purchase.isAcknowledgedAndroid === true);
+}
+
+function isPlayPurchase(purchase: { store: string }): purchase is PlayPurchase {
+  return purchase.store === 'google';
+}
+
 /** Reads held Play purchases for reconciliation and the already-owned check. */
 export async function getHeldPurchases(): Promise<PlayPurchase[]> {
   const sdk = await connectToPlay();

@@ -161,7 +161,9 @@ Quy tắc: trong 1 layer, mỗi file dưới đây chỉ **một lane** được
 | `src/startup/startupSequence.ts` | L10 (B: tạo), L11 (A), L13 (B) |
 | `src/weather/store.ts` | L4 (B) |
 | `src/weather/format.ts` + component hiển thị số | L5 (A) |
-| `src/features/home/HomeScreen.tsx` | L10 (B) |
+| `src/features/home/HomeScreen.tsx`, `HomeHeader.tsx` | L9 (B: chỉ `noInterstitial` nút Menu, task 04), L10 (B) |
+| `src/features/locations/LocationsScreen.tsx`, `src/features/hourly/HourlyDetailScreen.tsx` | L10 (B: chỉ nếu kiểm đệm đáy đôi cần sửa) |
+| `src/ads/adsService.ts` | L8 (B: tạo), L10 (B: chỉ gọi `startAdRevenueTracking`, không đổi logic SDK) |
 | `src/navigation/DrawerContent.tsx` | L8 (B), L10 (A) |
 | `src/features/settings/SettingsScreen.tsx`, `settingsOptions.ts`, `ui/OptionSheet.tsx` | L10 (A), L12 (B, chỉ `SettingsScreen.tsx`) |
 | `src/settings/schema.ts`, `store.ts` | L12 (B) |
@@ -169,10 +171,12 @@ Quy tắc: trong 1 layer, mỗi file dưới đây chỉ **một lane** được
 | `src/ui/PillButton.tsx`, `TapGate.tsx`, `BannerSlot.tsx` | L9 (B) |
 | `src/ui/uiStore.ts` (cờ `sheetOpen`) | L9 (B: tạo), L10 (A: chỉ khi cần thêm setter) |
 | `src/ads/adsStore.ts` | L8 (B: tạo), L11 (A: selector VIP) |
+| `src/billing/billingSdk.ts`, `purchasePort.ts`, `billingRuntime.ts`, `reconcile.ts`, `app/paywall.tsx`, `premium/PaywallScreen.tsx` | L9 (A: task 06), L10 (A: chỉ `SettingsScreen` gọi restore), L11 (A: gọi `reconcileOn*` từ startup + follow-up review: `billingSdk.ts`, `purchasePort.ts`, `reconcile.ts`, `app/paywall.tsx`) |
+| `src/ads/dismissals.ts`, `ads/BannerHost.tsx`, `useInterstitialTriggers.ts`, `interstitial.ts`, `revenue.ts` | L9 (B: task 03/04/05/07), L10 (B: mount + gọi `startAdRevenueTracking`, chỉ import, không sửa logic) |
 | `locales/{en,vi}/metrics.json` | L4 (B) |
 | `locales/{id,hi,zh,ru,ja}/*` | L5 (B) |
 | `locales/{pt,es}/*` | L5 (A) |
-| `src/i18n/languages.ts`, `parity.test.ts` | L5 (B) |
+| `src/i18n/languages.ts`, `parity.test.ts` | L5 (B), L9 (A: chỉ thêm `paywall` vào `NAMESPACES`) |
 | `locales/*/drawer.json` | L8 (B) |
 | `locales/*/paywall.json` | L9 (A) |
 | `locales/*/settings.json` | L10 (A) |
@@ -287,3 +291,17 @@ Mỗi layer kết thúc bằng **⏸ checkpoint**: merge 2 lane về integration
 
 **Kiểm lúc replan:** 39/39 task cũ còn lại có đích. Số AC `- [ ]` của 36 task cũ Layer 5–15 là 112, sau replan cũng 112 (AC chép nguyên văn; task tách/gộp chia AC đúng bảng §3). Layer 4 giữ nguyên AC. Không cặp task nào trong cùng layer trùng file. Không còn task trỏ tới layer > 14.
 
+## 8. Replan nhỏ 2026-12-02: gap closure Layer 9
+
+Nguồn: spec-validator L9 (`.context/review-reports/build-weather-app-layer-9-spec-validation.md`, PASS có điều kiện, G-01…G-11). User yêu cầu "tự giải quyết hết các GAP" (2026-12-02).
+
+| Gap | Xử lý | Chủ |
+|---|---|---|
+| G-01 luồng mua/restore, G-06 đóng paywall/Back, G-09 backoff client, G-11 (trackPurchase, awaiting-price) | Task mới **layer-9-task-06** (lane A) | L9-A |
+| G-02 bộ đếm dismissal R-43, G-03b revenue banner, G-07 banner dưới paywall, canOpenPaywall (G-04), trigger đóng paywall, G-11 (BannerHost/test Menu) | Task mới **layer-9-task-07** (lane B), không sửa `adsStore`/`_layout` | L9-B |
+| G-03a gọi `startAdRevenueTracking` (banner + interstitial), G-04 mount `useInterstitialTriggers` + set `startupPaywallComplete`/`consentOpen`, G-05 mount `BannerHost` thay `BannerSlot` + kiểm đệm đáy đôi (LocationsScreen, HourlyDetailScreen) | Thêm Files + AC vào **layer-10-task-02** | L10-B |
+| Gọi `reconcileOnAppOpen`/`reconcileOnForeground`, mount hook paywall, `connectBilling`, set `startupPaywallComplete` đúng lúc | Thêm Files + AC vào **layer-11-task-01** | L11-A |
+| Restore dùng `restoreHeldPurchases` + port prod | AC bổ sung ở **layer-10-task-01** | L10-A |
+| G-08 copy | Giữ subtitle "…không phải cho quảng cáo": kho quảng cáo của app chỉ banner + interstitial (rewarded/native/app-open ngoài phạm vi, SPECIFICATIONS:19) và VIP gỡ cả hai. Đồng bộ overline design-spec S7 → "PREMIUM". Copy owner vẫn nên xác nhận trước khi phát hành | đã làm |
+| G-10 link Terms/Privacy trong S7 | **CHỜ USER**: OQ#6 chưa có URL; spec không yêu cầu link ở paywall (link ở Cài đặt, layer-10-task-01). Muốn thêm → change request, không bịa URL/env | user |
+| SettingRow không qua TapGate | Giữ nguyên, không đổi spec: các hàng ở nhóm KHÁC nằm trong danh sách `noInterstitial` của R-43 hoặc là OptionSheet chọn tuỳ chọn | đã chốt |

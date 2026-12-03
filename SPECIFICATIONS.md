@@ -1,6 +1,6 @@
 ---
-spec_version: 1.5.1
-updated_at: 2026-12-02
+spec_version: 1.5.2
+updated_at: 2026-12-03
 source: docs/specs/2026-11-28-weather-app-design.md (Approved 2026-11-28 · Amendment 2026-11-29 approved)
 status: greenfield — chưa có code app
 ---
@@ -205,7 +205,7 @@ UMP qua MAX terms-and-privacy flow lúc khởi động; GDPR/unknown → tắt c
 - AC: Jest test gap, route loại trừ.
 
 ### R-43 Ads user & tap-gate
-Sau 3 lần đóng paywall không mua (lưu trên máy, xoá khi VIP) → mọi nút là trigger, gap 30 s; nút `noInterstitial` (mua/restore/"Gỡ quảng cáo", xin quyền vị trí, ad privacy, bật thông báo, Đánh giá, Chia sẻ) không trigger. Nguồn: design §Monetization.
+Sau 3 lần đóng paywall không mua (lưu trên máy, xoá khi VIP) → mọi nút là trigger, gap 30 s; nút `noInterstitial` (mua/restore/"Gỡ quảng cáo", xin quyền vị trí, ad privacy, bật thông báo, Đánh giá, Chia sẻ) không trigger. **Miễn trừ thêm (decision #61):** các hàng Cài đặt (`SettingRow`) và hàng chọn tuỳ chọn trong `OptionSheet` (đơn vị, giao diện, ngôn ngữ) coi như thuộc nhóm `noInterstitial` — không bọc TapGate. Nguồn: design §Monetization.
 - AC: Jest test ads user + `noInterstitial`.
 
 ### R-44 Paywall triggers
@@ -229,7 +229,7 @@ Mọi impression revenue > 0 → Firebase `ad_impression` + Adjust `trackAdReven
 ### R-50 Billing lifecycle
 `billing/` là file **duy nhất** import SDK billing: connect / products / purchase / verify (R-07) / restore / reconcile. Nguồn: design §Architecture, §Error Handling.
 - Verify lỗi mạng/5xx → không finish transaction, retry lần mở sau; giá chưa biết → chưa verify (playbook §11.10); trước khi mua kiểm tra purchase Play đang giữ (tránh bán gói thứ hai).
-- Reconcile mỗi lần mở + khi foreground nếu lần trước > 24h.
+- Reconcile mỗi lần mở + khi foreground nếu lần trước > 24h. "Mỗi lần mở" trừ khi đang trong cửa sổ backoff sau lỗi tạm (sàn 60 s, nhân đôi tới 15 phút; decision #58 + #61).
 - AC: mua / restore / cài lại / huỷ / pending pass với Play license test account.
 
 ---

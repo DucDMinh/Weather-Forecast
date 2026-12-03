@@ -12,32 +12,41 @@ type BannerSlotProps = PropsWithChildren<{
   // Paywall / consent / keyboard / full-screen ad: shrink to 0 but keep the children mounted,
   // because unmounting would tear down the native ad view (design-spec §4.21).
   collapsed?: boolean;
+  // Safe-area bottom inset (design-spec §0.4): always reserved so the gesture bar never covers
+  // content. It is not ad space, so it does not count as the R-41 reservation.
+  bottomInset?: number;
 }>;
 
-// Root-level, bottom-fixed ad area (design-spec §4.21). Calls no SDK: layer-8 passes the real
-// banner as children and drives adHeight/collapsed.
-export function BannerSlot({ adHeight = 0, collapsed = false, children }: BannerSlotProps) {
+// Root-level, bottom-fixed ad area (design-spec §4.21). Calls no SDK: BannerHost passes the real
+// banner as children and drives adHeight/collapsed/bottomInset.
+export function BannerSlot({ adHeight = 0, collapsed = false, bottomInset = 0, children }: BannerSlotProps) {
   const { colors } = useTheme();
   const visible = !collapsed && adHeight > 0;
 
+  // Two stacked areas: the ad area clips the ad to 0 dp while collapsed, and the spacer below keeps
+  // the inset. Without the split, a collapsed 50 dp ad would still show through the inset band.
   return (
     <View
       testID="banner-slot"
       style={[
         styles.slot,
         {
-          height: visible ? adHeight + DIVIDER_WIDTH : 0,
+          height: (visible ? adHeight + DIVIDER_WIDTH : 0) + bottomInset,
           borderTopWidth: visible ? DIVIDER_WIDTH : 0,
           backgroundColor: colors.bg.banner,
           borderTopColor: colors.border.divider,
         },
       ]}
     >
-      {children}
+      <View testID="banner-ad-area" style={[styles.adArea, { height: visible ? adHeight : 0 }]}>
+        {children}
+      </View>
+      <View style={{ height: bottomInset }} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   slot: { overflow: 'hidden' },
+  adArea: { overflow: 'hidden' },
 });

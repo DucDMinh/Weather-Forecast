@@ -1,0 +1,156 @@
+# Sổ Gap · Open Question · Quyết định chờ user
+
+> Nguồn sự thật cho mọi gap/OQ còn mở hoặc vừa đóng. Quy tắc trình bày: `CLAUDE.md` § "Gap · Open Question · Câu hỏi cho user".
+> Cập nhật lần cuối: 2026-12-03 (user chốt O-2..O-5, decision #61). Báo cáo gốc:
+> `.context/review-reports/build-weather-app-layer-9-spec-validation.md` (G-01…G-11) và
+> `…-spec-validation-addendum.md` (N-1…N-10).
+> Mỗi mục: **Là gì · Bằng chứng · Hậu quả nếu bỏ qua · Phương án · Khuyến nghị · Trạng thái/chủ**.
+
+---
+
+## A. Cần user quyết (mở)
+
+### O-1. Màn paywall có cần link Điều khoản / Quyền riêng tư không (G-10, OQ#6)
+- **Là gì:** màn mua gói (S7) hiện chỉ có dòng giải thích gia hạn tự động và cách huỷ. Chưa có link tới Điều khoản (Terms) và Chính sách quyền riêng tư (Privacy). URL thật chưa tồn tại.
+- **Bằng chứng:** `SPECIFICATIONS.md:142` (URL Terms/Privacy `[cần xác nhận]`, OQ#6); `SPECIFICATIONS.md:146` (R-24 không yêu cầu link ở paywall, link nằm ở Cài đặt); `layer-10-task-01.md` (hàng Điều khoản & Quyền riêng tư ở Cài đặt).
+- **Hậu quả nếu bỏ qua:** không vi phạm spec hiện tại. Rủi ro là Google Play có thể yêu cầu người dùng thấy điều khoản trước khi mua; điều này **chưa được xác minh** với policy hiện hành. Nếu bị từ chối lúc review, phải thêm gấp trước khi phát hành.
+- **Phương án:**
+  - **A. Giữ nguyên, chỉ để link ở Cài đặt.** Ưu: không tốn việc, đúng spec. Nhược: rủi ro policy chưa kiểm.
+  - **B. Thêm link vào S7 qua change request, dùng env `EXPO_PUBLIC_*` cho URL.** Ưu: chắc về policy. Nhược: cần có URL thật (OQ#6) và một change request (spec + design + 9 locale).
+  - **C. Kiểm policy Play trước, rồi chọn A hoặc B.** Ưu: quyết định có căn cứ. Nhược: tốn 1 lượt tra cứu, bạn hoặc tôi làm.
+- **Khuyến nghị:** C, rồi nhiều khả năng B khi OQ#6 có URL. Tôi không bịa URL.
+- **Trạng thái:** mở, chờ user. Chủ nếu chọn B: change request mới.
+
+### O-2. Câu phụ đề trên paywall có bị đọc thành "hứa không quảng cáo" không (G-08)
+- **Là gì:** phụ đề ở 9 ngôn ngữ nói ý "không gian cho dự báo, không phải cho quảng cáo" (lấy nguyên văn từ design-spec S7). R-24 cấm hứa "unlimited" hoặc "no ads". Dòng lợi ích bên dưới đã nêu cụ thể "không banner và quảng cáo xen kẽ".
+- **Bằng chứng:** `locales/*/paywall.json` (key subtitle); `SPECIFICATIONS.md:19` (app chỉ có banner và interstitial; rewarded/native/app-open ngoài phạm vi); addendum G-08.
+- **Hậu quả nếu bỏ qua:** hôm nay câu này đúng vì VIP gỡ cả banner lẫn interstitial. Nếu sau này thêm một định dạng quảng cáo khác mà không đổi câu, nó thành lời hứa sai. Test hiện chỉ khoá từ cấm, không bắt được ý nghĩa tương đương.
+- **Phương án:**
+  - **A. Giữ nguyên** + copy owner xác nhận. Ưu: không đổi gì. Nhược: dựa vào việc không ai thêm định dạng mới.
+  - **B. Đổi sang câu trung tính** (ví dụ "Dành chỗ cho dự báo, không phải cho banner") ở 9 ngôn ngữ + sửa design-spec. Ưu: không thể bị đọc thành "không quảng cáo". Nhược: sửa 9 file + dịch lại.
+  - **C. Bỏ phụ đề.** Ưu: hết rủi ro. Nhược: mất một dòng thiết kế đã duyệt.
+- **Khuyến nghị:** B nếu bạn muốn an toàn pháp lý, A nếu chấp nhận rủi ro nhỏ. Đây là quyết định về nội dung nên cần bạn hoặc người phụ trách copy.
+- **Trạng thái:** ĐÃ CHỐT 2026-12-03 — phương án **B** (decision #61). Việc thực hiện (9 locale `paywall.json` + design-spec S7 + test ban-list) CHƯA làm, chủ: task mới sau L9 (cần user cho phép chạy). Phần overline "GÓI KHÔNG QUẢNG CÁO" đã đổi sang "PREMIUM" (đã đóng).
+
+### O-3. Các hàng Cài đặt có phải kích hoạt quảng cáo xen kẽ không (R-43)
+- **Là gì:** R-43 nói: sau 3 lần đóng paywall không mua, "mọi nút" kích hoạt quảng cáo (trừ danh sách nút miễn trừ). Hiện các hàng trong Cài đặt (`SettingRow`) và các hàng chọn tuỳ chọn (OptionSheet: đơn vị, giao diện, ngôn ngữ) không đi qua cơ chế này, nên không bao giờ kích hoạt quảng cáo.
+- **Bằng chứng:** `SPECIFICATIONS.md:208` (R-43); `useInterstitialTriggers.ts`, `ui/TapGate.tsx`; addendum "Đánh giá quyết định dispatcher".
+- **Hậu quả nếu bỏ qua:** người dùng ads-mode thấy **ít** quảng cáo hơn spec (không hại người dùng, chỉ giảm doanh thu). Nhưng R-43 là tài liệu intent: tôi không được tự hạ nó cho khớp code.
+- **Phương án:**
+  - **A. Ghi decision: chấp nhận miễn trừ** (các hàng thuộc danh sách `noInterstitial` hoặc là chọn tuỳ chọn). Ưu: giữ UX Cài đặt sạch, không tốn việc. Nhược: sửa chữ R-43 cho khớp; cần bạn duyệt.
+  - **B. Bọc TapGate cho các hàng còn lại** để đúng chữ R-43. Ưu: đúng spec. Nhược: quảng cáo hiện khi đổi cài đặt (trải nghiệm xấu), cần sửa `SettingRow`, `OptionSheet`.
+  - **C. Làm B cho hàng hành động (Điều khoản, v.v.), A cho hàng chọn tuỳ chọn.** Ưu: cân bằng. Nhược: quy tắc phức tạp hơn.
+- **Khuyến nghị:** A, vì nó khớp ý đồ danh sách `noInterstitial` và không làm xấu UX.
+- **Trạng thái:** ĐÃ ĐÓNG 2026-12-03 — phương án **A** (decision #61); R-43 trong SPECIFICATIONS 1.5.2 đã ghi miễn trừ.
+
+### O-4. Banner có cần thu lại khi mở lại màn consent / ad-privacy sau khi app đã chạy (N-10)
+- **Là gì:** `BannerHost` đang đặt cứng `consentOpen: false`, vì consent chỉ chạy lúc khởi động khi banner chưa gắn. Nếu người dùng mở lại "Ad privacy choices" ở Cài đặt (chỉ vùng GDPR), form consent hiện ra mà banner vẫn nằm đó.
+- **Bằng chứng:** `BannerHost.tsx:94`; `SPECIFICATIONS.md` R-41 (banner collapse khi consent).
+- **Hậu quả nếu bỏ qua:** chỉ ảnh hưởng người dùng vùng GDPR mở lại form. Banner có thể chồng lên form consent. Tác động thấp.
+- **Phương án:**
+  - **A. Chấp nhận residual** và ghi sổ. Ưu: không tốn việc. Nhược: lỗi nhỏ còn đó.
+  - **B. Giao L10-A1:** khi mở lại consent từ Cài đặt, bật `consentOpen` qua `setInterstitialFlags` và cho `BannerHost` đọc. Ưu: đúng R-41. Nhược: thêm AC và file vào L10-A1.
+  - **C. Dùng `uiStore`** (đã có `sheetOpen`) thêm `consentOpen`. Ưu: một nguồn cờ chung. Nhược: chạm shared store.
+- **Khuyến nghị:** B, vì L10-A1 đã sở hữu hàng Ad privacy.
+- **Trạng thái:** ĐÃ CHỐT 2026-12-03 — phương án **B** (decision #61), chủ `layer-10-task-01.md` (đã thêm AC). Chưa làm code.
+
+### O-5. Sàn backoff 60 giây của client và câu "reconcile mỗi lần mở" của R-50 (N-7)
+- **Là gì:** R-50 viết "reconcile mỗi lần mở". Decision #58 yêu cầu client retry có backoff. Task 06 đặt sàn 60 giây sau lỗi (nhân đôi tới 15 phút). Nên mở app trong vòng 60 giây sau một lần lỗi sẽ bỏ qua reconcile (kể cả làm mới VIP).
+- **Bằng chứng:** `reconcile.ts:7-8,29-32,41,50,68-73`; `.context/decisions.md:350`; spec-validator addendum kiểm đặc biệt mục 3.
+- **Hậu quả nếu bỏ qua:** không mâu thuẫn thật (decision #58 cho phép), nhưng chữ R-50 và code lệch nhau. Người đọc sau này có thể coi là bug. Có một lỗ hổng phụ: nếu đồng hồ máy chỉnh lùi, backoff bị đóng băng (đã ghi vào L11-01).
+- **Phương án:**
+  - **A. Thêm 1 dòng làm rõ vào decision #58 và R-50** ("mỗi lần mở, trừ khi đang trong cửa sổ backoff sau lỗi"). Ưu: hết lệch, rẻ. Nhược: sửa intent doc, cần bạn duyệt.
+  - **B. Bỏ sàn khi mở app** (chỉ giữ backoff cho foreground). Ưu: đúng chữ R-50. Nhược: dễ chạm trần 10 request/phút của backend khi người dùng mở app liên tục lúc backend lỗi.
+  - **C. Giữ nguyên, không ghi.** Ưu: không tốn việc. Nhược: lệch tài liệu kéo dài.
+- **Khuyến nghị:** A.
+- **Trạng thái:** ĐÃ ĐÓNG 2026-12-03 — phương án **A**: R-50 (spec 1.5.2) + decision #61 đã làm rõ. Lỗ hổng đồng hồ lùi vẫn là AC của `layer-11-task-01`.
+
+---
+
+## B. Đã có chủ, chưa làm (việc "nối dây" ở Layer 10 và 11)
+
+Điểm chung: các thành phần của Layer 9 đã viết và đã review, nhưng **chưa gắn vào app**. Kết quả: build APK hôm nay **chưa hiện quảng cáo và chưa mua được gói**.
+
+| # | Việc | Hậu quả nếu thiếu | Chủ và AC |
+|---|---|---|---|
+| B-1 | Gắn `BannerHost` thay `BannerSlot` ở root (G-05); gắn hook `useInterstitialTriggers` (G-04) | Không có banner; interstitial không bao giờ hiện | `layer-10-task-02.md` |
+| B-2 | Gọi `startAds()` và `startAdRevenueTracking` cho **cả banner lẫn interstitial** (G-03a) | MAX không khởi tạo; R-46 không gửi doanh thu | `layer-10-task-02.md` |
+| B-3 | Kết nối billing + gọi `reconcileOnAppOpen/Foreground` (phần nối của G-01) | Người đã mua nhưng chưa có VIP không tự phục hồi | `layer-11-task-01.md` |
+| B-4 | Đặt `startupPaywallComplete` đúng lúc (N-2) | Interstitial bị chặn mãi | `layer-11-task-01.md` (chủ duy nhất) |
+| B-5 | Kiểm đệm đáy bị cộng đôi ở `LocationsScreen`, `HourlyDetailScreen` (N-1) | Khoảng trống thừa ở đáy 2 màn | `layer-10-task-02.md` (đã thêm Files) |
+| B-6 | Chỗ điều hướng tới `/paywall` phải kiểm `isBillingConfigured` (N-4) | Billing tắt: màn nháy trắng rồi quay lại | `layer-10-task-01.md` |
+| B-7 | Gọi `useVipStore.refresh()` lúc khởi động và khi foreground (N-6) | VIP không cập nhật | `layer-10-task-02.md` |
+| B-8 | Kiểm thật trên thiết bị: banner/interstitial test, `ad_impression` trong DebugView; mua/restore/huỷ với Play license tester | Chưa có bằng chứng chạy thật | `layer-10-task-02.md`, `layer-11-task-01.md` |
+
+- **Phương án chung cho nhóm B:**
+  - **A. Giữ kế hoạch:** làm đúng L10 rồi L11. Ưu: đúng thứ tự, review từng layer. Nhược: chưa thử quảng cáo thật trên APK cho tới hết L10.
+  - **B. Mở sớm riêng phần ads của L10-B1** (B-1, B-2, B-7 + AC máy thật), để build APK thử quảng cáo. Ưu: có bằng chứng chạy thật sớm. Nhược: phải build thêm lần nữa cho L11.
+  - **C. Mở L10 và L11 liền nhau rồi build một lần.** Ưu: một APK chứa cả quảng cáo và mua. Nhược: layer lớn, review lâu.
+- **Khuyến nghị:** B nếu bạn cần thử quảng cáo ngay; còn không thì A.
+- **Trạng thái:** có chủ, chờ bạn chọn thứ tự.
+
+---
+
+## C. Gap đã đóng (có bằng chứng)
+
+| Gap | Nội dung | Bằng chứng đóng |
+|---|---|---|
+| G-01 | Luồng mua/restore không gọi được | `billingSdk.ts` (mua + finish idempotent), `purchasePort.ts`, `billingRuntime.ts`, `app/paywall.tsx`; task 06 STRICT PASS |
+| G-02 | Chưa có bộ đếm "3 lần đóng paywall" | `ads/dismissals.ts`; task 07 STRICT PASS round 2 |
+| G-03b | Banner không có đường doanh thu | `BannerHost.tsx` → `dispatchAdEvent`; task 07 |
+| G-04 | `canOpenPaywall` hard-code `true`, `paywallOpen` | `useInterstitialTriggers.ts`; task 07 (phần mount: xem B-1) |
+| G-06 | Đóng paywall / Back / notify chạy sai thời điểm | `app/paywall.tsx` một đường đóng; trigger hoãn tới lần đổi route; task 06+07 |
+| G-07 | Banner hiện dưới paywall | `BannerHost.tsx` theo `pathname`; task 07 |
+| G-08 (phần overline) | "GÓI KHÔNG QUẢNG CÁO" tương đương "no ads" | `design-spec.md:477,590` → "PREMIUM"; phụ đề: xem O-2 |
+| G-09 | Client chưa có backoff retry (decision #58) | `reconcile.ts` sàn 60 s tới 15 phút; task 06 |
+| G-11 | Các MINOR nhỏ | `trackPurchaseSafely`, `awaiting-price`, kiểm chiều cao banner, test nút Menu; xem mục D cho phần còn lại |
+| OQ#5 | Giá và trial | **Đã chốt từ trước** (decision #57): ID từ env, giá/trial do Play Console. Các tin nhắn trước của tôi ghi nhầm là còn mở. |
+
+---
+
+## D. Residual kỹ thuật (MINOR, không chặn commit)
+
+- **Là gì:** các lỗi nhỏ reviewer ghi nhận ở task 01–07 và chưa sửa.
+- **Danh sách và chủ:**
+  - Billing (review task 06): m1 listener Play không được gỡ khi hết timeout 5 phút của Play sheet; m2 hai lần mua đồng thời chỉ bị chặn bằng trạng thái UI; m3 thiếu test cho timeout; m4 đồng hồ chỉnh lùi làm backoff đóng băng; m5 `applyVerifiedVip` chưa timeout; m6 màn trắng 1 frame khi billing off; m7 setState sau await chưa kiểm mounted; m8 cảnh báo `act` trong test → **đã ghi thành AC của `layer-11-task-01.md`**.
+  - Ads (review task 07): MINOR-A `sessionDelta` chưa xoá sau lần đọc thành công; MINOR-B test reset VIP chưa bắt được hồi quy; MINOR-C test chưa kiểm giá trị ghi lại storage → **đã ghi vào `layer-11-task-01.md`**.
+  - Khác: `revenue.ts` dùng `Set` ở cấp module nên Fast Refresh có thể đăng ký trùng (chỉ dev); `canOpenPaywall` đang dùng `onboardingDone` thay cho trạng thái `launchState = ready` vì chưa có store (xem lại ở L10/L11); gói Play ở trạng thái `suspended` có thể chặn mua mới (chưa xác minh); `refreshVip` nuốt lỗi `/v1/me` nên lỗi đó vẫn tính là lần chạy sạch; nếu lần đọc storage đầu tiên lúc khởi động lỗi thì dismissal của phiên đó không được lưu (store không nằm trong danh sách retry).
+- **Hậu quả nếu bỏ qua:** đa số là lỗi hiếm hoặc chỉ dev. Đáng ngại nhất là m1 và MINOR-A (đếm đôi nếu sau này thêm retry).
+- **Phương án:** **A.** Sửa tất cả ngay trong một task nhỏ trước khi commit L9 (cần review lại). **B.** Làm ở `layer-11-task-01` trước khi kiểm máy thật (đã ghi). **C.** Chấp nhận mục dev-only.
+- **Khuyến nghị:** B cho billing và ads, C cho mục dev-only.
+- **Trạng thái:** có chủ (`layer-11-task-01`).
+
+---
+
+## E. Residual backend (từ CR-010 và CR-011)
+
+- **Là gì:** các rủi ro backend đã ghi từ hai change request gần nhất, chưa sửa.
+- **Bằng chứng:** `.context/progress.json` (bugs CR-010, CR-011, trường `residualRisk`).
+- **Danh sách:**
+  - `me.rs:71` gọi `upsert_install` không khoá: `/v1/me` đầu tiên chạy đồng thời với verify đầu tiên của install mới có thể trả 503.
+  - `verify.rs` dài 306 dòng (vượt 300); bảng `billing_events` chưa có index `install_id` (cần migration).
+  - Trần IP của `/v1/billing/verify` là 300/phút (~432 nghìn lời gọi rác/ngày/IP); sau reverse proxy mọi user chung IP (gate deploy L14-T04).
+  - Backoff và single-flight chỉ theo từng process; token ngoài bảng backoff (trần 4096) vẫn re-query mỗi request.
+  - Log CI job `api` trên dev để xác nhận test có Postgres chưa được xem.
+- **Hậu quả nếu bỏ qua:** race hiếm ở lần mở đầu; rủi ro lạm dụng và chi phí khi lên production.
+- **Phương án:** **A.** Một change request riêng cho cả nhóm (migration + race + giới hạn IP). **B.** Gắn vào L14 (gate deploy). **C.** Chấp nhận tới khi có traffic thật.
+- **Khuyến nghị:** A cho `me.rs` race và index; B cho trần IP vì phụ thuộc kiến trúc deploy.
+- **Trạng thái:** mở, chưa có chủ. Chờ user chọn.
+
+---
+
+## F. Open Questions của spec (trạng thái theo `SPECIFICATIONS.md` §9)
+
+| OQ | Nội dung | Trạng thái | Ảnh hưởng hiện tại |
+|---|---|---|---|
+| #1 | Tên app + package | Đã chốt (decision #53). Còn chờ `google-services.json` cho package này | Firebase/Crashlytics chưa chạy thật |
+| #2 | Nơi deploy backend | Mở | Chặn bước DevOps; trần IP (mục E) phụ thuộc |
+| #3 | OWM One Call 3.0 + quota Air Pollution | Mở theo spec (CR-009 đã kiểm OWM thật chạy với key hiện có) | Cần xác nhận quota trước khi phát hành |
+| #4 | Bản địa hoá tên thành phố | Mở | Chưa chặn |
+| #5 | Giá, trial | **Đã chốt** (decision #57) | Không còn |
+| #6 | Copy GDPR, URL Privacy/Terms | Mở | Xem O-1; chặn mục Điều khoản ở Cài đặt khi phát hành |
+| #7 | Điều kiện cảnh báo mưa, nội dung tóm tắt | Mở, "không chặn" (user 2026-11-30) | Chặn Phase 5 |
+| #8 | Token Play gắn install khác | Đã chốt (decision #52) | Không còn |
+| #9 | RTDN hay re-query | Đã chốt: re-query (decision #52) | Không còn |
+
+Với mỗi OQ còn mở, phương án chung: **A.** User quyết và cung cấp dữ liệu; **B.** Tôi đề xuất giá trị mặc định và đánh dấu "giả định" rõ ràng để làm tiếp (chỉ khi user cho phép); **C.** Hoãn sang layer cần nó. Khuyến nghị: C với #4, #7; A với #1, #2, #3, #6 vì chỉ user có dữ liệu.
