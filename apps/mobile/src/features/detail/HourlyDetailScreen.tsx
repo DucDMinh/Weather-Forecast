@@ -204,7 +204,7 @@ export function HourlyDetailScreen() {
 
   return (
     <WeatherBackdrop variant={backdropFor(condition?.id, condition?.icon)} kind="detail">
-      <SafeAreaView style={styles.fill} edges={['top', 'bottom', 'left', 'right']}>
+      <SafeAreaView style={styles.fill} edges={['top', 'left', 'right']}>
         <ScreenHeader title={t('hourly:title')} onBack={() => router.back()} onWeather />
         {hasHours ? <HourlyDetailBody weather={weather} /> : null}
       </SafeAreaView>

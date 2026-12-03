@@ -6,10 +6,12 @@ import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { BannerHost } from '@/ads/BannerHost';
+import { useInterstitialTriggers } from '@/ads/useInterstitialTriggers';
 import { useAppLanguage, useGpsRefreshOnForeground, usePersistedStoresHydrated } from '@/navigation/appLifecycle';
 import { useSettingsStore } from '@/settings/store';
+import { useStartupSequence } from '@/startup/startupSequence';
 import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
-import { BannerSlot } from '@/ui/BannerSlot';
 
 // Gesture root is required by the drawer navigator in app/(drawer).
 export default function RootLayout() {
@@ -27,6 +29,8 @@ export default function RootLayout() {
 function AppShell() {
   useAppLanguage();
   useGpsRefreshOnForeground();
+  useStartupSequence();
+  useInterstitialTriggers();
   const theme = useTheme();
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.bg.app }]}>
@@ -37,7 +41,7 @@ function AppShell() {
         <Stack.Screen name="paywall" options={{ presentation: 'fullScreenModal', headerShown: false }} />
       </Stack>
       {/* The one ad slot of the app (R-41, design-spec §0.4): fixed below every screen. */}
-      <BannerSlot />
+      <BannerHost />
     </View>
   );
 }
