@@ -182,7 +182,9 @@ Với mỗi OQ còn mở, phương án chung: **A.** User quyết và cung cấp
 | ADS-DEFERRED | Never-when/VIP-no-ads integration (R-44), MINOR-A dismissals, flake `dismissals.test` (rò `retryStorageRead`), AC manual MAX/DebugView, đệm banner | HOÃN theo chỉ đạo user 2026-12-03 (chưa test được ads) |
 | D1 | Khoá RSA test-only inline trong `tests/fcm_sender.rs:16-44`, repo `dev` công khai | MỞ — chờ user chọn (a) giữ / (b) ghép header bằng `concat!` (khuyến nghị) / (c) dev-dep `rsa` / (d) fixture + allowlist |
 | L12-01 | Backend `/v1/push` phải trả JSON `{}` (không 204) | CHỦ: layer-12-task-01 — `api/client.ts:63-64` ném lỗi khi 2xx body rỗng |
-| L12/13 | Task dùng `FcmSender`: 404 trơn → `InvalidToken` | CHỦ: task xoá đăng ký — chỉ tin 404 khi body là lỗi chuẩn FCM hoặc giới hạn số đăng ký xoá mỗi lô |
+| L12/13 | Task dùng `FcmSender`: 404 trơn → `InvalidToken` | ĐÃ ĐÓNG — cùng mục L13-d (`notify/fcm.rs`, task L13-01 PASS r2) |
+| D1-bis | Khoá RSA test-only (cùng khoá với D1) được lặp thêm ở `crates/api/tests/notify_cron.rs` | MỞ — cùng chủ và phương án với D1 |
+| R-60 | `SPECIFICATIONS.md` R-60 chưa ghi chi tiết Decision 63 (hỏi một lần sau paywall; máy đã cấp sẵn quyền → hộp xác nhận của app) | HOÃN — cập nhật khi chạy spec-publish cuối build |
 
 ### B-8a (2026-12-03) — Không tải được giá gói trên máy thật
 - **Là gì:** paywall không lấy được giá, nút mua không dùng được.
@@ -201,12 +203,52 @@ Với mỗi OQ còn mở, phương án chung: **A.** User quyết và cung cấp
 | # | Việc | Chủ / trạng thái |
 |---|---|---|
 | L12-01 | Backend `/v1/push` trả JSON 200 `{"ok":true}` (không 204) | ĐÃ ĐÓNG — `push_routes.rs` + test; L12-B1 PASS r1 (STRICT) |
-| L13-a | `usePushSync`/`enablePush` phải truyền `lang` ĐÃ resolve (setting mặc định `'auto'` làm backend trả 400 `invalid_params`) | CHỦ: layer-13-task-02 |
-| L13-b | Cron L13: `tz` chỉ kiểm định dạng ở `/v1/push` → tên IANA lạ phải bị bỏ qua, không làm hỏng cả lượt gửi (select.rs đã bỏ qua thiết bị) | CHỦ: layer-13-task-01 |
-| L13-c | Tóm tắt hàng ngày: giới hạn N phút sau `summary_time`, tránh gửi "tóm tắt hôm nay" lúc 23:00 cho máy đăng ký muộn | CHỦ: layer-13-task-01 (khuyến nghị) |
-| L13-d | Task xoá đăng ký FCM: 404 trơn → `InvalidToken`; giới hạn số đăng ký xoá mỗi lô | CHỦ: layer-13-task-01 |
-| L13-e | `sent_alert_keys` tăng không giới hạn → dọn khoá cũ | CHỦ: layer-13-task-01 |
-| L13-f | Quyền thông báo chỉ đọc lúc mount ở màn Cài đặt → đọc lại khi AppState về `active` | CHỦ: layer-13-task-02 |
+| L13-a | `usePushSync`/`enablePush` phải truyền `lang` ĐÃ resolve (setting mặc định `'auto'` làm backend trả 400 `invalid_params`) | ĐÃ ĐÓNG — `push/usePushSync.ts` gửi lang đã resolve + test; task 02 PASS r4 |
+| L13-b | Cron L13: `tz` chỉ kiểm định dạng ở `/v1/push` → tên IANA lạ phải bị bỏ qua, không làm hỏng cả lượt gửi (select.rs đã bỏ qua thiết bị) | ĐÃ ĐÓNG — `notify/cron.rs`, `select.rs` + test; task 01 PASS r2 (STRICT) |
+| L13-c | Tóm tắt hàng ngày: giới hạn N phút sau `summary_time`, tránh gửi "tóm tắt hôm nay" lúc 23:00 cho máy đăng ký muộn | ĐÃ ĐÓNG — `SUMMARY_WINDOW_MINUTES = 30` + test biên; task 01 PASS r2 |
+| L13-d | Task xoá đăng ký FCM: 404 trơn → `InvalidToken`; giới hạn số đăng ký xoá mỗi lô | ĐÃ ĐÓNG — chỉ `UNREGISTERED` xoá token, trần 100/lượt + test; task 01 PASS r2 |
+| L13-e | `sent_alert_keys` tăng không giới hạn → dọn khoá cũ | ĐÃ ĐÓNG — giữ 50 khoá mới nhất + test ghi liên tiếp (DB thật); task 01 PASS r2 |
+| L13-f | Quyền thông báo chỉ đọc lúc mount ở màn Cài đặt → đọc lại khi AppState về `active` | ĐÃ ĐÓNG — đọc lại quyền khi AppState active + test; task 02 PASS r4 |
 | PRE-REL-a | `sqlx migrate run --source crates/api/migrations` trên DB dev trước khi promote (đã verify bằng psql, chưa có sqlx CLI) | MỞ — user/DevOps trước release |
 | PRE-REL-b | `/v1/push` chưa có rate limit: mỗi PUT với UUID mới tạo 1 hàng `installs` + 1 hàng `push_subscriptions` | MỞ — hoãn, không chặn chạy (nằm trong API_SPEC.md:601) |
 | ASSUMP | OQ#7 chốt theo GIẢ ĐỊNH (Decision 62); cửa sổ hourly `[now, now+2h)` bỏ mốc giờ hiện tại là giả định | ghi nhận; đổi bằng hằng số trong `select.rs` |
+
+### L13-g (2026-12-03) — Lần mở đầu không hỏi quyền thông báo (R-60 step 4) · mức MED
+- **Là gì:** thông báo mặc định đang tắt, nên ở lần mở app đầu tiên app không hỏi quyền thông báo; chỉ hỏi khi người dùng tự bật trong Cài đặt.
+- **Bằng chứng:** `SPECIFICATIONS.md:243` ("chỉ khi user đã bật thông báo / lần đầu"); `apps/mobile/src/features/settings/schema.ts:74` (`notificationsEnabled: false`); review `.context/review-reports/build-weather-app-layer-13-task-02-round-1-review.md` (M2).
+- **Hậu quả nếu bỏ qua:** phần lớn người dùng mới không bao giờ nhận thông báo nếu không tự vào Cài đặt.
+- **Phương án:** (a) giữ nguyên code, ghi nhận cách hiểu "chỉ hỏi khi bật" — không tốn thêm việc, ít người bật thông báo; (b) hỏi quyền ở lần mở đầu sau paywall, cho phép thì bật thông báo và đăng ký — đúng chữ "lần đầu", cần thêm 1 cờ lưu "đã hỏi", task builder + review riêng; (c) hiện màn giới thiệu trước rồi mới hỏi — tỉ lệ đồng ý thường tốt hơn, tốn thêm UI + 9 locale + design.
+- **Khuyến nghị:** (b) — đúng spec với chi phí nhỏ, không cần thêm màn mới.
+- **Trạng thái và chủ:** ĐÃ ĐÓNG — decision #63; `startup/startupSequence.ts` + `push/push.ts` + test; task 02 PASS r4 (`build-weather-app-layer-13-task-02-round-4-review.md`). Chưa kiểm trên máy thật.
+
+### SEC-01 (2026-12-03) — Khóa service account FCM bị công cụ review gửi ra dịch vụ ngoài · mức HIGH
+- **Là gì:** file private key đặt tạm trong thư mục app đã bị `ocr review` đưa vào nội dung gửi tới LLM bên ngoài.
+- **Bằng chứng:** đối chiếu cục bộ log phiên `ocr` với khóa thật (chi tiết trong run journal Layer 13, không export).
+- **Hậu quả nếu bỏ qua:** ai có được khóa có thể thao tác trên project Firebase.
+- **Phương án:** (a) thu hồi khóa, tạo khóa mới, cập nhật env backend — vài phút, hết rủi ro; (b) giữ khóa — không tốn việc nhưng rủi ro còn nguyên.
+- **Khuyến nghị:** (a), làm ngay. Không đặt secret trong thư mục repo, kể cả file đã gitignore.
+- **Trạng thái và chủ:** MỞ — user báo đã thay khóa 2026-12-03; env backend đã dùng khóa mới. Log cục bộ chứa khóa cũ đã xóa 2026-12-03. Còn: xác nhận khóa cũ đã xóa trên console; quy ước chạy lại `ocr`.
+
+### L13-h (2026-12-03) — Nội dung thông báo đẩy chỉ có tiếng Anh · mức LOW
+- **Là gì:** người dùng ngôn ngữ khác vẫn nhận thông báo tiếng Anh.
+- **Bằng chứng:** `crates/api/src/notify/cron.rs` (`render`); review `build-weather-app-layer-13-task-01-round-1-review.md`. Spec không bắt buộc dịch nội dung push; R-61/R-23 có gửi `lang`.
+- **Hậu quả nếu bỏ qua:** trải nghiệm lệch ngôn ngữ app; app vẫn chạy đúng chức năng.
+- **Phương án:** (a) giữ tiếng Anh cho bản đầu — không tốn việc; (b) dịch 3 mẫu thông báo cho 9 ngôn ngữ ở backend — đồng bộ với app, tốn 1 task + soát bản dịch.
+- **Khuyến nghị:** (a) trước, (b) trước khi phát hành.
+- **Trạng thái và chủ:** MỞ — hoãn.
+
+### L13-i (2026-12-03) — Nhiều instance backend sẽ gửi trùng thông báo · mức MED (trước deploy)
+- **Là gì:** mỗi instance chạy cron riêng, không có khoá chung.
+- **Bằng chứng:** review `build-weather-app-layer-13-task-01-round-1-review.md` (residual risk).
+- **Hậu quả nếu bỏ qua:** chạy từ 2 instance trở lên thì người dùng nhận thông báo lặp.
+- **Phương án:** (a) deploy đúng 1 instance — không tốn việc, không scale ngang; (b) `pg_try_advisory_lock` mỗi lượt — việc nhỏ, cho phép scale.
+- **Khuyến nghị:** (b) trước khi scale; hiện chạy 1 instance.
+- **Trạng thái và chủ:** MỞ — hoãn, gate deploy.
+
+### L13-j (2026-12-03) — Lỗi nhỏ còn lại sau review Layer 13 · mức LOW (hoãn)
+- **Là gì:** (1) token hỏng bị FCM trả lỗi vĩnh viễn khác `UNREGISTERED` thì cron gửi lại mãi; (2) panic hoặc DB/FCM chưa sẵn sàng lúc khởi động làm cron tắt tới khi restart; (3) hộp xác nhận thông báo bật đúng lúc app xuống nền thì đồng bộ push khoá tới hết phiên.
+- **Bằng chứng:** report review task 01 r1/r2 (F5, F7, F8, N1), task 02 r4 (mi-r4-1).
+- **Hậu quả nếu bỏ qua:** tốn lượt gọi FCM; mất thông báo tới khi khởi động lại backend hoặc app; không gửi trùng, không bật thông báo trái ý người dùng.
+- **Phương án:** (a) hoãn tới khi kiểm trên máy thật — không tốn việc; (b) một task gom 3 mục — ít rủi ro vận hành hơn, tốn 1 lượt build + review.
+- **Khuyến nghị:** (a) bây giờ, (b) trước khi deploy.
+- **Trạng thái và chủ:** MỞ — hoãn.

@@ -378,3 +378,9 @@
 - **Decision:** (1) Cảnh báo mưa: dùng `minutely` nếu có — gửi khi tổng lượng mưa 60 phút tới ≥ **0,5 mm** và thời điểm hiện tại **không đang mưa**; không có `minutely` thì dùng `hourly`: xác suất mưa (`pop`) ≥ **60%** trong **2 giờ tới** và hiện tại không đang mưa. Giữ nguyên chống trùng: tối đa 1 lần / 3 giờ / thiết bị. (2) Tóm tắt hàng ngày: nhiệt độ cao/thấp hôm nay, xác suất mưa hôm nay, tình trạng thời tiết chính; 1 lần/ngày theo timezone thiết bị (mặc định 07:00). (3) Tất cả là **GIẢ ĐỊNH chưa kiểm thực tế**: ngưỡng phải là hằng số đặt tên rõ trong `notify/select.rs` (`RAIN_MM_THRESHOLD`, `RAIN_POP_THRESHOLD`, `RAIN_WINDOW_*`) để đổi sau chỉ cần sửa hằng số.
 - **Hệ quả:** mở `layer-12-task-02` (gate OQ#7) và Layer 13. OQ#7 chuyển trạng thái "chốt theo giả định, chờ kiểm thực tế".
 - **Ref:** SPECIFICATIONS.md R-09 (dòng 94), `tasks/weather-app/layer-12-task-02.md`, layer-13-task-01/02.
+
+### Decision 63: Hỏi quyền thông báo ở lần mở đầu, sau paywall (gap L13-g, R-60 step 4)
+- **Ngày:** 2026-12-03. **Người quyết:** user (chọn phương án b).
+- **Decision:** lần mở đầu (sau onboarding, sau khi paywall đóng) app hỏi quyền thông báo **một lần** dù `notificationsEnabled` đang tắt. Đồng ý → bật `notificationsEnabled` và đăng ký push. Từ chối → giữ tắt, không tự hỏi lại (user vẫn bật được ở Cài đặt). Cần một cờ lưu bền "đã hỏi lần đầu".
+- **Làm rõ (user 2026-12-03):** chỉ bật thông báo khi user **thực sự trả lời đồng ý**. Quyền hệ điều hành cấp sẵn (Android 12 trở xuống, không có hộp thoại) KHÔNG được coi là đồng ý, app không được tự bật.
+- **Ref:** SPECIFICATIONS.md R-60 (dòng 243), sổ gap L13-g, `tasks/weather-app/layer-13-task-02.md`.
