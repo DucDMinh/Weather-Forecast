@@ -183,3 +183,30 @@ Với mỗi OQ còn mở, phương án chung: **A.** User quyết và cung cấp
 | D1 | Khoá RSA test-only inline trong `tests/fcm_sender.rs:16-44`, repo `dev` công khai | MỞ — chờ user chọn (a) giữ / (b) ghép header bằng `concat!` (khuyến nghị) / (c) dev-dep `rsa` / (d) fixture + allowlist |
 | L12-01 | Backend `/v1/push` phải trả JSON `{}` (không 204) | CHỦ: layer-12-task-01 — `api/client.ts:63-64` ném lỗi khi 2xx body rỗng |
 | L12/13 | Task dùng `FcmSender`: 404 trơn → `InvalidToken` | CHỦ: task xoá đăng ký — chỉ tin 404 khi body là lỗi chuẩn FCM hoặc giới hạn số đăng ký xoá mỗi lô |
+
+### B-8a (2026-12-03) — Không tải được giá gói trên máy thật
+- **Là gì:** paywall không lấy được giá, nút mua không dùng được.
+- **Bằng chứng:** logcat `BillingClient: queryProductDetailsAsync failed, Response code: 2` (`react-native-iap` `query-product`); cùng giây `Finsky: getToken() -> BAD_AUTHENTICATION … User needs to (re)enter credentials`, `UNAUTHENTICATED`.
+- **Nguyên nhân gốc:** Play Store trên máy test hết phiên đăng nhập Google; lỗi nằm ở thiết bị, không ở code. Chưa có request nào tới backend.
+- **Việc kế tiếp:** (1) đăng nhập lại Google trong Play Store; (2) thay `EXPO_PUBLIC_SUB_WEEKLY_ID` / `EXPO_PUBLIC_SUB_YEARLY_ID` trong `apps/mobile/.env.local` (đang là `weeklyid`/`yearlyid`) bằng ID đăng ký thật trên Play Console; (3) tài khoản test phải là license tester và app package `app.liveweather.android` phải có trên Play Console (ít nhất internal testing).
+- **Trạng thái:** mở, chủ: user (thiết bị + Play Console).
+
+### B-8b (2026-12-03) — Hoãn kiểm luồng mua gói tới khi có Play Console
+- **Quyết định user:** chưa có Play Console → tạm bỏ qua kiểm mua/restore trên máy thật, giống ads.
+- **Giữ nguyên:** code billing/paywall/reconcile/backend verify đã PASS review + test; không mở việc mới cho billing.
+- **Chờ:** Play Console (package `app.liveweather.android`, 2 gói đăng ký Active, license tester) + ID gói thật trong `apps/mobile/.env.local`; xem B-8a. Layer 14 (AAB, store listing) cũng chờ Play Console.
+
+## L12 (2026-12-03) — việc chuyển sang Layer 13 và trước release
+
+| # | Việc | Chủ / trạng thái |
+|---|---|---|
+| L12-01 | Backend `/v1/push` trả JSON 200 `{"ok":true}` (không 204) | ĐÃ ĐÓNG — `push_routes.rs` + test; L12-B1 PASS r1 (STRICT) |
+| L13-a | `usePushSync`/`enablePush` phải truyền `lang` ĐÃ resolve (setting mặc định `'auto'` làm backend trả 400 `invalid_params`) | CHỦ: layer-13-task-02 |
+| L13-b | Cron L13: `tz` chỉ kiểm định dạng ở `/v1/push` → tên IANA lạ phải bị bỏ qua, không làm hỏng cả lượt gửi (select.rs đã bỏ qua thiết bị) | CHỦ: layer-13-task-01 |
+| L13-c | Tóm tắt hàng ngày: giới hạn N phút sau `summary_time`, tránh gửi "tóm tắt hôm nay" lúc 23:00 cho máy đăng ký muộn | CHỦ: layer-13-task-01 (khuyến nghị) |
+| L13-d | Task xoá đăng ký FCM: 404 trơn → `InvalidToken`; giới hạn số đăng ký xoá mỗi lô | CHỦ: layer-13-task-01 |
+| L13-e | `sent_alert_keys` tăng không giới hạn → dọn khoá cũ | CHỦ: layer-13-task-01 |
+| L13-f | Quyền thông báo chỉ đọc lúc mount ở màn Cài đặt → đọc lại khi AppState về `active` | CHỦ: layer-13-task-02 |
+| PRE-REL-a | `sqlx migrate run --source crates/api/migrations` trên DB dev trước khi promote (đã verify bằng psql, chưa có sqlx CLI) | MỞ — user/DevOps trước release |
+| PRE-REL-b | `/v1/push` chưa có rate limit: mỗi PUT với UUID mới tạo 1 hàng `installs` + 1 hàng `push_subscriptions` | MỞ — hoãn, không chặn chạy (nằm trong API_SPEC.md:601) |
+| ASSUMP | OQ#7 chốt theo GIẢ ĐỊNH (Decision 62); cửa sổ hourly `[now, now+2h)` bỏ mốc giờ hiện tại là giả định | ghi nhận; đổi bằng hằng số trong `select.rs` |

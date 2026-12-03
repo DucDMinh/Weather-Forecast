@@ -1,7 +1,6 @@
-// Settings (S6, R-23/R-28/R-31): Basics (auto refresh, language, appearance), Units, and OTHER
-// (plan / remove ads, restore, Ad privacy, Terms & Privacy). OTHER rows show only when their condition
-// holds (billing configured, GDPR region, legal URL configured). Notifications (Phase 5) stay hidden.
-// The ad banner lives at the app root.
+// Settings (S6, R-23/R-28/R-31): Basics (notifications, auto refresh, language, appearance), Units, and
+// OTHER (plan / remove ads, restore, Ad privacy, Terms & Privacy). OTHER rows show only when their
+// condition holds (billing configured, GDPR region, legal URL configured). The ad banner lives at the app root.
 import type { TFunction } from 'i18next';
 import { isRunningInExpoGo } from 'expo';
 import Constants from 'expo-constants';
@@ -43,6 +42,7 @@ import {
   unitValueLabel,
   type UnitKey,
 } from './settingsOptions';
+import { NotificationSettings } from './NotificationSettings';
 import { PlanRow } from './PlanStatus';
 
 // Same purchase port the paywall uses, so restore here and there share one code path (G-01).
@@ -61,6 +61,7 @@ export function SettingsScreen() {
         <View>
           <SectionHeader title={t('section.basics')} variant="overline" />
           <Card padding="list">
+            <NotificationSettings />
             <AutoRefreshRow />
             <LanguageRow />
             <AppearanceRow />

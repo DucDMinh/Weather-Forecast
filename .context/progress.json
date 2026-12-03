@@ -280,7 +280,7 @@
     }
   ],
   "totalLayers": 15,
-  "currentLayer": 11,
+  "currentLayer": 12,
   "completedTasks": [
     {
       "task": "layer-0/task-01",
@@ -778,6 +778,27 @@
       "round": 1,
       "report": ".context/review-reports/build-weather-app-layer-11-task-03-round-1-review.md",
       "completedAt": "2026-12-03"
+    },
+    {
+      "task": "layer-12/task-01",
+      "review": "PASS",
+      "round": 1,
+      "report": ".context/review-reports/build-weather-app-layer-12-task-01-round-1-review.md",
+      "completedAt": "2026-12-03"
+    },
+    {
+      "task": "layer-12/task-02",
+      "review": "PASS",
+      "round": 2,
+      "report": ".context/review-reports/build-weather-app-layer-12-task-02-round-2-review.md",
+      "completedAt": "2026-12-03"
+    },
+    {
+      "task": "layer-12/task-03",
+      "review": "PASS",
+      "round": 1,
+      "report": ".context/review-reports/build-weather-app-layer-12-task-03-round-1-review.md",
+      "completedAt": "2026-12-03"
     }
   ],
   "inProgressTask": null,
@@ -919,5 +940,41 @@
       "MINOR billingSdk.ts:51 connectToPlay() chưa nằm trong timeout 5 phút; m6 paywall nháy khi billing tắt; m8 cảnh báo act paywallCopy.test"
     ],
     "checkpoint": "chờ user duyệt commit + mở Layer 12"
+  },
+  "layer12": {
+    "lanes": {
+      "A": {
+        "tasks": [
+          "layer-12/task-03"
+        ],
+        "status": "done",
+        "note": "Cài đặt nhóm Thông báo S6 + field settings (notificationsEnabled/notificationKinds/summaryTime) + 9 locale"
+      },
+      "B": {
+        "tasks": [
+          "layer-12/task-01",
+          "layer-12/task-02"
+        ],
+        "status": "done",
+        "note": "migration 0003_push + PUT/DELETE /v1/push; select.rs hàm thuần chọn thiết bị gửi (jiff)"
+      }
+    },
+    "verify": "typecheck 0 lỗi, lint sạch, jest 59 suite / 1159 test PASS; cargo fmt/clippy -D warnings PASS, cargo test -p weather-api với Postgres 16 tạm (sslmode=disable) 170 pass / 0 fail (push_api 7/7, db_migrate 3/3, me_api 7/7)",
+    "specValidatorPhase": "bỏ qua theo chỉ đạo focus 2026-12-03",
+    "decisions": [
+      "Decision 62: OQ#7 chốt theo GIẢ ĐỊNH (mưa >=0,5 mm/60 phút minutely hoặc pop>=60%/2h hourly, hiện không mưa; tóm tắt = cao/thấp + pop + tình trạng)"
+    ],
+    "reviewNotes": "task 02: r1 FAIL (MAJOR M1: cộng mm/h như mm → lệch ~60 lần) → sửa Σ/60 → r2 PASS",
+    "deferred": [
+      "ads (chưa test được)",
+      "billing/Play Console (chưa có)"
+    ],
+    "pendingForRun": [
+      "L13-a..f (xem sổ gap mục L12): lang đã resolve, tz lạ, giới hạn giờ tóm tắt muộn, giới hạn xoá đăng ký hàng loạt, dọn sent_alert_keys, đọc lại quyền khi AppState active",
+      "PRE-REL-a: chạy sqlx migrate run trên DB dev trước khi promote (đã verify bằng psql, chưa có sqlx CLI)",
+      "PRE-REL-b: /v1/push chưa rate limit",
+      "Ổ E: gần đầy (5,5 GB trống); target/debug/build 11 GB chưa xoá vì weather-api.exe/cargo.exe đang chạy"
+    ],
+    "checkpoint": "chờ user duyệt commit + mở Layer 13"
   }
 }

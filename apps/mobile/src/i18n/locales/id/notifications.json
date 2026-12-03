@@ -1,0 +1,15 @@
+{
+  "label": "Notifikasi",
+  "subtitle": "Tampilkan notifikasi di bilah status",
+  "on": "Nyala",
+  "off": "Mati",
+  "permissionDenied": "Anda telah mematikan izin notifikasi untuk aplikasi ini",
+  "openSystem": "Buka",
+  "dailySummary": "Ringkasan harian",
+  "dailySummarySubtitle": "Ringkasan cuaca pagi pada jam yang Anda pilih",
+  "summaryTime": "Jam ringkasan",
+  "rainAlert": "Peringatan hujan",
+  "rainAlertSubtitle": "Hujan dalam 1-2 jam ke depan",
+  "severeAlert": "Peringatan cuaca berbahaya",
+  "severeAlertSubtitle": "Peringatan resmi tentang cuaca buruk"
+}

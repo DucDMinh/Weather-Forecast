@@ -3,8 +3,8 @@
 > **File tự sinh — đừng sửa tay.** Nguồn: `.context/progress.json` (sự thật về trạng thái) + `tasks/weather-app/` + `docs/diagrams/layer-plan.md`.
 > Sinh lại: `node scripts/gen-progress.mjs`. Quy ước cập nhật tiến độ: xem `README.md` § Tiến độ.
 
-- **Task xong:** 71/80
-- **Layer đang mở:** 11 / 14 (layer 0–14)
+- **Task xong:** 74/80
+- **Layer đang mở:** 12 / 14 (layer 0–14)
 - Mỗi layer kết thúc bằng checkpoint duyệt; layer N+1 chỉ bắt đầu khi layer N xong + được duyệt.
 
 ## Tổng quan layer
@@ -22,8 +22,8 @@
 | 8 |  | ✅ xong |
 | 9 |  | ✅ xong |
 | 10 |  | ✅ xong |
-| 11 |  | ✅ xong ← đang mở |
-| 12 |  | ⏳ chưa làm |
+| 11 |  | ✅ xong |
+| 12 |  | ✅ xong ← đang mở |
 | 13 |  | ⏳ chưa làm |
 | 14 |  | ⏳ chưa làm |
 
@@ -158,13 +158,13 @@
 | [layer-11/task-02](../tasks/weather-app/layer-11-task-02.md) | App push client: quyền thông báo + FCM token + API push | ✅ | PASS (round 1) | 2026-12-03 |
 | [layer-11/task-03](../tasks/weather-app/layer-11-task-03.md) | FCM HTTP v1 sender (service account) | ✅ | PASS (round 1) | 2026-12-03 |
 
-## Layer 12 — ⏳ chưa làm
+## Layer 12 — ✅ xong
 
 | Task | Nội dung | Trạng thái | Review | Ngày |
 |---|---|---|---|---|
-| [layer-12/task-01](../tasks/weather-app/layer-12-task-01.md) | Migration `push_subscriptions` + `PUT/DELETE /v1/push` | ⏳ |  |  |
-| [layer-12/task-02](../tasks/weather-app/layer-12-task-02.md) | Logic chọn thiết bị gửi (thuần): tóm tắt theo timezone, chống trùng mưa/alert | ⏳ |  |  |
-| [layer-12/task-03](../tasks/weather-app/layer-12-task-03.md) | Cài đặt: nhóm Thông báo (S6) + field settings thông báo | ⏳ |  |  |
+| [layer-12/task-01](../tasks/weather-app/layer-12-task-01.md) | Migration `push_subscriptions` + `PUT/DELETE /v1/push` | ✅ | PASS (round 1) | 2026-12-03 |
+| [layer-12/task-02](../tasks/weather-app/layer-12-task-02.md) | Logic chọn thiết bị gửi (thuần): tóm tắt theo timezone, chống trùng mưa/alert | ✅ | PASS (round 2) | 2026-12-03 |
+| [layer-12/task-03](../tasks/weather-app/layer-12-task-03.md) | Cài đặt: nhóm Thông báo (S6) + field settings thông báo | ✅ | PASS (round 1) | 2026-12-03 |
 
 ## Layer 13 — ⏳ chưa làm
 

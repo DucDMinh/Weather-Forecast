@@ -6,6 +6,7 @@ import {
   DEFAULT_SETTINGS,
   type AutoRefresh,
   type LanguageSetting,
+  type NotificationKind,
   type Settings,
   type ThemeMode,
   type UnitSettings,
@@ -22,6 +23,9 @@ type SettingsActions = {
   setTheme: (theme: ThemeMode) => void;
   setAutoRefresh: (autoRefresh: AutoRefresh) => void;
   setUnit: <K extends keyof UnitSettings>(key: K, value: UnitSettings[K]) => void;
+  setNotificationsEnabled: (notificationsEnabled: boolean) => void;
+  setNotificationKind: (kind: NotificationKind, enabled: boolean) => void;
+  setSummaryTime: (summaryTime: string) => void;
   setOnboardingDone: (onboardingDone: boolean) => void;
 };
 
@@ -39,6 +43,14 @@ export const useSettingsStore = createSafelyPersistedStore<SettingsState>()(
     setTheme: (theme) => set({ theme }),
     setAutoRefresh: (autoRefresh) => set({ autoRefresh }),
     setUnit: (key, value) => set((state) => ({ units: { ...state.units, [key]: value } })),
+    setNotificationsEnabled: (notificationsEnabled) => set({ notificationsEnabled }),
+    // Re-appending on enable keeps the stored list free of duplicates.
+    setNotificationKind: (kind, enabled) =>
+      set((state) => {
+        const others = state.notificationKinds.filter((item) => item !== kind);
+        return { notificationKinds: enabled ? [...others, kind] : others };
+      }),
+    setSummaryTime: (summaryTime) => set({ summaryTime }),
     setOnboardingDone: (onboardingDone) => set({ onboardingDone }),
   }),
   {
@@ -49,6 +61,9 @@ export const useSettingsStore = createSafelyPersistedStore<SettingsState>()(
       theme: state.theme,
       autoRefresh: state.autoRefresh,
       units: state.units,
+      notificationsEnabled: state.notificationsEnabled,
+      notificationKinds: state.notificationKinds,
+      summaryTime: state.summaryTime,
       onboardingDone: state.onboardingDone,
     }),
     // Deep-merge `units` so a unit added in a later release keeps its default

@@ -40,11 +40,20 @@ export type UnitSettings = {
   visibility: VisibilityUnit;
 };
 
+// Notification kinds; the same strings go in the `kinds` field of PUT /v1/push.
+export const NOTIFICATION_KINDS = ['summary', 'rain', 'severe'] as const;
+export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
+
 export type Settings = {
   language: LanguageSetting;
   theme: ThemeMode;
   autoRefresh: AutoRefresh;
   units: UnitSettings;
+  // Master switch for every notification kind (R-23).
+  notificationsEnabled: boolean;
+  notificationKinds: NotificationKind[];
+  // Daily summary time, `HH:mm` in the device time zone (matches push `summaryTime`).
+  summaryTime: string;
 };
 
 // Unit defaults are metric; onboarding overrides temperature to °F for US devices.
@@ -61,4 +70,8 @@ export const DEFAULT_SETTINGS: Settings = {
     pressure: 'hPa',
     visibility: 'km',
   },
+  // Off until the user opts in, so the OS permission prompt is never shown unasked.
+  notificationsEnabled: false,
+  notificationKinds: [...NOTIFICATION_KINDS],
+  summaryTime: '07:00',
 };

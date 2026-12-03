@@ -96,7 +96,8 @@ describe('SettingsScreen basics', () => {
   it('auto refresh offers 7 periods and saves the pick (R-31)', async () => {
     await renderScreen();
     await fireEvent.press(screen.getByTestId('settings-auto-refresh'));
-    expect(screen.getAllByRole('radio', { name: /Off|minutes|hour|hours|day/ })).toHaveLength(7);
+    // Scoped to the sheet: the notification switches also render "Off" radios on this screen.
+    expect(within(screen.getByTestId('settings-auto-refresh-sheet')).getAllByRole('radio')).toHaveLength(7);
 
     await fireEvent.press(screen.getByTestId('settings-auto-refresh-sheet-option-3h'));
     expect(useSettingsStore.getState().autoRefresh).toBe('3h');
@@ -138,15 +139,11 @@ describe('SettingsScreen basics', () => {
 });
 
 describe('SettingsScreen demo scope', () => {
-  it.each<LanguageSetting>(['en', 'vi'])('hides notification, billing and legal rows (%s)', async (lang) => {
+  it.each<LanguageSetting>(['en', 'vi'])('hides billing and legal rows (%s)', async (lang) => {
     useSettingsStore.setState({ language: lang });
     await renderScreen();
     const hiddenKeys = [
       'section.other',
-      'notifications.label',
-      'notifications.dailySummary',
-      'notifications.rainAlert',
-      'notifications.severeAlert',
       'other.removeAds',
       'other.yourPlan',
       'other.restore',

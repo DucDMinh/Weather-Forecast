@@ -28,6 +28,7 @@ export const NAMESPACES = [
   'locations',
   'addLocation',
   'settings',
+  'notifications',
   'drawer',
   'onboarding',
   'errors',

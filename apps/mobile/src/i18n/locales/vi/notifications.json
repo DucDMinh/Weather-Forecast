@@ -1,0 +1,15 @@
+{
+  "label": "Thông báo",
+  "subtitle": "Hiện thông báo trên thanh trạng thái",
+  "on": "Bật",
+  "off": "Tắt",
+  "permissionDenied": "Bạn đã tắt quyền thông báo của app",
+  "openSystem": "Mở",
+  "dailySummary": "Tóm tắt hàng ngày",
+  "dailySummarySubtitle": "Bản tin sáng theo giờ bạn chọn",
+  "summaryTime": "Giờ tóm tắt",
+  "rainAlert": "Cảnh báo mưa",
+  "rainAlertSubtitle": "Mưa trong 1-2 giờ tới",
+  "severeAlert": "Cảnh báo nguy hiểm",
+  "severeAlertSubtitle": "Cảnh báo chính thức về thời tiết xấu"
+}

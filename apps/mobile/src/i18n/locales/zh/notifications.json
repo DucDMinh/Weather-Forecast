@@ -1,0 +1,15 @@
+{
+  "label": "通知",
+  "subtitle": "在状态栏显示通知",
+  "on": "开",
+  "off": "关",
+  "permissionDenied": "你已关闭本应用的通知权限",
+  "openSystem": "打开",
+  "dailySummary": "每日摘要",
+  "dailySummarySubtitle": "在你选择的时间收到早间简报",
+  "summaryTime": "摘要时间",
+  "rainAlert": "降雨提醒",
+  "rainAlertSubtitle": "未来1-2小时内有雨",
+  "severeAlert": "恶劣天气警报",
+  "severeAlertSubtitle": "官方发布的恶劣天气预警"
+}
