@@ -280,7 +280,7 @@
     }
   ],
   "totalLayers": 15,
-  "currentLayer": 9,
+  "currentLayer": 10,
   "completedTasks": [
     {
       "task": "layer-0/task-01",
@@ -743,6 +743,20 @@
       "round": 2,
       "report": ".context/review-reports/build-weather-app-layer-9-task-07-round-2-review.md",
       "completedAt": "2026-12-03"
+    },
+    {
+      "task": "layer-10/task-01",
+      "review": "PASS",
+      "round": 1,
+      "report": ".context/review-reports/build-weather-app-layer-10-task-01-round-1-review.md",
+      "completedAt": "2026-12-03"
+    },
+    {
+      "task": "layer-10/task-02",
+      "review": "PASS",
+      "round": 2,
+      "report": ".context/review-reports/build-weather-app-layer-10-task-02-round-2-review.md",
+      "completedAt": "2026-12-03"
     }
   ],
   "inProgressTask": null,
@@ -827,5 +841,31 @@
       "B-1..B-8 nối dây L10/L11"
     ],
     "checkpoint": "chờ user duyệt trước khi mở Layer 10"
+  },
+  "layer10": {
+    "lanes": {
+      "A": {
+        "tasks": [
+          "layer-10/task-01"
+        ],
+        "status": "done",
+        "note": "Cài đặt KHÁC + Gói của bạn + drawer + sheetOpen + consentOpen"
+      },
+      "B": {
+        "tasks": [
+          "layer-10/task-02"
+        ],
+        "status": "done",
+        "note": "startup step 1 + BannerHost/useInterstitialTriggers mount + startAds + revenue + VIP refresh"
+      }
+    },
+    "verify": "typecheck 0 lỗi, lint sạch, jest 56 suite / 1111 test PASS",
+    "specValidatorPhase": "bỏ qua theo chỉ đạo focus 2026-12-03 (chỉ làm việc giúp app chạy)",
+    "pendingForRun": [
+      "interstitial chưa hiện tới khi layer-11-task-01 set startupPaywallComplete (fail-closed, đúng thiết kế)",
+      "AC manual thiết bị thật (MAX test device, ad_impression DebugView, đệm đáy) — user chạy dev build",
+      "hàng Terms&Privacy ở Cài đặt dùng getAdsConfig().privacyPolicyUrl, ẩn nếu thiếu (OQ#6)"
+    ],
+    "checkpoint": "chờ user duyệt commit + mở Layer 11"
   }
 }
