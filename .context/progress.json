@@ -1016,10 +1016,10 @@
     ],
     "reviewNotes": "task 01: r1 FAIL (4 MAJOR) → r2 PASS; task 02: r1-r3 FAIL (hỏi quyền lặp, GPS, tự bật khi cấp sẵn) → user duyệt cách sửa → r4 PASS",
     "pendingForRun": [
-      "Manual: thiết bị thật nhận đủ 3 loại thông báo (R-09) — cần prebuild + build lại Android (android/ tạo khi chưa có google-services.json)",
+      "Manual: thiết bị thật nhận đủ 3 loại thông báo (R-09) — bản debug có Firebase đã build + cài lên A515F 2026-12-03 16:46; còn kiểm nhận thông báo (pnpm dev:client)",
       "SEC-01: xác nhận khóa FCM cũ đã xoá trên console; quy ước chạy lại ocr",
       "PRE-REL: weather-pg không có _sqlx_migrations; L13-i advisory lock trước khi chạy nhiều instance"
     ],
-    "checkpoint": "user duyệt commit + export dev 2026-12-03; tiếp theo: build lại app Android"
+    "checkpoint": "SESSION SAU LÀM TRƯỚC (user 2026-12-03): CR-012 (push lúc app đang mở không hiện) + CR-013 (giờ tóm tắt bước 30 phút) trong spec/changes/BACKLOG.md; sau đó mới kiểm tiếp AC 3 loại thông báo trên máy"
   }
 }

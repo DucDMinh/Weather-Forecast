@@ -19,6 +19,10 @@
 | CR-009 | Backend luôn lấy thời tiết thật (OWM), bỏ chế độ demo fixture khi chạy (từ bug Cầu Giấy hiện 0 °C) | feature (MODIFY) | done | `spec/changes/archive/2026-12-02-backend-real-weather-only.md` | 2026-12-02 | 2026-12-02 |
 | CR-010 | Billing backend: `/v1/me` re-query Play không backoff (treo tới 16 s) + `/v1/billing/verify`, `/v1/me` không rate limit (M1/M2 review độc lập L8-T01) | bug (+spec delta R-04/R-70) | done | `spec/changes/archive/2026-12-02-billing-play-requery-ratelimit.md` | 2026-12-02 | 2026-12-02 |
 | CR-011 | `firstPurchase` của `/v1/billing/verify` phải theo INSTALL (không theo token) để `Aj_Purchase` chỉ bắn 1 lần (R-46) | bug (+spec clarify R-46/R-07) | done | `spec/changes/archive/2026-12-02-first-purchase-per-install.md` | 2026-12-02 | 2026-12-02 |
+| CR-012 | **[ƯU TIÊN 1]** Thông báo đẩy đến lúc app đang mở thì không hiện (L13-k) | bug | pending | `spec/changes/2026-12-03-push-foreground-not-shown.md` | 2026-12-03 | |
+| CR-013 | **[ƯU TIÊN 1]** Giờ tóm tắt chỉ chọn được theo bước 30 phút, trái design-spec (L13-l) | bug | pending | `spec/changes/2026-12-03-summary-time-picker.md` | 2026-12-03 | |
+
+> **Thứ tự cho session sau (user yêu cầu 2026-12-03):** làm CR-012 và CR-013 trước mọi việc khác (kể cả mở Layer 14).
 
 ## Quy tắc tracking
 
