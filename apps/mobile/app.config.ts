@@ -57,6 +57,8 @@ const config: ExpoConfig = {
     ...firebasePlugins,
   ],
   extra: {
+    // EAS project @ducdminh/weather-app (created via `eas init`; dynamic config cannot be written automatically).
+    eas: { projectId: '47c07b4f-b594-4f53-b46c-05cdccf50a17' },
     apiUrl: process.env.EXPO_PUBLIC_API_URL ?? '',
     // Build-time only (not EXPO_PUBLIC_*): read by src/config/env.ts via expo-constants. Blank = no ads.
     applovinSdkKey: process.env.APPLOVIN_SDK_KEY ?? '',

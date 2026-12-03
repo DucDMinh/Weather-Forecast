@@ -3,6 +3,7 @@ import { Keyboard } from 'react-native';
 
 import { logAdImpression, trackAdRevenue } from '@/analytics/analytics';
 
+import { useUiStore } from '@/ui/uiStore';
 import { useAdsStore } from './adsStore';
 import { BannerHost } from './BannerHost';
 import { startAdRevenueTracking } from './revenue';
@@ -287,5 +288,23 @@ describe('BannerHost revenue (R-46)', () => {
     expect(logAdImpression).toHaveBeenCalledWith(impression);
     expect(trackAdRevenue).toHaveBeenCalledTimes(1);
     expect(trackAdRevenue).toHaveBeenCalledWith(impression);
+  });
+});
+
+describe('BannerHost consent flag (R-41, decision #61)', () => {
+  afterEach(async () => {
+    await act(async () => useUiStore.setState({ consentOpen: false }));
+  });
+
+  it('collapses the ad while the consent / Ad privacy form is open and expands it again after close', async () => {
+    await render(<BannerHost />);
+    await fireAdLoaded(50);
+    expect(adArea()).toHaveStyle({ height: 50 });
+
+    await act(async () => useUiStore.setState({ consentOpen: true }));
+    expect(adArea()).toHaveStyle({ height: 0 });
+
+    await act(async () => useUiStore.setState({ consentOpen: false }));
+    expect(adArea()).toHaveStyle({ height: 50 });
   });
 });

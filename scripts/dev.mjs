@@ -77,9 +77,11 @@ function backendEnv() {
     PORT: '8080',
     ...process.env,
   };
-  if (!hasValue(env[OWM_KEY_NAME])) {
-    const fileValue = readVarFromEnvLocal(OWM_KEY_NAME);
-    if (fileValue !== undefined) env[OWM_KEY_NAME] = fileValue;
+  // DATABASE_URL + BILLING_REF_SECRET bật Postgres cho /v1/me; thiếu thì backend trả 503 (VIP luôn unknown).
+  for (const name of [OWM_KEY_NAME, 'DATABASE_URL', 'BILLING_REF_SECRET']) {
+    if (hasValue(env[name])) continue;
+    const fileValue = readVarFromEnvLocal(name);
+    if (fileValue !== undefined) env[name] = fileValue;
   }
   return env;
 }

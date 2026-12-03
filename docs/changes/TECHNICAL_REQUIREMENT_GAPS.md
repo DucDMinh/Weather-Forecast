@@ -154,3 +154,16 @@
 | #9 | RTDN hay re-query | Đã chốt: re-query (decision #52) | Không còn |
 
 Với mỗi OQ còn mở, phương án chung: **A.** User quyết và cung cấp dữ liệu; **B.** Tôi đề xuất giá trị mặc định và đánh dấu "giả định" rõ ràng để làm tiếp (chỉ khi user cho phép); **C.** Hoãn sang layer cần nó. Khuyến nghị: C với #4, #7; A với #1, #2, #3, #6 vì chỉ user có dữ liệu.
+
+## L10 (2026-12-03) — việc nối dây đã làm
+
+| # | Việc | Trạng thái / bằng chứng |
+|---|---|---|
+| B-1 | `BannerHost` thay `BannerSlot` ở root; mount `useInterstitialTriggers` | ĐÃ ĐÓNG — `app/_layout.tsx`, `startup/startupSequence.test.ts`; L10-B1 PASS r2 |
+| B-2 | `startAds()` + `startAdRevenueTracking` cho banner và interstitial | ĐÃ ĐÓNG — `startup/startupSequence.ts` |
+| B-5 | Đệm đáy cộng đôi ở LocationsScreen/HourlyDetailScreen | ĐÃ ĐÓNG — bỏ edge bottom; chưa kiểm thiết bị |
+| B-6 | Chỗ điều hướng tới `/paywall` kiểm `isBillingConfigured` | ĐÃ ĐÓNG — `PlanStatus.tsx` (`useBillingEntry`); L10-A1 PASS r1 |
+| B-7 | `useVipStore.refresh()` lúc khởi động + foreground | ĐÃ ĐÓNG — `startupSequence.ts` |
+| O-4 | consentOpen khi mở lại Ad privacy | ĐÃ ĐÓNG — `uiStore.consentOpen` + `BannerHost` |
+| B-3, B-4 | reconcile + `startupPaywallComplete` | CÒN — `layer-11-task-01` (chủ duy nhất); interstitial fail-closed tới lúc đó |
+| B-8 | Kiểm thiết bị thật | CÒN — user chạy dev build (banner, DebugView, mua/restore) |

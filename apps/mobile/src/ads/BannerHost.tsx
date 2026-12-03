@@ -6,6 +6,7 @@ import { usePathname } from 'expo-router';
 import { selectVipStatus, useVipStore } from '@/premium/vipStore';
 import { useSettingsStore } from '@/settings/store';
 import { BannerSlot } from '@/ui/BannerSlot';
+import { useUiStore } from '@/ui/uiStore';
 
 import { getAdsConfig } from './adsConfig';
 import { useAdsStore } from './adsStore';
@@ -42,6 +43,10 @@ function MaxBannerView({ adUnitId, autoRefresh, height, onLoaded }: MaxBannerPro
       adFormat={AdFormat.BANNER}
       autoRefresh={autoRefresh}
       onAdLoaded={(adInfo) => onLoaded(adInfo.size.height)}
+      // Dev diagnostics only: tells why no banner shows (no fill, bad unit id, network).
+      onAdLoadFailed={(info) => {
+        if (__DEV__) console.warn('[ads] banner load failed', info.code, info.message);
+      }}
       // Revenue goes through the shared ad-event bus so startAdRevenueTracking handles it like interstitials (R-46).
       onAdRevenuePaid={(adInfo) =>
         dispatchAdEvent({
@@ -83,6 +88,7 @@ export function BannerHost() {
   const vipStatus = useVipStore(selectVipStatus);
   const onboarding = !useSettingsStore((state) => state.onboardingDone);
   const pathname = usePathname();
+  const consentOpen = useUiStore((state) => state.consentOpen);
   const bannerId = getAdsConfig()?.bannerId;
 
   const presentation = getBannerPresentation({
@@ -91,7 +97,7 @@ export function BannerHost() {
     onboarding,
     // The paywall is a route (R-41 "collapse on paywall"); the MAX terms flow runs during 'starting'.
     paywallOpen: pathname === '/paywall',
-    consentOpen: false,
+    consentOpen,
     keyboardOpen,
     fullScreenAdOpen,
     loadedAdHeight,

@@ -57,7 +57,7 @@ export function LocationsScreen() {
   const searchCity = () => router.push({ pathname: '/add-location', params: { focus: '1' } });
 
   return (
-    <SafeAreaView style={[styles.fill, { backgroundColor: theme.colors.bg.app }]} edges={['top', 'bottom', 'left', 'right']}>
+    <SafeAreaView style={[styles.fill, { backgroundColor: theme.colors.bg.app }]} edges={['top', 'left', 'right']}>
       <ScreenHeader
         title={t('locations:title')}
         onBack={() => router.back()}

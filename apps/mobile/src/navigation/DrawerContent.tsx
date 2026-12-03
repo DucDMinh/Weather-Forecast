@@ -1,11 +1,12 @@
 import Constants from 'expo-constants';
 import { useRouter, type Href } from 'expo-router';
 import type { DrawerContentComponentProps } from 'expo-router/drawer';
-import { CloudSun, MapPin, Settings, Share2, Star, type LucideIcon } from 'lucide-react-native';
+import { CloudSun, Crown, MapPin, Settings, Share2, Star, type LucideIcon } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import i18n from '@/i18n';
+import { useBillingEntry } from '@/features/settings/PlanStatus';
 import { rateApp, shareApp } from '@/lib/rateShare';
 import { selectSelectedLocation, useLocationsStore } from '@/locations/store';
 import { useSettingsStore } from '@/settings/store';
@@ -20,6 +21,7 @@ export function DrawerContent({ navigation }: DrawerContentComponentProps) {
   const appName = Constants.expoConfig?.name;
   const version = Constants.expoConfig?.version;
   const packageId = Constants.expoConfig?.android?.package;
+  const billingEntry = useBillingEntry();
 
   // Close first, then navigate (design-spec S3), so the drawer is not left open under the pushed screen.
   const openRoute = (href: Href) => {
@@ -58,6 +60,14 @@ export function DrawerContent({ navigation }: DrawerContentComponentProps) {
           onPress={() => openRoute('/settings')}
           testID="drawer-item-settings"
         />
+        {billingEntry !== 'hidden' ? (
+          <DrawerItem
+            icon={Crown}
+            label={billingEntry === 'plan' ? t('drawer:yourPlan') : t('drawer:removeAds')}
+            onPress={() => openRoute(billingEntry === 'plan' ? '/settings' : '/paywall')}
+            testID={billingEntry === 'plan' ? 'drawer-item-plan' : 'drawer-item-remove-ads'}
+          />
+        ) : null}
         {packageId ? (
           <>
             <View style={[styles.divider, { backgroundColor: theme.colors.border.divider }]} />
