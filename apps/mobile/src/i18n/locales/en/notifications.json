@@ -11,5 +11,9 @@
   "rainAlert": "Rain alert",
   "rainAlertSubtitle": "Rain within the next 1-2 hours",
   "severeAlert": "Severe weather alert",
-  "severeAlertSubtitle": "Official warnings of severe weather"
+  "severeAlertSubtitle": "Official warnings of severe weather",
+  "enablePromptTitle": "Turn on notifications?",
+  "enablePromptBody": "The app will send a daily weather summary and warnings for rain or bad weather.",
+  "enablePromptDecline": "No, thanks",
+  "enablePromptAccept": "Turn on"
 }

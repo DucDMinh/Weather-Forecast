@@ -4,15 +4,23 @@
 import { TurboModuleRegistry } from 'react-native';
 
 import { apiRequest } from '../api/client';
+import { runExternal } from '../lib/externalActivity';
 
 const FIREBASE_APP_MODULE = 'NativeRNFBTurboApp';
 const FIREBASE_MESSAGING_MODULE = 'NativeRNFBTurboMessaging';
 
 export type PushPermission = 'granted' | 'denied';
 
+// Outcome of asking. 'already-granted' = the OS had granted it before any dialog (Android 12 and older,
+// or granted earlier in system settings), so the user gave no answer now and must not count as consent.
+export type PermissionRequestOutcome = 'granted' | 'already-granted' | 'denied';
+
 // Seam between the pure flow below and the native SDKs, so tests can inject a fake.
 export type PushPlatform = {
-  requestPermission: () => Promise<PushPermission>;
+  // Shows the OS dialog when the permission is still undetermined; never shows it when already granted.
+  requestPermission: () => Promise<PermissionRequestOutcome>;
+  // Reads the current permission only; never shows a dialog.
+  readPermission: () => Promise<PushPermission>;
   getFcmToken: () => Promise<string>;
 };
 
@@ -47,17 +55,35 @@ export function buildPushPayload(settings: PushSettings, fcmToken: string) {
   };
 }
 
-// Denied permission → no PUT, so the UI can show the "open settings" row instead.
-export async function enablePush(
+// The only path that may open the OS dialog (Decision 63). `markAsked` runs before the dialog, so the
+// one-time flag is kept even if the app is killed while the dialog is up. No native platform → no dialog.
+export async function requestPushPermission(
+  markAsked: () => void,
+  platform: PushPlatform | null = loadNativePushPlatform(),
+): Promise<PermissionRequestOutcome | 'unavailable'> {
+  if (!platform) {
+    return 'unavailable';
+  }
+  markAsked();
+  return platform.requestPermission();
+}
+
+// Sync path: never shows the OS dialog. Registers only if the permission is granted (the user may have
+// granted it in system settings since an earlier refusal).
+export async function enablePushIfGranted(
   settings: PushSettings,
   platform: PushPlatform | null = loadNativePushPlatform(),
 ): Promise<EnablePushResult> {
   if (!platform) {
     return { status: 'unavailable' };
   }
-  if ((await platform.requestPermission()) === 'denied') {
+  if ((await platform.readPermission()) === 'denied') {
     return { status: 'denied' };
   }
+  return registerSubscription(settings, platform);
+}
+
+async function registerSubscription(settings: PushSettings, platform: PushPlatform): Promise<EnablePushResult> {
   const fcmToken = await platform.getFcmToken();
   await apiRequest('/v1/push', { method: 'PUT', body: buildPushPayload(settings, fcmToken) });
   return { status: 'enabled' };
@@ -84,18 +110,28 @@ function loadNativePushPlatform(): PushPlatform | null {
   const instance = messaging.getMessaging(app);
   return {
     requestPermission: () => requestNotificationPermission(notifications),
+    readPermission: () => readNotificationPermission(notifications),
     getFcmToken: () => messaging.getToken(instance),
   };
 }
 
-// Re-asks only when the OS still reports `undetermined`; a permanent denial returns at once.
-async function requestNotificationPermission(
+async function readNotificationPermission(
   notifications: typeof import('expo-notifications'),
 ): Promise<PushPermission> {
   const current = await notifications.getPermissionsAsync();
+  return current.granted ? 'granted' : 'denied';
+}
+
+// Re-asks only when the OS still reports `undetermined`; a permanent denial returns at once. A permission
+// that was already granted is reported as such, without a dialog, so callers can tell it from a fresh consent.
+export async function requestNotificationPermission(
+  notifications: typeof import('expo-notifications'),
+): Promise<PermissionRequestOutcome> {
+  const current = await notifications.getPermissionsAsync();
   if (current.granted) {
-    return 'granted';
+    return 'already-granted';
   }
-  const requested = await notifications.requestPermissionsAsync();
+  // The OS dialog pulls the app out of the foreground; runExternal keeps paywall/refresh from firing on return.
+  const requested = await runExternal('permission', () => notifications.requestPermissionsAsync());
   return requested.granted ? 'granted' : 'denied';
 }

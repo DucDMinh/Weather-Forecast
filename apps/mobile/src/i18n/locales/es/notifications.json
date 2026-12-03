@@ -11,5 +11,9 @@
   "rainAlert": "Alerta de lluvia",
   "rainAlertSubtitle": "Lluvia en las próximas 1-2 horas",
   "severeAlert": "Alerta de clima peligroso",
-  "severeAlertSubtitle": "Avisos oficiales de clima severo"
+  "severeAlertSubtitle": "Avisos oficiales de clima severo",
+  "enablePromptTitle": "¿Activar notificaciones?",
+  "enablePromptBody": "La app enviará un resumen diario del tiempo y avisos de lluvia o mal tiempo.",
+  "enablePromptDecline": "No, gracias",
+  "enablePromptAccept": "Activar"
 }

@@ -1,7 +1,7 @@
 // i18n must be initialised before the first screen renders, or labels show raw keys (F12).
 import '@/i18n';
 
-import { Stack } from 'expo-router';
+import { Redirect, Stack, usePathname } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -10,9 +10,13 @@ import { BannerHost } from '@/ads/BannerHost';
 import { useInterstitialTriggers } from '@/ads/useInterstitialTriggers';
 import { useAppLanguage, useGpsRefreshOnForeground, usePersistedStoresHydrated } from '@/navigation/appLifecycle';
 import { usePaywallTriggers } from '@/premium/usePaywallTriggers';
+import { usePushSync } from '@/push/usePushSync';
 import { useSettingsStore } from '@/settings/store';
-import { useStartupSequence } from '@/startup/startupSequence';
+import { useStartupPaywallExit, useStartupSequence } from '@/startup/startupSequence';
 import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
+
+// Routes an onboarding user may still reach: the onboarding flow itself and its location search.
+const BEFORE_ONBOARDING_PATHS = ['/onboarding', '/add-location'];
 
 // Gesture root is required by the drawer navigator in app/(drawer).
 export default function RootLayout() {
@@ -31,9 +35,18 @@ function AppShell() {
   useAppLanguage();
   useGpsRefreshOnForeground();
   useStartupSequence();
+  useStartupPaywallExit();
+  usePushSync();
   usePaywallTriggers();
   useInterstitialTriggers();
   const theme = useTheme();
+  const onboardingDone = useSettingsStore((state) => state.onboardingDone);
+  const pathname = usePathname();
+  // Deep links (push taps: /hourly, /daily) reach any route directly, so the onboarding gate runs here
+  // too, not only in (drawer)/_layout (decision #33). Checked after every hook so the hook order is fixed.
+  if (!onboardingDone && !BEFORE_ONBOARDING_PATHS.some((path) => pathname.startsWith(path))) {
+    return <Redirect href="/onboarding" />;
+  }
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.bg.app }]}>
       <StatusBar style={theme.scheme === 'dark' ? 'light' : 'dark'} />

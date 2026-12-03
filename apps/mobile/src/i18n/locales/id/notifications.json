@@ -11,5 +11,9 @@
   "rainAlert": "Peringatan hujan",
   "rainAlertSubtitle": "Hujan dalam 1-2 jam ke depan",
   "severeAlert": "Peringatan cuaca berbahaya",
-  "severeAlertSubtitle": "Peringatan resmi tentang cuaca buruk"
+  "severeAlertSubtitle": "Peringatan resmi tentang cuaca buruk",
+  "enablePromptTitle": "Aktifkan notifikasi?",
+  "enablePromptBody": "Aplikasi akan mengirim ringkasan cuaca harian dan peringatan hujan atau cuaca buruk.",
+  "enablePromptDecline": "Tidak, terima kasih",
+  "enablePromptAccept": "Aktifkan"
 }

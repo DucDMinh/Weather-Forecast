@@ -1,5 +1,14 @@
 import { apiRequest } from '../api/client';
-import { buildPushPayload, disablePush, enablePush, roundCoordinate, type PushPlatform, type PushSettings } from './push';
+import {
+  buildPushPayload,
+  disablePush,
+  enablePushIfGranted,
+  requestNotificationPermission,
+  requestPushPermission,
+  roundCoordinate,
+  type PushPlatform,
+  type PushSettings,
+} from './push';
 
 jest.mock('../api/client', () => ({ apiRequest: jest.fn() }));
 
@@ -16,10 +25,12 @@ const SETTINGS: PushSettings = {
 
 function fakePlatform(permission: 'granted' | 'denied'): PushPlatform & {
   requestPermission: jest.Mock;
+  readPermission: jest.Mock;
   getFcmToken: jest.Mock;
 } {
   return {
     requestPermission: jest.fn(async () => permission),
+    readPermission: jest.fn(async () => permission),
     getFcmToken: jest.fn(async () => 'fcm-token-1'),
   };
 }
@@ -29,48 +40,78 @@ beforeEach(() => {
   apiRequestMock.mockResolvedValue(undefined);
 });
 
-describe('enablePush', () => {
-  it('asks permission, fetches the FCM token, then PUTs the rounded payload', async () => {
+describe('requestPushPermission', () => {
+  it('sets the one-time flag before the dialog opens, then returns the answer', async () => {
     const platform = fakePlatform('granted');
-
-    await expect(enablePush(SETTINGS, platform)).resolves.toEqual({ status: 'enabled' });
-
-    expect(platform.requestPermission).toHaveBeenCalledTimes(1);
-    expect(platform.getFcmToken).toHaveBeenCalledTimes(1);
-    expect(apiRequestMock).toHaveBeenCalledWith('/v1/push', {
-      method: 'PUT',
-      body: {
-        fcmToken: 'fcm-token-1',
-        lat: 21.03,
-        lon: 105.8,
-        tz: 'Asia/Ho_Chi_Minh',
-        lang: 'vi',
-        kinds: ['rain', 'summary'],
-        summaryTime: '07:30',
-      },
+    const order: string[] = [];
+    const markAsked = jest.fn(() => order.push('flag'));
+    platform.requestPermission.mockImplementation(async () => {
+      order.push('dialog');
+      return 'granted';
     });
-  });
 
-  it('does not PUT and reports denied when permission is refused', async () => {
-    const platform = fakePlatform('denied');
+    await expect(requestPushPermission(markAsked, platform)).resolves.toBe('granted');
 
-    await expect(enablePush(SETTINGS, platform)).resolves.toEqual({ status: 'denied' });
-
+    expect(order).toEqual(['flag', 'dialog']);
     expect(platform.getFcmToken).not.toHaveBeenCalled();
     expect(apiRequestMock).not.toHaveBeenCalled();
   });
 
-  it('reports unavailable without calling the API when no native platform exists (Expo Go)', async () => {
-    await expect(enablePush(SETTINGS, null)).resolves.toEqual({ status: 'unavailable' });
+  it('reports an OS grant that already existed as already-granted, without showing a dialog', async () => {
+    const notifications = {
+      getPermissionsAsync: jest.fn(async () => ({ granted: true, status: 'granted' })),
+      requestPermissionsAsync: jest.fn(),
+    };
+
+    await expect(requestNotificationPermission(notifications as never)).resolves.toBe('already-granted');
+
+    expect(notifications.requestPermissionsAsync).not.toHaveBeenCalled();
+  });
+
+  it('reports granted only when the dialog was actually shown and accepted', async () => {
+    const notifications = {
+      getPermissionsAsync: jest.fn(async () => ({ granted: false, status: 'undetermined' })),
+      requestPermissionsAsync: jest.fn(async () => ({ granted: true, status: 'granted' })),
+    };
+
+    await expect(requestNotificationPermission(notifications as never)).resolves.toBe('granted');
+
+    expect(notifications.requestPermissionsAsync).toHaveBeenCalledTimes(1);
+  });
+
+  it('returns denied without any PUT when the user refuses', async () => {
+    await expect(requestPushPermission(jest.fn(), fakePlatform('denied'))).resolves.toBe('denied');
 
     expect(apiRequestMock).not.toHaveBeenCalled();
   });
 
-  it('propagates a PUT failure so the caller can show the error row', async () => {
-    const platform = fakePlatform('granted');
-    apiRequestMock.mockRejectedValueOnce(new Error('offline'));
+  it('returns unavailable without touching the flag or the dialog when no native platform exists', async () => {
+    const markAsked = jest.fn();
 
-    await expect(enablePush(SETTINGS, platform)).rejects.toThrow('offline');
+    await expect(requestPushPermission(markAsked, null)).resolves.toBe('unavailable');
+
+    expect(markAsked).not.toHaveBeenCalled();
+  });
+});
+
+describe('enablePushIfGranted', () => {
+  it('never requests the permission, so no OS dialog can appear', async () => {
+    const platform = fakePlatform('denied');
+
+    await expect(enablePushIfGranted(SETTINGS, platform)).resolves.toEqual({ status: 'denied' });
+
+    expect(platform.requestPermission).not.toHaveBeenCalled();
+    expect(platform.getFcmToken).not.toHaveBeenCalled();
+    expect(apiRequestMock).not.toHaveBeenCalled();
+  });
+
+  it('PUTs when the user has granted the permission in system settings', async () => {
+    const platform = fakePlatform('granted');
+
+    await expect(enablePushIfGranted(SETTINGS, platform)).resolves.toEqual({ status: 'enabled' });
+
+    expect(platform.requestPermission).not.toHaveBeenCalled();
+    expect(apiRequestMock).toHaveBeenCalledWith('/v1/push', expect.objectContaining({ method: 'PUT' }));
   });
 });
 

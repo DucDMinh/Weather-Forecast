@@ -88,6 +88,9 @@ function renderApp(initialUrl = '/', realScreens = false) {
       onboarding: leaf('Onboarding screen'),
       'add-location': realScreens ? AddLocationRoute : leaf('Add location screen'),
       locations: leaf('Locations screen'),
+      // Outside (drawer): a push deep link lands here directly (G7, decision #33).
+      hourly: leaf('Hourly screen'),
+      daily: leaf('Daily screen'),
       probe: MountLangProbe,
       settings: () => <ScreenHeader title="Settings" onBack={() => {}} />,
     },
@@ -195,6 +198,21 @@ describe('startup gate (R-20/R-22)', () => {
     });
     expect(app.getPathname()).toBe('/');
     expect(screen.getByText('Home screen')).toBeTruthy();
+  });
+});
+
+describe('deep links pass the onboarding gate (G7, decision #33)', () => {
+  it.each(['/hourly', '/daily'])('sends a deep link to %s to onboarding before onboarding is done', async (url) => {
+    useSettingsStore.setState({ onboardingDone: false });
+    const app = await renderApp(url);
+    expect(app.getPathname()).toBe('/onboarding');
+    expect(screen.getByText('Onboarding screen')).toBeTruthy();
+  });
+
+  it('opens a deep link directly once onboarding is done', async () => {
+    const app = await renderApp('/hourly');
+    expect(app.getPathname()).toBe('/hourly');
+    expect(screen.getByText('Hourly screen')).toBeTruthy();
   });
 });
 

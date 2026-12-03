@@ -1,14 +1,17 @@
 // Notifications group of Settings (R-23, S6): master switch, daily summary with its time, rain and
 // severe-weather alerts, and a warning row when the OS has denied notification permission.
-// This group only stores the choices; sending them to the backend is wired in layer 13 (usePushSync).
+// Turning the master switch on is the explicit user action that may open the OS dialog (Decision 63);
+// sending the choices to the backend is done by usePushSync, which never opens the dialog.
 import type { TFunction } from 'i18next';
 import { isRunningInExpoGo } from 'expo';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Linking, StyleSheet, View } from 'react-native';
+import { AppState, Linking, StyleSheet, View } from 'react-native';
 
 import i18n from '@/i18n';
 import { runExternal } from '@/lib/externalActivity';
+import { requestPushPermission } from '@/push/push';
+import { requestPushSync } from '@/push/usePushSync';
 import type { NotificationKind, TimeFormat } from '@/settings/schema';
 import { useSettingsStore } from '@/settings/store';
 import { OptionSheet, type SheetOption } from '@/ui/OptionSheet';
@@ -26,6 +29,7 @@ export function NotificationSettings() {
   const setEnabled = useSettingsStore((state) => state.setNotificationsEnabled);
   const summaryOn = useSettingsStore((state) => state.notificationKinds.includes('summary'));
   const permissionDenied = useSystemPermissionDenied();
+  const onMasterSwitchChange = useMasterSwitchChange(setEnabled);
 
   return (
     <>
@@ -35,7 +39,7 @@ export function NotificationSettings() {
         trailing={
           <OnOffControl
             on={enabled}
-            onChange={setEnabled}
+            onChange={onMasterSwitchChange}
             accessibilityLabel={t('label')}
             testID="settings-notifications-enabled"
           />
@@ -61,17 +65,44 @@ export function NotificationSettings() {
   );
 }
 
-// Reads the OS permission once on mount. Only an explicit `denied` shows the warning: `undetermined`
-// means the app has not asked yet. Expo Go and builds without the native module report false.
+// Switch on = explicit request: store the choice, then ask the OS (a refusal keeps the switch on, and the
+// warning row explains it). The user's own tap is the consent, so an OS permission that was already granted
+// counts too and no extra dialog is shown. Either grant re-syncs at once, since the payload alone would not
+// trigger a registration.
+function useMasterSwitchChange(setEnabled: (enabled: boolean) => void): (enabled: boolean) => void {
+  return useCallback(
+    (enabled: boolean) => {
+      setEnabled(enabled);
+      if (!enabled) return;
+      void requestPushPermission(() => useSettingsStore.getState().setNotificationPromptAsked(true))
+        .then((answer) => {
+          if (answer === 'granted' || answer === 'already-granted') requestPushSync();
+        })
+        .catch((error) => console.warn('[settings] push permission request failed', error));
+    },
+    [setEnabled],
+  );
+}
+
+// Reads the OS permission on mount and on every return to the foreground: the user may have changed
+// it in the system settings screen meanwhile (L13-f). Only an explicit `denied` shows the warning:
+// `undetermined` means the app has not asked yet. Expo Go and builds without the native module report false.
 function useSystemPermissionDenied(): boolean {
   const [denied, setDenied] = useState(false);
   useEffect(() => {
     let active = true;
-    void isSystemPermissionDenied().then((value) => {
-      if (active) setDenied(value);
+    const readPermission = () => {
+      void isSystemPermissionDenied().then((value) => {
+        if (active) setDenied(value);
+      });
+    };
+    readPermission();
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') readPermission();
     });
     return () => {
       active = false;
+      subscription.remove();
     };
   }, []);
   return denied;

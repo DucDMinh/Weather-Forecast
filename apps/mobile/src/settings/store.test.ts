@@ -25,6 +25,15 @@ describe('settings store', () => {
     expect(state.autoRefresh).toBe(DEFAULT_SETTINGS.autoRefresh);
     expect(state.units).toEqual(DEFAULT_SETTINGS.units);
     expect(state.onboardingDone).toBe(false);
+    expect(state.notificationPromptAsked).toBe(false);
+  });
+
+  it('keeps notificationPromptAsked=false for a stored blob written before the flag existed', async () => {
+    const { notificationPromptAsked: _ignored, ...legacyState } = DEFAULT_PERSISTED_SETTINGS;
+    await AsyncStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({ state: legacyState, version: 0 }));
+    await useSettingsStore.persist.rehydrate();
+
+    expect(useSettingsStore.getState().notificationPromptAsked).toBe(false);
   });
 
   it('sets every top-level field', () => {
