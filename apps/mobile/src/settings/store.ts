@@ -16,6 +16,8 @@ export const SETTINGS_STORAGE_KEY = 'weather-settings';
 
 export type PersistedSettings = Settings & {
   onboardingDone: boolean;
+  // Decision 63: the OS notification dialog was opened once (startup step 4 or the Settings switch). Never reset.
+  notificationPromptAsked: boolean;
 };
 
 type SettingsActions = {
@@ -27,6 +29,7 @@ type SettingsActions = {
   setNotificationKind: (kind: NotificationKind, enabled: boolean) => void;
   setSummaryTime: (summaryTime: string) => void;
   setOnboardingDone: (onboardingDone: boolean) => void;
+  setNotificationPromptAsked: (asked: boolean) => void;
 };
 
 export type SettingsState = PersistedSettings & SettingsActions;
@@ -34,6 +37,7 @@ export type SettingsState = PersistedSettings & SettingsActions;
 export const DEFAULT_PERSISTED_SETTINGS: PersistedSettings = {
   ...DEFAULT_SETTINGS,
   onboardingDone: false,
+  notificationPromptAsked: false,
 };
 
 export const useSettingsStore = createSafelyPersistedStore<SettingsState>()(
@@ -52,6 +56,7 @@ export const useSettingsStore = createSafelyPersistedStore<SettingsState>()(
       }),
     setSummaryTime: (summaryTime) => set({ summaryTime }),
     setOnboardingDone: (onboardingDone) => set({ onboardingDone }),
+    setNotificationPromptAsked: (notificationPromptAsked) => set({ notificationPromptAsked }),
   }),
   {
     name: SETTINGS_STORAGE_KEY,
@@ -65,6 +70,7 @@ export const useSettingsStore = createSafelyPersistedStore<SettingsState>()(
       notificationKinds: state.notificationKinds,
       summaryTime: state.summaryTime,
       onboardingDone: state.onboardingDone,
+      notificationPromptAsked: state.notificationPromptAsked,
     }),
     // Deep-merge `units` so a unit added in a later release keeps its default
     // instead of being dropped by zustand's shallow merge of the stored object.

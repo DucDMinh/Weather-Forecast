@@ -11,5 +11,9 @@
   "rainAlert": "雨の通知",
   "rainAlertSubtitle": "今後1〜2時間の雨",
   "severeAlert": "危険気象の通知",
-  "severeAlertSubtitle": "悪天候に関する公式警報"
+  "severeAlertSubtitle": "悪天候に関する公式警報",
+  "enablePromptTitle": "通知をオンにしますか？",
+  "enablePromptBody": "アプリは毎日の天気の概要と、雨や悪天候の警報を送信します。",
+  "enablePromptDecline": "いいえ、結構です",
+  "enablePromptAccept": "オンにする"
 }

@@ -5,8 +5,10 @@
 //   pnpm dev:api        → chỉ backend
 //   pnpm dev:app        → chỉ Expo Go LAN
 //   pnpm dev:client     → backend + Expo dev build (expo start --dev-client)
-// Env backend: GEONAMES_PATH, PORT có default. OWM_API_KEY bắt buộc: lấy từ shell, thiếu thì đọc
-// từ <ROOT>/.env.local (chỉ biến này, không in giá trị). WEATHER_PROVIDER tuỳ chọn, chỉ nhận 'owm'.
+// Env backend: GEONAMES_PATH, PORT có default. OWM_API_KEY bắt buộc; DATABASE_URL,
+// BILLING_REF_SECRET, FCM_PROJECT_ID, FCM_SERVICE_ACCOUNT_JSON tuỳ chọn. Các biến này lấy từ shell,
+// thiếu thì đọc từ <ROOT>/.env.local (chỉ những biến này, không in giá trị).
+// WEATHER_PROVIDER tuỳ chọn, chỉ nhận 'owm'.
 // Biến đã có trong shell thắng:
 //   PowerShell: $env:OWM_API_KEY='...'; pnpm dev
 //   Bash:       OWM_API_KEY=... pnpm dev
@@ -78,7 +80,8 @@ function backendEnv() {
     ...process.env,
   };
   // DATABASE_URL + BILLING_REF_SECRET bật Postgres cho /v1/me; thiếu thì backend trả 503 (VIP luôn unknown).
-  for (const name of [OWM_KEY_NAME, 'DATABASE_URL', 'BILLING_REF_SECRET']) {
+  // FCM_* bật gửi push (cần thêm DATABASE_URL); thiếu một trong hai thì backend tắt phần gửi.
+  for (const name of [OWM_KEY_NAME, 'DATABASE_URL', 'BILLING_REF_SECRET', 'FCM_PROJECT_ID', 'FCM_SERVICE_ACCOUNT_JSON']) {
     if (hasValue(env[name])) continue;
     const fileValue = readVarFromEnvLocal(name);
     if (fileValue !== undefined) env[name] = fileValue;

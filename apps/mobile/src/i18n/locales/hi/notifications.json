@@ -11,5 +11,9 @@
   "rainAlert": "बारिश की चेतावनी",
   "rainAlertSubtitle": "अगले 1-2 घंटों में बारिश",
   "severeAlert": "गंभीर मौसम चेतावनी",
-  "severeAlertSubtitle": "खराब मौसम की आधिकारिक चेतावनी"
+  "severeAlertSubtitle": "खराब मौसम की आधिकारिक चेतावनी",
+  "enablePromptTitle": "सूचनाएँ चालू करें?",
+  "enablePromptBody": "ऐप रोज़ाना मौसम का सारांश और बारिश या खराब मौसम की चेतावनी भेजेगा।",
+  "enablePromptDecline": "नहीं, धन्यवाद",
+  "enablePromptAccept": "चालू करें"
 }

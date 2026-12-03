@@ -280,7 +280,7 @@
     }
   ],
   "totalLayers": 15,
-  "currentLayer": 12,
+  "currentLayer": 13,
   "completedTasks": [
     {
       "task": "layer-0/task-01",
@@ -799,6 +799,20 @@
       "round": 1,
       "report": ".context/review-reports/build-weather-app-layer-12-task-03-round-1-review.md",
       "completedAt": "2026-12-03"
+    },
+    {
+      "task": "layer-13/task-01",
+      "review": "STRICT PASS",
+      "round": 2,
+      "report": ".context/review-reports/build-weather-app-layer-13-task-01-round-2-review.md",
+      "completedAt": "2026-12-03"
+    },
+    {
+      "task": "layer-13/task-02",
+      "review": "STRICT PASS",
+      "round": 4,
+      "report": ".context/review-reports/build-weather-app-layer-13-task-02-round-4-review.md",
+      "completedAt": "2026-12-03"
     }
   ],
   "inProgressTask": null,
@@ -975,6 +989,37 @@
       "PRE-REL-b: /v1/push chưa rate limit",
       "Ổ E: gần đầy (5,5 GB trống); target/debug/build 11 GB chưa xoá vì weather-api.exe/cargo.exe đang chạy"
     ],
-    "checkpoint": "chờ user duyệt commit + mở Layer 13"
+    "checkpoint": "đã commit + export dev @fdf1ee2; user duyệt mở Layer 13"
+  },
+  "layer13": {
+    "lanes": {
+      "A": {
+        "tasks": [
+          "layer-13/task-01"
+        ],
+        "status": "done",
+        "note": "cron thông báo (summary/rain/severe) qua FCM, dùng chung weather cache; L13-b..e"
+      },
+      "B": {
+        "tasks": [
+          "layer-13/task-02"
+        ],
+        "status": "done",
+        "note": "usePushSync, hỏi quyền lần đầu sau paywall (Decision 63), cổng onboarding cho deep link (G7); L13-a, L13-f"
+      }
+    },
+    "verify": "typecheck 0 lỗi, lint sạch, jest 60 suite / 1200 test PASS; cargo fmt/clippy -D warnings PASS, cargo test -p weather-api với Postgres 16 tạm 188 pass / 0 fail / 1 ignored",
+    "extra": "ngoài task (user duyệt): .gitignore chặn *firebase-adminsdk*.json; scripts/dev.mjs đọc FCM_PROJECT_ID/FCM_SERVICE_ACCOUNT_JSON; DB dev weather-pg đã áp 0003",
+    "specValidatorPhase": "bỏ qua theo chỉ đạo focus 2026-12-03",
+    "decisions": [
+      "Decision 63: hỏi quyền thông báo lần đầu sau paywall; chỉ bật khi user thực sự đồng ý (máy cấp sẵn quyền → hộp xác nhận của app)"
+    ],
+    "reviewNotes": "task 01: r1 FAIL (4 MAJOR) → r2 PASS; task 02: r1-r3 FAIL (hỏi quyền lặp, GPS, tự bật khi cấp sẵn) → user duyệt cách sửa → r4 PASS",
+    "pendingForRun": [
+      "Manual: thiết bị thật nhận đủ 3 loại thông báo (R-09) — cần prebuild + build lại Android (android/ tạo khi chưa có google-services.json)",
+      "SEC-01: xác nhận khóa FCM cũ đã xoá trên console; quy ước chạy lại ocr",
+      "PRE-REL: weather-pg không có _sqlx_migrations; L13-i advisory lock trước khi chạy nhiều instance"
+    ],
+    "checkpoint": "user duyệt commit + export dev 2026-12-03; tiếp theo: build lại app Android"
   }
 }

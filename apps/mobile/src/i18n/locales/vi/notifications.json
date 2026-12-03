@@ -11,5 +11,9 @@
   "rainAlert": "Cảnh báo mưa",
   "rainAlertSubtitle": "Mưa trong 1-2 giờ tới",
   "severeAlert": "Cảnh báo nguy hiểm",
-  "severeAlertSubtitle": "Cảnh báo chính thức về thời tiết xấu"
+  "severeAlertSubtitle": "Cảnh báo chính thức về thời tiết xấu",
+  "enablePromptTitle": "Bật thông báo?",
+  "enablePromptBody": "App sẽ gửi tóm tắt thời tiết hằng ngày và cảnh báo mưa hoặc thời tiết xấu.",
+  "enablePromptDecline": "Không, cảm ơn",
+  "enablePromptAccept": "Bật"
 }

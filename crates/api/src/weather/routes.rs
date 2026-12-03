@@ -1,7 +1,6 @@
 //! `GET /v1/weather` (R-02, R-03, R-04; API_SPEC §3): validate query → cache (single-flight,
 //! stale fallback) → provider with an 8 s timeout. Rate limited per `X-Install-Id` / source IP.
 
-use std::num::NonZeroUsize;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -26,12 +25,14 @@ pub const UPSTREAM_TIMEOUT: Duration = Duration::from_secs(9);
 const SUPPORTED_LANGS: [&str; 9] = ["en", "vi", "id", "hi", "zh", "ru", "ja", "pt", "es"];
 const FALLBACK_LANG: &str = "en";
 
+/// Weather cache shared by `/v1/weather` and the notify cron (R-03): one entry per (cell, lang).
+pub type SharedWeatherCache = Arc<WeatherCache<WeatherResponse, ProviderError>>;
+
 /// Everything the weather route depends on. Public so tests can inject a mock provider,
 /// a short timeout or a small rate limit.
 pub struct WeatherDeps {
     pub provider: Arc<dyn WeatherProvider>,
-    pub cache_ttl: Duration,
-    pub cache_max_entries: NonZeroUsize,
+    pub cache: SharedWeatherCache,
     pub upstream_timeout: Duration,
     pub limiter: RateLimiter,
 }
@@ -39,7 +40,7 @@ pub struct WeatherDeps {
 #[derive(Clone)]
 struct WeatherState {
     provider: Arc<dyn WeatherProvider>,
-    cache: Arc<WeatherCache<WeatherResponse, ProviderError>>,
+    cache: SharedWeatherCache,
     upstream_timeout: Duration,
 }
 
@@ -48,7 +49,7 @@ struct WeatherState {
 pub fn router(deps: WeatherDeps) -> Router {
     let state = WeatherState {
         provider: deps.provider,
-        cache: Arc::new(WeatherCache::new(deps.cache_ttl).with_max_entries(deps.cache_max_entries)),
+        cache: deps.cache,
         upstream_timeout: deps.upstream_timeout,
     };
     Router::new()
@@ -80,7 +81,9 @@ async fn weather(
 
     let cached = state
         .cache
-        .get_or_fetch(key.clone(), || fetch_fresh(&state, &key))
+        .get_or_fetch(key.clone(), || {
+            fetch_fresh(state.provider.as_ref(), state.upstream_timeout, &key)
+        })
         .await
         .map_err(upstream_error)?;
     let mut payload = cached.value;
@@ -88,14 +91,16 @@ async fn weather(
     Ok(Json(payload))
 }
 
-/// One provider call for the key's rounded coordinates. The timeout lives here (inside the
-/// cache closure) so a timeout is recorded as a fetch error and can still be served stale.
-async fn fetch_fresh(
-    state: &WeatherState,
+/// One provider call for the key's rounded coordinates, shared by `/v1/weather` and the notify cron
+/// so both fill the same cache entry with the same stamps. The timeout lives here (inside the cache
+/// closure) so a timeout is recorded as a fetch error and can still be served stale.
+pub async fn fetch_fresh(
+    provider: &dyn WeatherProvider,
+    timeout: Duration,
     key: &CacheKey,
 ) -> Result<WeatherResponse, ProviderError> {
-    let call = state.provider.fetch(key.lat(), key.lon(), key.lang());
-    let mut payload = tokio::time::timeout(state.upstream_timeout, call)
+    let call = provider.fetch(key.lat(), key.lon(), key.lang());
+    let mut payload = tokio::time::timeout(timeout, call)
         .await
         .map_err(|_| ProviderError::Timeout)??;
     // The cache does not expose when it fetched, so the stamp is taken here (API_SPEC §3.2:
@@ -116,7 +121,8 @@ fn parse_coordinate(value: Option<&str>, name: &str, limit: f64) -> Result<f64, 
         .ok_or_else(|| invalid_params(format!("{name} must be a number in [-{limit}, {limit}]")))
 }
 
-fn app_lang(lang: Option<&str>) -> &'static str {
+/// Normalizes an app language to one of the nine supported codes (also used by the notify cron).
+pub fn app_lang(lang: Option<&str>) -> &'static str {
     lang.and_then(|code| {
         SUPPORTED_LANGS
             .into_iter()

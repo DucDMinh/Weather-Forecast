@@ -26,9 +26,14 @@ async fn main() -> anyhow::Result<()> {
 
     // Returning the error (instead of panicking) prints a clear "missing required env var X".
     let config = Config::from_env().context("invalid configuration")?;
-    let app = weather_api::app_with_database(&config)
+    // One cache for the app routes and the notify cron, so both share each cell's OWM fetch (R-03).
+    let weather_cache = weather_api::weather::shared_cache(&config);
+    let app = weather_api::app_with_database_and_cache(&config, weather_cache.clone())
         .await
         .context("failed to build application")?;
+
+    // No-op unless DATABASE_URL and FCM are both set; never fails startup.
+    weather_api::notify::cron::spawn_if_configured(&config, weather_cache).await;
 
     let listener = tokio::net::TcpListener::bind(config.bind_addr)
         .await

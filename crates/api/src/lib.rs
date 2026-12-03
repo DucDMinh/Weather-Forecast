@@ -21,11 +21,18 @@ use tower_http::trace::TraceLayer;
 
 use crate::config::Config;
 use crate::weather::provider::WeatherProvider;
+use crate::weather::routes::SharedWeatherCache;
 
 /// Builds the application router. Fallible because feature modules may load data at startup
 /// (e.g. the GeoNames index from `GEONAMES_PATH`).
 pub fn app(config: &Config) -> anyhow::Result<Router> {
-    assemble_app(config, weather::router(config)?)
+    app_with_cache(config, weather::shared_cache(config))
+}
+
+/// Same as [`app`], but the weather route uses `cache`. The binary passes the same cache to the
+/// notify cron so both share one entry per cell.
+pub fn app_with_cache(config: &Config, cache: SharedWeatherCache) -> anyhow::Result<Router> {
+    assemble_app(config, weather::router(config, cache)?)
 }
 
 /// Same router as [`app`] but with the weather provider injected. Tests use this to serve
@@ -34,7 +41,11 @@ pub fn app_with_weather_provider(
     config: &Config,
     provider: Arc<dyn WeatherProvider>,
 ) -> anyhow::Result<Router> {
-    assemble_app(config, weather::router_with_provider(config, provider))
+    let cache = weather::shared_cache(config);
+    assemble_app(
+        config,
+        weather::router_with_provider(config, provider, cache),
+    )
 }
 
 fn assemble_app(config: &Config, weather_routes: Router) -> anyhow::Result<Router> {
@@ -53,7 +64,15 @@ fn assemble_app(config: &Config, weather_routes: Router) -> anyhow::Result<Route
 
 /// Builds the server router and connects to Postgres when configured.
 pub async fn app_with_database(config: &Config) -> anyhow::Result<Router> {
-    let mut router = app(config)?;
+    app_with_database_and_cache(config, weather::shared_cache(config)).await
+}
+
+/// [`app_with_database`] with the weather cache supplied by the caller (see [`app_with_cache`]).
+pub async fn app_with_database_and_cache(
+    config: &Config,
+    cache: SharedWeatherCache,
+) -> anyhow::Result<Router> {
+    let mut router = app_with_cache(config, cache)?;
     match (
         &config.google_play_package,
         &config.google_play_service_account,

@@ -1,7 +1,7 @@
 import { act, render, renderHook, screen } from '@testing-library/react-native';
-import { router } from 'expo-router';
+import { router, usePathname } from 'expo-router';
 import { createElement } from 'react';
-import { AppState, type AppStateStatus } from 'react-native';
+import { Alert, AppState, type AppStateStatus } from 'react-native';
 
 import { startAds } from '@/ads/adsService';
 import { setInterstitialFlags } from '@/ads/interstitial';
@@ -12,11 +12,15 @@ import { loadPlaySubscriptions } from '@/billing/purchasePort';
 import type { PaywallContext } from '@/premium/paywallTriggers';
 import { readPaywallContext } from '@/premium/usePaywallTriggers';
 import { useVipStore } from '@/premium/vipStore';
+import { requestPushPermission } from '@/push/push';
+import { markPushPermissionStepDone } from '@/push/usePushSync';
+import { useSettingsStore } from '@/settings/store';
 
 import {
   ADS_STARTUP_TIMEOUT_MS,
   BILLING_STARTUP_TIMEOUT_MS,
   resetStartupSequenceForTests,
+  useStartupPaywallExit,
   useStartupSequence,
 } from './startupSequence';
 
@@ -55,8 +59,13 @@ jest.mock('expo-router', () => {
   Stack.Screen = function StackScreen() {
     return null;
   };
-  return { Stack, router: { push: jest.fn() } };
+  return { Stack, router: { push: jest.fn() }, usePathname: jest.fn(() => '/') };
 });
+jest.mock('@/push/push', () => ({ requestPushPermission: jest.fn(async () => 'unavailable') }));
+jest.mock('@/push/usePushSync', () => ({
+  markPushPermissionStepDone: jest.fn(),
+  usePushSync: jest.fn(),
+}));
 jest.mock('@/navigation/appLifecycle', () => ({
   usePersistedStoresHydrated: () => true,
   useAppLanguage: () => undefined,
@@ -72,6 +81,9 @@ const mockReconcileOpen = jest.mocked(reconcileOnAppOpen);
 const mockReconcileForeground = jest.mocked(reconcileOnForeground);
 const mockPush = jest.mocked(router.push);
 const mockPaywallContext = jest.mocked(readPaywallContext);
+const mockPathname = jest.mocked(usePathname);
+const mockMarkPushStep = jest.mocked(markPushPermissionStepDone);
+const mockRequestPush = jest.mocked(requestPushPermission);
 
 const refresh = jest.fn(async () => undefined);
 let appStateListener: ((state: AppStateStatus) => void) | undefined;
@@ -96,6 +108,10 @@ async function flushSequence(): Promise<void> {
 beforeEach(() => {
   jest.clearAllMocks();
   resetStartupSequenceForTests();
+  // mockReset drops implementations too (clearAllMocks keeps them): every test starts with no native platform.
+  mockRequestPush.mockReset();
+  mockRequestPush.mockResolvedValue('unavailable');
+  useSettingsStore.setState({ onboardingDone: true, notificationPromptAsked: false, notificationsEnabled: false });
   useVipStore.setState({ refresh });
   mockStartAds.mockImplementation(async () => 'ready');
   mockConnect.mockImplementation(async () => true);
@@ -103,6 +119,7 @@ beforeEach(() => {
   mockReconcileOpen.mockImplementation(async () => undefined);
   mockReconcileForeground.mockImplementation(async () => undefined);
   mockPaywallContext.mockReturnValue({ ...READY_CONTEXT });
+  mockPathname.mockImplementation(() => '/');
   appStateListener = undefined;
   jest.spyOn(AppState, 'addEventListener').mockImplementation((_type, listener) => {
     appStateListener = listener;
@@ -131,9 +148,13 @@ describe('root layout wiring (R-41, R-60, R-24)', () => {
   it('mounts exactly one BannerHost, the interstitial and paywall triggers and the startup sequence', async () => {
     const { useInterstitialTriggers } = jest.requireMock('@/ads/useInterstitialTriggers');
     const { usePaywallTriggers } = jest.requireMock('@/premium/usePaywallTriggers');
+    const { usePushSync } = jest.requireMock('@/push/usePushSync');
     const RootLayout = jest.requireActual('../../app/_layout').default;
+    useSettingsStore.setState({ onboardingDone: true });
 
     await render(createElement(RootLayout));
+
+    expect(usePushSync).toHaveBeenCalled();
 
     expect(screen.getAllByTestId('banner-host')).toHaveLength(1);
     expect(useInterstitialTriggers).toHaveBeenCalled();
@@ -276,6 +297,205 @@ describe('startup steps 2–3 (billing, reconcile, paywall, G-04)', () => {
 
     expect(mockReconcileOpen).toHaveBeenCalledTimes(1);
     expect(startupCompleteWrites()).toBe(1);
+  });
+});
+
+describe('startup step 4 (push permission after the paywall, R-61)', () => {
+  it('releases the push step at once when no startup paywall opens', async () => {
+    mockPaywallContext.mockReturnValue({ ...READY_CONTEXT, vipStatus: 'vip' });
+    await renderHook(() => useStartupSequence());
+    await flushSequence();
+
+    expect(mockMarkPushStep).toHaveBeenCalledTimes(1);
+  });
+
+  it('holds the push step while the startup paywall is open, and releases it when the route leaves /paywall', async () => {
+    await renderHook(() => useStartupSequence());
+    await flushSequence();
+    expect(mockPush).toHaveBeenCalledWith('/paywall');
+    expect(mockMarkPushStep).not.toHaveBeenCalled();
+
+    mockPathname.mockImplementation(() => '/paywall');
+    const exit = await renderHook(() => useStartupPaywallExit());
+    expect(mockMarkPushStep).not.toHaveBeenCalled();
+
+    mockPathname.mockImplementation(() => '/');
+    await exit.rerender(undefined);
+    expect(mockMarkPushStep).toHaveBeenCalledTimes(1);
+  });
+
+  it('waits for onboarding to finish before asking, then asks once', async () => {
+    mockPaywallContext.mockReturnValue({ ...READY_CONTEXT, vipStatus: 'vip' });
+    useSettingsStore.setState({ onboardingDone: false });
+    mockRequestPush.mockImplementation(async (markAsked) => {
+      markAsked();
+      return 'denied';
+    });
+    await renderHook(() => useStartupSequence());
+    await flushSequence();
+    expect(mockRequestPush).not.toHaveBeenCalled();
+    expect(mockMarkPushStep).not.toHaveBeenCalled();
+
+    await act(async () => {
+      useSettingsStore.setState({ onboardingDone: true });
+    });
+    await flushSequence();
+    expect(mockRequestPush).toHaveBeenCalledTimes(1);
+    expect(mockMarkPushStep).toHaveBeenCalledTimes(1);
+  });
+
+  it('a grant turns notifications on and sets the one-time flag before the dialog', async () => {
+    mockPaywallContext.mockReturnValue({ ...READY_CONTEXT, vipStatus: 'vip' });
+    const order: string[] = [];
+    mockRequestPush.mockImplementation(async (markAsked) => {
+      markAsked();
+      order.push(`flag:${useSettingsStore.getState().notificationPromptAsked}`);
+      return 'granted';
+    });
+    await renderHook(() => useStartupSequence());
+    await flushSequence();
+
+    expect(order).toEqual(['flag:true']);
+    expect(useSettingsStore.getState().notificationsEnabled).toBe(true);
+    expect(mockMarkPushStep).toHaveBeenCalledTimes(1);
+  });
+
+  it('a refusal keeps the switch off and the flag set, so the dialog is never asked again', async () => {
+    mockPaywallContext.mockReturnValue({ ...READY_CONTEXT, vipStatus: 'vip' });
+    mockRequestPush.mockImplementation(async (markAsked) => {
+      markAsked();
+      return 'denied';
+    });
+    await renderHook(() => useStartupSequence());
+    await flushSequence();
+
+    expect(useSettingsStore.getState().notificationsEnabled).toBe(false);
+    expect(useSettingsStore.getState().notificationPromptAsked).toBe(true);
+  });
+
+  it('does not ask again once the flag is set, but still releases the step', async () => {
+    mockPaywallContext.mockReturnValue({ ...READY_CONTEXT, vipStatus: 'vip' });
+    useSettingsStore.setState({ notificationPromptAsked: true });
+    await renderHook(() => useStartupSequence());
+    await flushSequence();
+
+    expect(mockRequestPush).not.toHaveBeenCalled();
+    expect(mockMarkPushStep).toHaveBeenCalledTimes(1);
+  });
+
+  it('without a native platform there is no dialog, the flag stays false, and the step is still released', async () => {
+    mockPaywallContext.mockReturnValue({ ...READY_CONTEXT, vipStatus: 'vip' });
+    await renderHook(() => useStartupSequence());
+    await flushSequence();
+
+    expect(useSettingsStore.getState().notificationPromptAsked).toBe(false);
+    expect(mockMarkPushStep).toHaveBeenCalledTimes(1);
+  });
+
+  it('a failing prompt still releases the push step', async () => {
+    mockPaywallContext.mockReturnValue({ ...READY_CONTEXT, vipStatus: 'vip' });
+    mockRequestPush.mockRejectedValue(new Error('native crash'));
+    await renderHook(() => useStartupSequence());
+    await flushSequence();
+
+    expect(mockMarkPushStep).toHaveBeenCalledTimes(1);
+  });
+
+  it('a failing step 3 still releases the push step', async () => {
+    mockPaywallContext.mockImplementation(() => {
+      throw new Error('paywall context failed');
+    });
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+    await renderHook(() => useStartupSequence());
+    await flushSequence();
+
+    expect(mockRequestPush).not.toHaveBeenCalled();
+    expect(mockMarkPushStep).toHaveBeenCalledTimes(1);
+    warn.mockRestore();
+  });
+
+  describe('OS permission already granted (no dialog, so no answer from the user yet)', () => {
+    let alertSpy: jest.SpyInstance;
+
+    // Options of the most recent confirmation: its buttons are [decline, accept].
+    function lastAlert() {
+      const [, , buttons, options] = alertSpy.mock.calls[alertSpy.mock.calls.length - 1];
+      return { buttons: buttons as { onPress?: () => void }[], options: options as { onDismiss?: () => void } };
+    }
+
+    beforeEach(() => {
+      mockPaywallContext.mockReturnValue({ ...READY_CONTEXT, vipStatus: 'vip' });
+      alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
+      mockRequestPush.mockImplementation(async (markAsked) => {
+        markAsked();
+        return 'already-granted';
+      });
+    });
+
+    it('asks in the app dialog and keeps the switch off, with sync held, until the user taps Bật', async () => {
+      await renderHook(() => useStartupSequence());
+      await flushSequence();
+
+      expect(alertSpy).toHaveBeenCalledTimes(1);
+      expect(useSettingsStore.getState().notificationsEnabled).toBe(false);
+      expect(mockMarkPushStep).not.toHaveBeenCalled();
+
+      await act(async () => {
+        lastAlert().buttons[1].onPress?.();
+      });
+      await flushSequence();
+      expect(useSettingsStore.getState().notificationsEnabled).toBe(true);
+      expect(mockMarkPushStep).toHaveBeenCalledTimes(1);
+    });
+
+    it('tapping Không keeps the switch off, keeps the flag, and never asks again', async () => {
+      await renderHook(() => useStartupSequence());
+      await flushSequence();
+      await act(async () => {
+        lastAlert().buttons[0].onPress?.();
+      });
+      await flushSequence();
+
+      expect(useSettingsStore.getState().notificationsEnabled).toBe(false);
+      expect(useSettingsStore.getState().notificationPromptAsked).toBe(true);
+      expect(mockMarkPushStep).toHaveBeenCalledTimes(1);
+
+      resetStartupSequenceForTests();
+      await renderHook(() => useStartupSequence());
+      await flushSequence();
+      expect(mockRequestPush).toHaveBeenCalledTimes(1);
+      expect(alertSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('dismissing the confirmation keeps the switch off and releases sync', async () => {
+      await renderHook(() => useStartupSequence());
+      await flushSequence();
+      await act(async () => {
+        lastAlert().options.onDismiss?.();
+      });
+      await flushSequence();
+
+      expect(useSettingsStore.getState().notificationsEnabled).toBe(false);
+      expect(mockMarkPushStep).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not ask when the switch is already on', async () => {
+      useSettingsStore.setState({ notificationsEnabled: true });
+      await renderHook(() => useStartupSequence());
+      await flushSequence();
+
+      expect(alertSpy).not.toHaveBeenCalled();
+      expect(mockMarkPushStep).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('does not release the push step on unrelated navigation', async () => {
+    mockPathname.mockImplementation(() => '/settings');
+    const exit = await renderHook(() => useStartupPaywallExit());
+    mockPathname.mockImplementation(() => '/locations');
+    await exit.rerender(undefined);
+
+    expect(mockMarkPushStep).not.toHaveBeenCalled();
   });
 });
 

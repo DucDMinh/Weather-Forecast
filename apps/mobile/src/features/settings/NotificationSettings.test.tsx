@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { Linking } from 'react-native';
+import { AppState, Linking, type AppStateStatus } from 'react-native';
 
 import i18n from '@/i18n';
 import { DEFAULT_SETTINGS } from '@/settings/schema';
@@ -21,6 +21,9 @@ jest.mock('@react-native-async-storage/async-storage', () =>
 jest.mock('expo-localization', () => ({ getLocales: () => [{ languageTag: 'en-US' }] }));
 // Test runs as a dev build: Expo Go hides the permission warning by design (push needs native modules).
 jest.mock('expo', () => ({ isRunningInExpoGo: () => false }));
+// The Settings switch asks the OS through requestPushPermission and re-syncs on grant; both are faked here.
+jest.mock('@/push/push', () => ({ requestPushPermission: jest.fn(async () => 'unavailable') }));
+jest.mock('@/push/usePushSync', () => ({ requestPushSync: jest.fn() }));
 
 function Group() {
   return (
@@ -144,5 +147,87 @@ describe('NotificationSettings system permission warning', () => {
     expect(screen.getByTestId('settings-notifications-permission')).toBeTruthy();
     await fireEvent.press(screen.getByTestId('settings-notifications-open-system'));
     expect(openSettings).toHaveBeenCalledTimes(1);
+  });
+
+  it('re-reads the OS permission when the app returns to the foreground (L13-f)', async () => {
+    const handlers: ((state: AppStateStatus) => void)[] = [];
+    jest.spyOn(AppState, 'addEventListener').mockImplementation((type, handler) => {
+      if (type === 'change') handlers.push(handler as (state: AppStateStatus) => void);
+      return { remove: jest.fn() };
+    });
+    await renderGroup();
+    expect(screen.queryByTestId('settings-notifications-permission')).toBeNull();
+
+    // The user denies notifications in the system settings screen, then comes back.
+    mockGetPermissions.mockResolvedValue({ status: 'denied', granted: false });
+    await act(async () => {
+      handlers.forEach((handler) => handler('active'));
+    });
+    expect(screen.getByTestId('settings-notifications-permission')).toBeTruthy();
+
+    // ...and grants it again: the warning goes away on the next return.
+    mockGetPermissions.mockResolvedValue({ status: 'granted', granted: true });
+    await act(async () => {
+      handlers.forEach((handler) => handler('active'));
+    });
+    expect(screen.queryByTestId('settings-notifications-permission')).toBeNull();
+  });
+});
+
+describe('NotificationSettings switch asks the OS (Decision 63)', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    jest.requireMock('@/push/push').requestPushPermission.mockResolvedValue('unavailable');
+  });
+
+  it('turning the switch on asks once, sets the flag, and re-syncs after a grant', async () => {
+    const { requestPushPermission } = jest.requireMock('@/push/push');
+    const { requestPushSync } = jest.requireMock('@/push/usePushSync');
+    requestPushPermission.mockImplementationOnce(async (markAsked: () => void) => {
+      markAsked();
+      return 'granted';
+    });
+    await renderGroup();
+    await fireEvent.press(screen.getByTestId('settings-notifications-enabled-on'));
+    await flushPersist();
+
+    expect(requestPushPermission).toHaveBeenCalledTimes(1);
+    expect(useSettingsStore.getState().notificationsEnabled).toBe(true);
+    expect(useSettingsStore.getState().notificationPromptAsked).toBe(true);
+    expect(requestPushSync).toHaveBeenCalledTimes(1);
+  });
+
+  it('turning the switch on with the OS permission already granted re-syncs without any dialog', async () => {
+    const { requestPushPermission } = jest.requireMock('@/push/push');
+    const { requestPushSync } = jest.requireMock('@/push/usePushSync');
+    requestPushPermission.mockResolvedValueOnce('already-granted');
+    await renderGroup();
+    await fireEvent.press(screen.getByTestId('settings-notifications-enabled-on'));
+    await flushPersist();
+
+    expect(useSettingsStore.getState().notificationsEnabled).toBe(true);
+    expect(requestPushSync).toHaveBeenCalledTimes(1);
+  });
+
+  it('a refusal keeps the switch on without a re-sync', async () => {
+    const { requestPushPermission } = jest.requireMock('@/push/push');
+    const { requestPushSync } = jest.requireMock('@/push/usePushSync');
+    requestPushPermission.mockResolvedValueOnce('denied');
+    await renderGroup();
+    await fireEvent.press(screen.getByTestId('settings-notifications-enabled-on'));
+    await flushPersist();
+
+    expect(useSettingsStore.getState().notificationsEnabled).toBe(true);
+    expect(requestPushSync).not.toHaveBeenCalled();
+  });
+
+  it('turning the switch off never asks the OS', async () => {
+    useSettingsStore.setState({ notificationsEnabled: true });
+    const { requestPushPermission } = jest.requireMock('@/push/push');
+    await renderGroup();
+    await fireEvent.press(screen.getByTestId('settings-notifications-enabled-off'));
+
+    expect(useSettingsStore.getState().notificationsEnabled).toBe(false);
+    expect(requestPushPermission).not.toHaveBeenCalled();
   });
 });

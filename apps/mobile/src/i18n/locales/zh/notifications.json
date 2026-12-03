@@ -11,5 +11,9 @@
   "rainAlert": "降雨提醒",
   "rainAlertSubtitle": "未来1-2小时内有雨",
   "severeAlert": "恶劣天气警报",
-  "severeAlertSubtitle": "官方发布的恶劣天气预警"
+  "severeAlertSubtitle": "官方发布的恶劣天气预警",
+  "enablePromptTitle": "开启通知？",
+  "enablePromptBody": "应用会发送每日天气摘要，以及降雨或恶劣天气预警。",
+  "enablePromptDecline": "不，谢谢",
+  "enablePromptAccept": "开启"
 }

@@ -37,6 +37,8 @@ pub struct PushRegistration {
     pub longitude: f64,
     /// Tên IANA, vd `Asia/Ho_Chi_Minh`. Không hợp lệ → thiết bị bị bỏ qua.
     pub time_zone: String,
+    /// Ngôn ngữ app đã đăng ký; cron lấy weather theo đúng ngôn ngữ này để trùng cache key.
+    pub lang: String,
     /// Tập con của `summary`, `rain`, `severe`.
     pub kinds: Vec<String>,
     /// `HH:mm` theo giờ địa phương của thiết bị.
@@ -175,20 +177,40 @@ fn summary_for_today(
     zone: &TimeZone,
     now: Timestamp,
 ) -> Option<(Date, NotificationContent)> {
+    let today = summary_due_today(device, now)?;
+    let daily = daily_for_date(weather, today, zone)?;
+    Some((today, summary_content(daily)?))
+}
+
+/// Local date on which `device`'s daily summary is due at `now`, or `None` if it is not due. Due
+/// means: summary enabled, zone and `summary_time` valid, not sent yet that local day, and inside
+/// the window. The cron calls this too, so a minute pass fetches weather only for devices that will
+/// get a summary.
+pub fn summary_due_today(device: &PushRegistration, now: Timestamp) -> Option<Date> {
     if !kind_enabled(device, KIND_SUMMARY) {
         return None;
     }
-    let local = now.to_zoned_datetime(zone.clone());
+    let zone = TimeZone::get(&device.time_zone).ok()?;
+    let local = now.to_zoned_datetime(zone);
     let today = local.date();
-    // Một lần/ngày theo giờ địa phương: chưa gửi hôm nay và đã tới giờ tóm tắt.
-    // TODO(L13): không giới hạn độ muộn — cron nên chỉ gửi trong N phút sau summary_time.
-    if device.last_summary_date == Some(today)
-        || local.time() < parse_summary_time(&device.summary_time)?
-    {
+    if device.last_summary_date == Some(today) {
         return None;
     }
-    let daily = daily_for_date(weather, today, zone)?;
-    Some((today, summary_content(daily)?))
+    within_summary_window(local.time(), parse_summary_time(&device.summary_time)?).then_some(today)
+}
+
+/// Cửa sổ (phút) sau `summary_time` vẫn được gửi tóm tắt (L13-c). Cron chạy mỗi phút nên 30 phút
+/// dư độ trễ; thiết bị đăng ký muộn trong ngày thì bỏ qua tóm tắt hôm nay, không gửi lúc 23:00.
+pub const SUMMARY_WINDOW_MINUTES: i64 = 30;
+
+/// True khi giờ địa phương `now` nằm trong `[summary_at, summary_at + SUMMARY_WINDOW_MINUTES)`.
+fn within_summary_window(now: Time, summary_at: Time) -> bool {
+    let elapsed_minutes = minute_of_day(now) - minute_of_day(summary_at);
+    (0..SUMMARY_WINDOW_MINUTES).contains(&elapsed_minutes)
+}
+
+fn minute_of_day(clock: Time) -> i64 {
+    i64::from(clock.hour()) * 60 + i64::from(clock.minute())
 }
 
 /// Parse `HH:mm`; sai định dạng → None (thiết bị không nhận tóm tắt, không panic).
@@ -374,6 +396,43 @@ mod tests {
 
     const NOW: &str = "2026-12-03T00:30:00Z";
 
+    #[test]
+    fn summary_only_within_window_after_summary_time() {
+        let hcm = device("hcm", "Asia/Ho_Chi_Minh", &["summary"]);
+        // 07:00 local = 00:00Z; the window ends at 07:30 local (exclusive).
+        let last_minute = run(
+            std::slice::from_ref(&hcm),
+            dry_weather(),
+            "2026-12-03T00:29:59Z",
+        );
+        assert_eq!(last_minute.decisions.len(), 1);
+        let window_closed = run(
+            std::slice::from_ref(&hcm),
+            dry_weather(),
+            "2026-12-03T00:30:00Z",
+        );
+        assert!(window_closed.decisions.is_empty());
+    }
+
+    #[test]
+    fn summary_not_sent_to_device_registered_late_in_the_day() {
+        let hcm = device("hcm", "Asia/Ho_Chi_Minh", &["summary"]);
+        // 23:00 local: the day's summary was due at 07:00 and must not arrive now.
+        let late = run(&[hcm], dry_weather(), "2026-12-03T16:00:00Z");
+        assert!(late.decisions.is_empty());
+    }
+
+    #[test]
+    fn invalid_zone_device_does_not_block_others_in_same_coord_cell() {
+        let devices = [
+            device("bad", "Mars/Olympus", &["summary"]),
+            device("ok", "UTC", &["summary"]),
+        ];
+        let outcome = run(&devices, dry_weather(), "2026-12-03T07:00:00Z");
+        assert_eq!(outcome.decisions.len(), 1);
+        assert_eq!(outcome.decisions[0].install_id, "ok");
+    }
+
     fn at(rfc3339: &str) -> Timestamp {
         rfc3339.parse().expect("valid timestamp")
     }
@@ -385,6 +444,7 @@ mod tests {
             latitude: 10.78,
             longitude: 106.70,
             time_zone: time_zone.into(),
+            lang: "en".into(),
             kinds: kinds.iter().map(|kind| (*kind).to_owned()).collect(),
             summary_time: "07:00".into(),
             last_summary_date: None,
@@ -478,12 +538,13 @@ mod tests {
             device("kolkata", "Asia/Kolkata", &["summary"]),
             device("new-york", "America/New_York", &["summary"]),
         ];
-        let outcome = run(&devices, dry_weather(), NOW);
-        // 00:30Z = 07:30 HCM (Dec 3), 06:00 Kolkata (Dec 3, chưa tới 07:00), 19:30 New York (Dec 2).
+        let outcome = run(&devices, dry_weather(), "2026-12-03T00:10:00Z");
+        // 00:10Z = 07:10 HCM (Dec 3, trong cửa sổ), 05:40 Kolkata (chưa tới 07:00),
+        // 19:10 New York (Dec 2, đã quá cửa sổ 07:00–07:30 nên không gửi tóm tắt muộn).
         assert_eq!(contents_for(&outcome, "kolkata"), vec![]);
         assert!(contents_for(&outcome, "hcm").iter().all(is_summary));
         assert_eq!(contents_for(&outcome, "hcm").len(), 1);
-        assert_eq!(contents_for(&outcome, "new-york").len(), 1);
+        assert_eq!(contents_for(&outcome, "new-york"), vec![]);
         let date_of = |id: &str| {
             outcome
                 .updates
@@ -492,10 +553,7 @@ mod tests {
                 .and_then(|u| u.last_summary_date)
         };
         assert_eq!(date_of("hcm"), Some("2026-12-03".parse::<Date>().unwrap()));
-        assert_eq!(
-            date_of("new-york"),
-            Some("2026-12-02".parse::<Date>().unwrap())
-        );
+        assert_eq!(date_of("new-york"), None);
     }
 
     #[test]
@@ -809,7 +867,8 @@ mod tests {
             default_daily(),
             json!([{"event": "Flood", "start": 1, "end": 2}]),
         );
-        let outcome = run(&summary_only, everything, NOW);
+        // 00:10Z = 07:10 HCM: trong cửa sổ tóm tắt, nên chỉ tóm tắt được gửi.
+        let outcome = run(&summary_only, everything, "2026-12-03T00:10:00Z");
         assert_eq!(outcome.decisions.len(), 1);
         assert!(is_summary(&outcome.decisions[0].content));
     }
