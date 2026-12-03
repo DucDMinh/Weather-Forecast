@@ -1,0 +1,15 @@
+{
+  "label": "Notificaciones",
+  "subtitle": "Mostrar notificaciones en la barra de estado",
+  "on": "Encendido",
+  "off": "Apagado",
+  "permissionDenied": "Has desactivado el permiso de notificaciones de la app",
+  "openSystem": "Abrir",
+  "dailySummary": "Resumen diario",
+  "dailySummarySubtitle": "Un boletín matutino a la hora que elijas",
+  "summaryTime": "Hora del resumen",
+  "rainAlert": "Alerta de lluvia",
+  "rainAlertSubtitle": "Lluvia en las próximas 1-2 horas",
+  "severeAlert": "Alerta de clima peligroso",
+  "severeAlertSubtitle": "Avisos oficiales de clima severo"
+}

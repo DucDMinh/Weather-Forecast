@@ -10,6 +10,7 @@ import home from './home.json';
 import hourly from './hourly.json';
 import locations from './locations.json';
 import metrics from './metrics.json';
+import notifications from './notifications.json';
 import onboarding from './onboarding.json';
 import paywall from './paywall.json';
 import settings from './settings.json';
@@ -30,6 +31,7 @@ export const id: LocaleBundle = {
     addLocation,
     settings,
     drawer,
+    notifications,
     onboarding,
     errors,
     paywall,

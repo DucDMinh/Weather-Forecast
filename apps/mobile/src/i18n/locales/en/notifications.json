@@ -1,0 +1,15 @@
+{
+  "label": "Notifications",
+  "subtitle": "Show notifications in the status bar",
+  "on": "On",
+  "off": "Off",
+  "permissionDenied": "You have turned off notification permission for this app",
+  "openSystem": "Open",
+  "dailySummary": "Daily summary",
+  "dailySummarySubtitle": "A morning briefing at the time you choose",
+  "summaryTime": "Summary time",
+  "rainAlert": "Rain alert",
+  "rainAlertSubtitle": "Rain within the next 1-2 hours",
+  "severeAlert": "Severe weather alert",
+  "severeAlertSubtitle": "Official warnings of severe weather"
+}

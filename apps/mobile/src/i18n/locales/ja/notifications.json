@@ -1,0 +1,15 @@
+{
+  "label": "通知",
+  "subtitle": "ステータスバーに通知を表示",
+  "on": "オン",
+  "off": "オフ",
+  "permissionDenied": "このアプリの通知権限はオフになっています",
+  "openSystem": "開く",
+  "dailySummary": "毎日のまとめ",
+  "dailySummarySubtitle": "選んだ時刻に朝の天気概要を受け取る",
+  "summaryTime": "まとめの時刻",
+  "rainAlert": "雨の通知",
+  "rainAlertSubtitle": "今後1〜2時間の雨",
+  "severeAlert": "危険気象の通知",
+  "severeAlertSubtitle": "悪天候に関する公式警報"
+}
