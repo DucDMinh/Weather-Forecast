@@ -235,7 +235,7 @@ Với mỗi OQ còn mở, phương án chung: **A.** User quyết và cung cấp
 - **Hậu quả nếu bỏ qua:** ai mở app đúng lúc gửi sẽ mất thông báo đó (cảnh báo mưa, thời tiết xấu không gửi lại).
 - **Phương án:** (a) app nghe `onMessage` (merged manifest: service của RNFB thắng service của expo, priority -1) rồi đăng thông báo cục bộ bằng `expo-notifications` + `setNotificationHandler` — sửa nhỏ, chỉ JS, không cần build lại; (b) hiện banner trong app — thêm UI và chuỗi 9 ngôn ngữ; (c) giữ nguyên, coi app đang mở là đã thấy thời tiết — không tốn công, mất cảnh báo.
 - **Khuyến nghị:** (a).
-- **Trạng thái và chủ:** mở, CHỦ: CR-012 (`spec/changes/`, session sau làm trước — user 2026-12-03).
+- **Trạng thái và chủ:** ĐÃ ĐÓNG (code + unit test) — `apps/mobile/src/push/foreground.ts`, `apps/mobile/src/push/nativeSdks.ts`, `apps/mobile/app/_layout.tsx`, `apps/mobile/src/push/foreground.test.ts`; STRICT PASS (`.context/review-reports/bug-push-foreground-not-shown-phase-1-task-01-round-1-review.md`). Còn kiểm thủ công trên SM-A515F (banner tiền cảnh + không trùng nền).
 
 ### L13-l (2026-12-03) — Giờ tóm tắt chỉ chọn được theo bước 30 phút · mức MED
 - **Là gì:** người dùng không đặt được giờ tuỳ ý (vd 07:15, 17:12), chỉ chọn trong danh sách cách nhau 30 phút.

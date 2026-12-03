@@ -1,13 +1,9 @@
 // Push registration (R-08): ask notification permission, fetch the FCM token, then sync the
 // subscription with `PUT /v1/push` / `DELETE /v1/push`. Native SDKs load lazily so Expo Go
 // (no Firebase modules) reports `unavailable` instead of crashing at import.
-import { TurboModuleRegistry } from 'react-native';
-
 import { apiRequest } from '../api/client';
 import { runExternal } from '../lib/externalActivity';
-
-const FIREBASE_APP_MODULE = 'NativeRNFBTurboApp';
-const FIREBASE_MESSAGING_MODULE = 'NativeRNFBTurboMessaging';
+import { loadNativePushSdks } from './nativeSdks';
 
 export type PushPermission = 'granted' | 'denied';
 
@@ -95,23 +91,15 @@ export async function disablePush(): Promise<void> {
 
 // Returns null when the Firebase native module or default app is missing (Expo Go, unconfigured dev client).
 function loadNativePushPlatform(): PushPlatform | null {
-  if (!TurboModuleRegistry.get(FIREBASE_APP_MODULE) || !TurboModuleRegistry.get(FIREBASE_MESSAGING_MODULE)) {
+  const sdks = loadNativePushSdks();
+  if (!sdks) {
     return null;
   }
-  /* eslint-disable @typescript-eslint/no-require-imports -- Load native SDKs only after the availability check. */
-  const firebase: typeof import('@react-native-firebase/app') = require('@react-native-firebase/app');
-  const app = firebase.getApps().find((candidate) => candidate.name === '[DEFAULT]');
-  if (!app) {
-    return null;
-  }
-  const messaging: typeof import('@react-native-firebase/messaging') = require('@react-native-firebase/messaging');
-  const notifications: typeof import('expo-notifications') = require('expo-notifications');
-  /* eslint-enable @typescript-eslint/no-require-imports */
-  const instance = messaging.getMessaging(app);
+  const { messaging, messagingInstance, notifications } = sdks;
   return {
     requestPermission: () => requestNotificationPermission(notifications),
     readPermission: () => readNotificationPermission(notifications),
-    getFcmToken: () => messaging.getToken(instance),
+    getFcmToken: () => messaging.getToken(messagingInstance),
   };
 }
 

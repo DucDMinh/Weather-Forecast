@@ -10,6 +10,7 @@ import { BannerHost } from '@/ads/BannerHost';
 import { useInterstitialTriggers } from '@/ads/useInterstitialTriggers';
 import { useAppLanguage, useGpsRefreshOnForeground, usePersistedStoresHydrated } from '@/navigation/appLifecycle';
 import { usePaywallTriggers } from '@/premium/usePaywallTriggers';
+import { useForegroundPush } from '@/push/foreground';
 import { usePushSync } from '@/push/usePushSync';
 import { useSettingsStore } from '@/settings/store';
 import { useStartupPaywallExit, useStartupSequence } from '@/startup/startupSequence';
@@ -37,6 +38,7 @@ function AppShell() {
   useStartupSequence();
   useStartupPaywallExit();
   usePushSync();
+  useForegroundPush();
   usePaywallTriggers();
   useInterstitialTriggers();
   const theme = useTheme();

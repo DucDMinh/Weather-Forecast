@@ -1,7 +1,7 @@
 ---
 id: push-foreground-not-shown
 type: bug
-status: pending
+status: done
 created: 2026-12-03
 priority: 1 # user 2026-12-03: session sau làm TRƯỚC mọi việc khác
 ---
@@ -19,10 +19,10 @@ Push FCM tới máy khi app đang ở tiền cảnh phải hiện cho người d
 - Root cause đã xác minh: logcat `17:00:33.334 RNFirebaseMsgReceiver: broadcast received for message` khi `MainActivity` đang resumed; `ReactNativeFirebaseMessagingReceiver.java:60-63` ở tiền cảnh chỉ phát event cho JS; `apps/mobile/src` và `apps/mobile/app` không có `onMessage` lẫn `setNotificationHandler`.
 
 ## Acceptance (bắt buộc)
-- [ ] App đang mở: push đến thì thông báo hiện trên thanh thông báo (kiểm trên A515F).
-- [ ] App ở nền: vẫn hiện đúng 1 thông báo, không trùng (kiểm trên A515F).
-- [ ] Có unit test cho phần nhận message ở tiền cảnh.
-- [ ] Không tự mở hộp thoại xin quyền, không tự bật thông báo (Decision 63).
+- [ ] App đang mở: push đến thì thông báo hiện trên thanh thông báo (kiểm trên A515F — manual check pending).
+- [ ] App ở nền: vẫn hiện đúng 1 thông báo, không trùng (kiểm trên A515F — manual check pending; `onMessage` RNFB chỉ bắn ở tiền cảnh).
+- [x] Có unit test cho phần nhận message ở tiền cảnh.
+- [x] Không tự mở hộp thoại xin quyền, không tự bật thông báo (Decision 63).
 
 ## Ghi chú
 - Phương án đề xuất (user chưa nêu phương án khác): app nghe `onMessage` của `@react-native-firebase/messaging` rồi đăng thông báo cục bộ bằng `expo-notifications` + `setNotificationHandler`. Merged manifest: service của RNFB (priority mặc định) thắng service của expo (priority -1).

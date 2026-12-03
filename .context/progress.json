@@ -277,6 +277,31 @@
       ],
       "residualRisk": "Hai ca biên true theo chữ decision #60 (install mới restore token cũ rồi mua token mới; install cài lại verify token có linkedPurchaseToken trỏ token đã báo ở install khác); me.rs:71 upsert_install không khoá install → /v1/me đầu đồng thời với verify đầu của install mới có thể 503 (task riêng); verify.rs 306 dòng; billing_events chưa có index install_id (cần migration); trần IP verify 300/phút từ CR-010",
       "completedAt": "2026-12-02"
+    },
+    {
+      "id": "CR-012",
+      "slug": "push-foreground-not-shown",
+      "workItem": "bug-push-foreground-not-shown",
+      "status": "done",
+      "classification": "BUG",
+      "risk": "MEDIUM",
+      "source": "gap L13-k (2026-12-03): logcat SM-A515F thấy RNFirebaseMsgReceiver nhận message khi app đang mở nhưng không hiện thông báo",
+      "changeFile": "spec/changes/archive/2026-12-03-push-foreground-not-shown.md",
+      "startedAt": "2026-12-03",
+      "tasks": [
+        {
+          "task": "phase-1/task-01",
+          "review": "STRICT PASS",
+          "round": 1,
+          "report": ".context/review-reports/bug-push-foreground-not-shown-phase-1-task-01-round-1-review.md"
+        }
+      ],
+      "evidence": "tsc --noEmit 0 lỗi, eslint sạch, jest 61 suite / 1208 test PASS (foreground.test.ts mới + shell.test.tsx + startupSequence.test.ts)",
+      "pending": [
+        "Manual trên SM-A515F: nhận push khi app đang mở (hiện banner) và khi ở nền (đúng 1 thông báo, không trùng)"
+      ],
+      "residualRisk": "Chưa chạy trực tiếp trên SM-A515F; thử lại summary cùng ngày cần hỏi user trước khi xoá last_summary_date trong weather-pg",
+      "completedAt": "2026-12-03"
     }
   ],
   "totalLayers": 15,
@@ -818,7 +843,7 @@
   "inProgressTask": null,
   "spec": {
     "specVersion": "1.5.2",
-    "scopeVersion": 8,
+    "scopeVersion": 9,
     "update": "spec/updates/2026-12-03-l9-gap-decisions.md"
   },
   "layer7": {

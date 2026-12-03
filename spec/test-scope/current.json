@@ -1,91 +1,63 @@
 {
-  "specVersion": "1.5.1",
-  "scopeVersion": 8,
-  "generatedAt": "2026-12-02T13:57:00+07:00",
+  "specVersion": "1.5.2",
+  "scopeVersion": 9,
+  "generatedAt": "2026-12-03T17:34:00+07:00",
   "trigger": "bug-fix",
-  "workItem": "bug/first-purchase-per-install",
-  "note": "CR-011 (BUG + làm rõ requirement, post-build) — `firstPurchase` của POST /v1/billing/verify trước đây tính theo TOKEN (mỗi purchaseToken mới = true) nên resubscribe/đổi gói trên cùng install làm client bắn Aj_Purchase lần nữa; nay tính theo INSTALL (decision #60, .context/decisions.md). Delta spec: spec/updates/2026-12-02-first-purchase-per-install.md (spec 1.5.0 → 1.5.1, PATCH: làm rõ R-07 + R-46; không đổi shape response, không migration). Thay hoàn toàn scope v7 (CR-010 billing-play-requery-ratelimit); lịch sử v7 nằm ở git + spec/updates. Review STRICT: task phase-1-task-01 (tasks/bug-first-purchase-per-install/phase-1-task-01.md) round 1 PASS (.context/review-reports/bug-first-purchase-per-install-phase-1-task-01-round-1-review.md), MINOR-1/MINOR-3 đã sửa sau review. Bằng chứng DB: 132 test PASS local với Postgres 18 thật, 0 dòng SKIPPED (3 test mới). CI job api trên dev CHƯA xác nhận (chờ CI dev). Repo chưa commit tại thời điểm sinh scope (working tree).",
+  "workItem": "bug/push-foreground-not-shown",
+  "note": "CR-012 (BUG, gap L13-k) — Khi app đang mở ở tiền cảnh, React Native Firebase Messaging chỉ phát sự kiện JS `onMessage` mà không tự đăng thông báo hệ thống; app chưa có listener nên thông báo đẩy bị bỏ âm thầm. Đã gắn `useForegroundPush` ở root layout (`apps/mobile/app/_layout.tsx`) qua `apps/mobile/src/push/foreground.ts` (dùng chung `loadNativePushSdks()` trong `nativeSdks.ts`): lắng nghe `onMessage` từ `@react-native-firebase/messaging` và hiển thị thông báo cục bộ qua `expo-notifications` (`setNotificationHandler` + `scheduleNotificationAsync` với `trigger: null`), không hỏi quyền và không tự bật `notificationsEnabled` (Decision 63). Review STRICT PASS round 1 (.context/review-reports/bug-push-foreground-not-shown-phase-1-task-01-round-1-review.md). Còn kiểm thủ công trên SM-A515F.",
   "specRefs": [
-    "R-07",
-    "R-46"
+    "R-09",
+    "R-61"
   ],
-  "specRefsChanged": [
-    "R-07",
-    "R-46"
-  ],
+  "specRefsChanged": [],
   "specSections": [
-    "§1 R-07 Billing verify (dòng mô tả: thêm \"firstPurchase theo INSTALL (decision #60)\" — true chỉ khi install chưa từng có sự kiện verify của token khác; resubscribe/đổi gói/replay/restore → false; giới hạn: install mới mua token mới vẫn true)",
-    "§1 R-46 Revenue & analytics (Aj_Purchase chỉ lần mua đầu của install — firstPurchase theo install)",
-    "docs/API_SPEC.md §4B POST /v1/billing/verify (ngữ nghĩa firstPurchase theo install; shape response không đổi)"
+    "§1 R-09 Notification cron (thiết bị nhận đủ 3 loại thông báo)",
+    "§6 R-61 Push client & Decision 63 (không tự xin quyền / bật thông báo)"
   ],
   "changed": {
     "files": [
-      "crates/api/src/billing/verify.rs",
-      "crates/api/src/billing/tests.rs",
-      "docs/API_SPEC.md",
-      "SPECIFICATIONS.md",
-      ".context/decisions.md",
-      "spec/CHANGELOG.md",
-      "spec/updates/2026-12-02-first-purchase-per-install.md",
+      "apps/mobile/src/push/nativeSdks.ts",
+      "apps/mobile/src/push/push.ts",
+      "apps/mobile/src/push/foreground.ts",
+      "apps/mobile/src/push/foreground.test.ts",
+      "apps/mobile/app/_layout.tsx",
+      "tasks/bug-push-foreground-not-shown/phase-1-task-01.md",
+      "spec/changes/archive/2026-12-03-push-foreground-not-shown.md",
       "spec/changes/BACKLOG.md",
-      "spec/changes/2026-12-02-first-purchase-per-install.md",
-      "spec/test-scope/current.json",
-      "tasks/bug-first-purchase-per-install/phase-1-task-01.md"
+      "docs/changes/TECHNICAL_REQUIREMENT_GAPS.md",
+      ".context/progress.json",
+      ".context/review-reports/bug-push-foreground-not-shown-phase-1-task-01-round-1-review.md",
+      "spec/test-scope/current.json"
     ],
     "modules": [
-      "api.billing.verify (POST /v1/billing/verify: firstPurchase tính theo install; khoá advisory theo install lấy TRƯỚC upsert_install, tuần tự hoá các verify của cùng install)",
-      "api.billing.tests (billing/tests.rs: +3 test DB-backed cho firstPurchase theo install)",
-      "docs.api-spec (§4B /v1/billing/verify)",
-      "docs.spec (R-07, R-46) + decisions (#60)"
+      "mobile.push.foreground (useForegroundPush, registerForegroundPushHandler, extractForegroundNotification)",
+      "mobile.push.nativeSdks (loadNativePushSdks)",
+      "mobile.push.push (dùng chung loadNativePushSdks)",
+      "mobile.app._layout (mount useForegroundPush trong AppShell)"
     ]
   },
   "impact": {
     "direct": [
-      "R-07 / POST /v1/billing/verify `firstPurchase` theo INSTALL: token ĐẦU TIÊN của install → true; replay cùng token → false; token thứ hai cùng install (resubscribe/đổi gói, có hoặc không `linkedPurchaseToken`) → false và VIP vẫn đúng (active, expiresAt/willRenew theo token mới); install KHÁC (token khác) → true; restore token cũ trên install mới (OQ#8, chuyển token) → false",
-      "R-07 / token pending, không hợp lệ (purchase_invalid) hoặc hết hạn KHÔNG ghi sự kiện verify và KHÔNG tiêu lượt đầu: sau đó verify thành công đầu tiên của install vẫn trả firstPurchase=true",
-      "R-07 / đồng thời: hai token KHÁC NHAU cùng install verify đồng thời → đúng 1 request nhận firstPurchase=true (khoá advisory theo install tuần tự hoá)",
-      "R-07 / race có sẵn ở upsert_install: hai verify đầu tiên đồng thời của install MỚI trước đây có thể 503 (tranh chấp insert); nay chữa nhờ khoá install lấy trước upsert_install",
-      "Không migration; shape response /v1/billing/verify KHÔNG đổi (chỉ ngữ nghĩa firstPurchase; docs/API_SPEC.md §4B cập nhật mô tả)"
+      "R-09 / R-61: khi app đang mở tiền cảnh, FCM notification payload nhận qua `onMessage` được hiển thị trên thanh thông báo Android bằng `expo-notifications` (`shouldShowBanner: true, shouldShowList: true, shouldPlaySound: true, shouldSetBadge: false`)",
+      "Silent data-only message (không có `title` và `body`) bị bỏ qua, không hiện thông báo trống",
+      "Expo Go / Jest / thiết bị thiếu Firebase `[DEFAULT]` hoặc TurboModule: no-op an toàn, không crash"
     ],
     "dependents": [
-      "Client L9-A1: nối trackPurchase -> Aj_Purchase (R-46) chỉ bắn khi firstPurchase=true — nay nghĩa là lần mua đầu của INSTALL (resubscribe/đổi gói/restore không bắn lại)",
-      "R-07 verify: purchase hợp lệ → VIP active; không hợp lệ → purchase_invalid; pending → không acknowledge; gửi lặp cùng token không tạo bản ghi billing_events trùng (idempotency); chuyển token OQ#8 (install cũ mất VIP ở /v1/me kế tiếp) — logic KHÔNG đổi, retest vì verify.rs đổi",
-      "R-07 / CR-010 rate limit + backoff + single-flight + deadline /v1/me: KHÔNG đổi (POST verify 10/phút/install, GET /v1/me 60/phút/install, trần IP, 429 rate_limited)",
-      "R-06 GET /v1/me: contract và hành vi re-query Play không đổi",
-      "billingRef (F1): giữ nguyên, tính lại mỗi lần verify",
-      "Deploy nhiều instance: khoá advisory nằm ở Postgres nên tuần tự hoá đúng giữa các instance (khác với backoff/single-flight in-memory của CR-010)"
+      "Background/killed push: FCM vẫn do `ReactNativeFirebaseMessagingService` xử lý ở tầng native, không gọi `onMessage` nên không bị trùng thông báo",
+      "Decision 63: foreground listener không gọi `requestPermissionsAsync` và không đổi `notificationsEnabled` hay `notificationPromptAsked`"
     ],
     "regression": [
-      "cargo fmt --all --check, cargo clippy -p weather-api --all-targets -- -D warnings, cargo test -p weather-api --no-fail-fast: 132 PASS local với Postgres 18 thật (3 test mới so với 129 của CR-010), 0 dòng SKIPPED",
-      "Test DB-backed của billing/tests.rs chỉ thực sự chạy khi có TEST_DATABASE_URL (in `SKIPPED: TEST_DATABASE_URL not set` khi bỏ qua) — chạy lại trên CI dev có Postgres; nhớ ghi chú DB test public schema từ scope v4 (cần reset trước khi dùng sqlx migrate)",
-      "Luồng mua → verify → acknowledge → VIP active → /v1/me; restore sau cài lại (chuyển token sang install mới, OQ#8); gửi lặp cùng token không tạo billing_events trùng",
-      "Verify purchase_invalid / pending / hết hạn: không ghi billing_events, không acknowledge, không đổi VIP",
-      "GET /v1/me re-query (hết hạn chưa xác nhận / quá PLAY_REQUERY_TTL_SECS), backoff 300 s, deadline 3 s, 429 rate_limited billing/me: test CR-010 không đổi hành vi",
-      "GET /v1/weather, /v1/geo/*, /healthz: không đụng (rate limit weather R-04 giữ nguyên)",
-      "Không có secret/token trong log và không có secret trong tracked files"
+      "pnpm --dir apps/mobile typecheck, lint, test: 61 suites / 1208 tests PASS (0 failed)",
+      "push.test.ts, usePushSync.test.ts, startupSequence.test.ts, navigation/shell.test.tsx PASS"
     ]
   },
   "acceptance": [
-    "R-07: token đầu của một install → firstPurchase=true; replay cùng token → false (không tạo billing_events trùng)",
-    "R-07: token thứ hai cùng install (resubscribe/đổi gói, có và không có linkedPurchaseToken) → firstPurchase=false, VIP vẫn active đúng theo token mới",
-    "R-07: install khác verify token khác → true; restore token cũ trên install mới (OQ#8) → false",
-    "R-07: token pending / purchase_invalid / hết hạn không ghi sự kiện và không tiêu lượt đầu — verify thành công đầu tiên sau đó vẫn true",
-    "R-07: hai token khác nhau cùng install verify đồng thời → đúng 1 true (khoá advisory theo install); hai verify đầu tiên đồng thời của install mới không còn 503 do race upsert_install",
-    "R-46: client chỉ bắn Aj_Purchase khi firstPurchase=true (= lần mua đầu của install)",
-    "Contract: shape response /v1/billing/verify không đổi; không migration; CR-010 rate limit/backoff/deadline và /v1/me không đổi",
-    "cargo fmt --check + cargo clippy -p weather-api --all-targets -D warnings sạch; cargo test -p weather-api: 132 PASS local với Postgres 18 thật, 0 SKIPPED (3 test mới)",
-    "[CHỜ CI DEV xác nhận, chưa chạy] CI job `api` (có service Postgres, TEST_DATABASE_URL) PASS toàn bộ gồm 3 test DB-backed mới; không có test bị SKIPPED"
+    "Unit test chứng minh `onMessage` tiền cảnh cấu hình `setNotificationHandler` và gọi `scheduleNotificationAsync({ trigger: null })` đúng title/body/data",
+    "Unit test chứng minh message rỗng bị bỏ qua, cleanup huỷ listener và reset handler, không hỏi quyền OS hay bật `notificationsEnabled`",
+    "[Manual trên SM-A515F, chờ kiểm] App đang mở nhận push thấy thông báo trên thanh thông báo; app ở nền nhận đúng 1 thông báo không trùng"
   ],
   "knownLimitations": [
-    "firstPurchase theo install (decision #60): cài lại app (install id MỚI) rồi mua token MỚI → firstPurchase=true (không có tài khoản để nhận diện người dùng); tương tự restore token cũ trên install mới → false nhưng mua token mới trên install mới → true. Hai ca biên này đúng theo chữ decision #60, không phải lỗi.",
-    "me.rs:71 `upsert_install` không lấy khoá install: GET /v1/me đầu tiên đồng thời với verify đầu tiên của một install mới vẫn có thể 503 do tranh chấp insert (khoá install mới chỉ nằm ở /v1/billing/verify) — đề xuất task riêng.",
-    "billing_events chưa có index theo install_id: truy vấn kiểm tra sự kiện verify trước đó của install là quét theo cột chưa index (ổn ở quy mô hiện tại; cân nhắc index khi bảng lớn).",
-    "Trần IP của POST /v1/billing/verify mặc định 300/phút (RATE_LIMIT_IP_PER_MIN) ≈ 432k lời gọi rác/ngày/IP có thể tới Play qua nhiều install id (từ scope v7) — đề xuất CR riêng để hạ/tách trần IP cho verify.",
-    "Backoff và single-flight của PlayClient nằm trong bộ nhớ process (từ v7): nhiều instance không chia sẻ trạng thái; margin 1 s ở needs_requery; token ngoài map backoff (trần 4096) có thể bị re-query mỗi request (v7).",
-    "Repro Verification live OWM của CR-009 (GET /v1/weather?lat=21.0286&lon=105.7836 không còn -0.5) vẫn CHƯA chạy — cần OWM_API_KEY thật; máy dev/staging bắt buộc có OWM_API_KEY (One Call 3.0 — OQ#3). PowerShell chưa chạy trực tiếp scripts/dev.mjs; MINOR-A/MINOR-B còn mở của CR-009 task-02 (comment scripts/dev.mjs:65-66, docs/DEMO.md:67) (v7).",
-    "Kế thừa scope v5 (layer-7 lane B, còn mở): Crashlytics test crash hoãn do chưa có google-services.json (decision #53); chưa chạy dev build native (expo run:android) cho MAX/Adjust/RNFB/iap/nitro trên RN 0.88; wiring native MAX adapters/Adjust/iap chuyển L8/L9 (decision #54); pnpm \"Ignored build scripts\" chưa approve-builds; EXPO_PUBLIC_ADJUST_ENVIRONMENT trống → undefined.",
-    "Kế thừa scope v4 (layer-7 lane A): DB test public schema có bảng 0001+0002 áp bằng raw SQL, không có _sqlx_migrations → sqlx migrate run lỗi 'relation already exists', cần reset DB test. VIP store chưa nối UI/ads/paywall (L8/L9).",
-    "Kế thừa scope v3 (chưa đổi): CR-007 CHƯA kiểm trên máy (user hoãn device verify 2026-12-01) — 360/411 dp × vi/ru/id × 12h/24h top nhiệt độ 6 cột bằng nhau; CR-004 font scale hệ thống > 1.0 chưa kiểm; CR-005 S11 NoLocationView chưa chụp Tối/Sáng trên máy; CR-006 chỉ tài liệu, không có test tự động."
+    "Kiểm chứng trên thiết bị thật Samsung SM-A515F (foreground banner + background single notification) chưa chạy trong session tự động"
   ],
   "risk": "medium"
 }
