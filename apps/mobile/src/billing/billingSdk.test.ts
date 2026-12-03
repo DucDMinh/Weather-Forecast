@@ -7,6 +7,7 @@ import {
   fetchSubscriptions,
   finishPurchase,
   getHeldPurchases,
+  PURCHASE_SHEET_TIMEOUT_MS,
   requestSubscription,
   type PlayPurchase,
 } from './billingSdk';
@@ -206,5 +207,45 @@ describe('requestSubscription (event-based Play sheet)', () => {
 
     await expect(requestSubscription(REQUEST)).rejects.toThrow('not prepared');
     expect(mockRemovePurchaseListener).toHaveBeenCalled();
+  });
+
+  it('ignores a purchase event for another product and keeps waiting for the requested one', async () => {
+    const pending = requestSubscription(REQUEST);
+    await flushAsyncWork();
+    purchaseListener?.({ ...HELD, store: 'google', productId: 'weekly' });
+    expect(mockRemovePurchaseListener).not.toHaveBeenCalled();
+
+    purchaseListener?.({ ...HELD, store: 'google' });
+    await expect(pending).resolves.toEqual(expect.objectContaining({ productId: 'yearly' }));
+  });
+
+  // m1/m3: the 5 min sheet timeout lives here, so a timed-out sheet frees both listeners and its timer.
+  describe('sheet timeout', () => {
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    it('a Play sheet that never answers is abandoned after 5 min and removes both listeners', async () => {
+      jest.useFakeTimers();
+      const pending = requestSubscription(REQUEST);
+      const assertion = expect(pending).rejects.toThrow('Play purchase sheet timed out');
+
+      await jest.advanceTimersByTimeAsync(PURCHASE_SHEET_TIMEOUT_MS);
+
+      await assertion;
+      expect(mockRemovePurchaseListener).toHaveBeenCalled();
+      expect(mockRemoveErrorListener).toHaveBeenCalled();
+    });
+
+    it('a sheet answered before the timeout does not reject later', async () => {
+      jest.useFakeTimers();
+      const pending = requestSubscription(REQUEST);
+      await jest.advanceTimersByTimeAsync(0);
+      purchaseListener?.({ ...HELD, store: 'google' });
+      await expect(pending).resolves.toEqual(expect.objectContaining({ productId: 'yearly' }));
+
+      await jest.advanceTimersByTimeAsync(PURCHASE_SHEET_TIMEOUT_MS);
+      expect(mockRemovePurchaseListener).toHaveBeenCalledTimes(1);
+    });
   });
 });

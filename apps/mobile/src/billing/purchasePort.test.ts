@@ -7,6 +7,8 @@ import {
   GATE_TIMEOUT_MS,
   LAST_RECONCILE_KEY,
   RECONCILE_BACKOFF_KEY,
+  loadPlaySubscriptions,
+  resetPlaySubscriptionCacheForTests,
   createPurchasePort,
   createReconcilePort,
 } from './purchasePort';
@@ -63,6 +65,7 @@ const ACTIVE_VERIFY = {
 beforeEach(async () => {
   jest.resetAllMocks();
   await AsyncStorage.clear();
+  resetPlaySubscriptionCacheForTests();
 });
 
 afterEach(() => {
@@ -86,7 +89,8 @@ describe('gate timeouts (reviewer m3)', () => {
     sdk.fetchSubscriptions.mockResolvedValue([YEARLY_PRODUCT as never]);
     sdk.getHeldPurchases.mockResolvedValue([]);
     const port = createPurchasePort();
-    await port.getHeldPurchases(); // loads the price cache, so the purchase is not awaiting-price
+    // Explicit load: the price cache is module state and an earlier test may have filled it partially.
+    await loadPlaySubscriptions();
     // Typed as the store's purchase so the generic port matches; only productId and token are used here.
     const purchase = { productId: 'yearly', purchaseToken: 'token-1' } as billingSdk.PlayPurchase;
     sdk.finishPurchase.mockReturnValueOnce(new Promise(() => undefined)).mockResolvedValueOnce(undefined);
@@ -98,6 +102,33 @@ describe('gate timeouts (reviewer m3)', () => {
 
     await expect(verifyAndFinishPurchase(purchase, port)).resolves.toEqual({ status: 'verified' });
     expect(apiRequestMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('a Play price query that never settles fails with a timeout', async () => {
+    jest.useFakeTimers();
+    sdk.fetchSubscriptions.mockReturnValue(new Promise(() => undefined));
+
+    const assertion = expect(loadPlaySubscriptions()).rejects.toThrow('timed out');
+    await jest.advanceTimersByTimeAsync(GATE_TIMEOUT_MS);
+    await assertion;
+  });
+
+  it('a VIP refresh that never settles is released by the gate timeout', async () => {
+    jest.useFakeTimers();
+    mockRefresh.mockReturnValue(new Promise(() => undefined));
+
+    const assertion = expect(createReconcilePort().refreshVip()).rejects.toThrow('timed out');
+    await jest.advanceTimersByTimeAsync(GATE_TIMEOUT_MS);
+    await assertion;
+  });
+
+  it('a VIP apply that never settles is released by the gate timeout (m5)', async () => {
+    jest.useFakeTimers();
+    mockSetVipFromVerify.mockReturnValue(new Promise(() => undefined));
+
+    const assertion = expect(createPurchasePort().applyVerifiedVip(ACTIVE_VERIFY.vip)).rejects.toThrow('timed out');
+    await jest.advanceTimersByTimeAsync(GATE_TIMEOUT_MS);
+    await assertion;
   });
 });
 

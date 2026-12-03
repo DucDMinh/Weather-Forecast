@@ -9,6 +9,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { BannerHost } from '@/ads/BannerHost';
 import { useInterstitialTriggers } from '@/ads/useInterstitialTriggers';
 import { useAppLanguage, useGpsRefreshOnForeground, usePersistedStoresHydrated } from '@/navigation/appLifecycle';
+import { usePaywallTriggers } from '@/premium/usePaywallTriggers';
 import { useSettingsStore } from '@/settings/store';
 import { useStartupSequence } from '@/startup/startupSequence';
 import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
@@ -30,6 +31,7 @@ function AppShell() {
   useAppLanguage();
   useGpsRefreshOnForeground();
   useStartupSequence();
+  usePaywallTriggers();
   useInterstitialTriggers();
   const theme = useTheme();
   return (
