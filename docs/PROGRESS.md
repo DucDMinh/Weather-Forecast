@@ -3,8 +3,8 @@
 > **File tự sinh — đừng sửa tay.** Nguồn: `.context/progress.json` (sự thật về trạng thái) + `tasks/weather-app/` + `docs/diagrams/layer-plan.md`.
 > Sinh lại: `node scripts/gen-progress.mjs`. Quy ước cập nhật tiến độ: xem `README.md` § Tiến độ.
 
-- **Task xong:** 68/80
-- **Layer đang mở:** 10 / 14 (layer 0–14)
+- **Task xong:** 71/80
+- **Layer đang mở:** 11 / 14 (layer 0–14)
 - Mỗi layer kết thúc bằng checkpoint duyệt; layer N+1 chỉ bắt đầu khi layer N xong + được duyệt.
 
 ## Tổng quan layer
@@ -21,8 +21,8 @@
 | 7 |  | ✅ xong |
 | 8 |  | ✅ xong |
 | 9 |  | ✅ xong |
-| 10 |  | ✅ xong ← đang mở |
-| 11 |  | ⏳ chưa làm |
+| 10 |  | ✅ xong |
+| 11 |  | ✅ xong ← đang mở |
 | 12 |  | ⏳ chưa làm |
 | 13 |  | ⏳ chưa làm |
 | 14 |  | ⏳ chưa làm |
@@ -150,13 +150,13 @@
 | [layer-10/task-01](../tasks/weather-app/layer-10-task-01.md) | Cài đặt KHÁC + "Gói của bạn" (S12) + mục drawer Gỡ quảng cáo | ✅ | PASS (round 1) | 2026-12-03 |
 | [layer-10/task-02](../tasks/weather-app/layer-10-task-02.md) | Startup sequence step 1 + nối ads vào root/navigation + kiểm thiết bị thật | ✅ | PASS (round 2) | 2026-12-03 |
 
-## Layer 11 — ⏳ chưa làm
+## Layer 11 — ✅ xong
 
 | Task | Nội dung | Trạng thái | Review | Ngày |
 |---|---|---|---|---|
-| [layer-11/task-01](../tasks/weather-app/layer-11-task-01.md) | Startup step 2–3 + paywall auto triggers + VIP tắt ads + test license tester | ⏳ |  |  |
-| [layer-11/task-02](../tasks/weather-app/layer-11-task-02.md) | App push client: quyền thông báo + FCM token + API push | ⏳ |  |  |
-| [layer-11/task-03](../tasks/weather-app/layer-11-task-03.md) | FCM HTTP v1 sender (service account) | ⏳ |  |  |
+| [layer-11/task-01](../tasks/weather-app/layer-11-task-01.md) | Startup step 2–3 + paywall auto triggers + VIP tắt ads + test license tester | ✅ | PASS (round 1) | 2026-12-03 |
+| [layer-11/task-02](../tasks/weather-app/layer-11-task-02.md) | App push client: quyền thông báo + FCM token + API push | ✅ | PASS (round 1) | 2026-12-03 |
+| [layer-11/task-03](../tasks/weather-app/layer-11-task-03.md) | FCM HTTP v1 sender (service account) | ✅ | PASS (round 1) | 2026-12-03 |
 
 ## Layer 12 — ⏳ chưa làm
 
