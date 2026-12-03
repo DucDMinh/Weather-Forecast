@@ -570,13 +570,43 @@ Hai lần verify đồng thời của cùng lượt cài được tuần tự ho
 
 Cấu hình backend qua `GOOGLE_PLAY_PACKAGE` và `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON`. Giữ token và thông tin service account ngoài log.
 
+## 4C. `PUT /v1/push`, `DELETE /v1/push` **[spec R-08, R-11]**
+
+Đăng ký/cập nhật và huỷ nhận thông báo của một install. Đã triển khai ở layer-12-task-01 (as-built).
+
+- Header bắt buộc: `X-Install-Id` (UUID). Thiếu/sai định dạng → 400 `invalid_params`.
+- Body PUT (JSON camelCase, **tất cả field bắt buộc**):
+
+| Field | Kiểu | Quy tắc |
+|---|---|---|
+| `fcmToken` | string | 1–4096 ký tự, không có khoảng trắng đầu/cuối. Không bao giờ ghi vào log hoặc message lỗi |
+| `lat` | number | `-90`–`90`; lưu **làm tròn 2 số lẻ** (cùng key cache R-03) |
+| `lon` | number | `-180`–`180`; lưu làm tròn 2 số lẻ |
+| `tz` | string | Tên IANA, chỉ chữ/số và `_ - + /`, tối đa 64 ký tự. Chỉ kiểm định dạng, chưa kiểm tra tên có tồn tại |
+| `lang` | string | Một trong 9 mã app: `en vi id hi zh ru ja pt es` |
+| `kinds` | string[] | Từ vựng: `summary` (tóm tắt hàng ngày), `rain` (cảnh báo mưa), `severe` (cảnh báo nguy hiểm, khớp `NOTIFICATION_KINDS` của app). Giá trị khác → 400. Trùng được loại bỏ, giữ thứ tự xuất hiện. Mảng rỗng hợp lệ (tắt hết) |
+| `summaryTime` | string | `HH:mm`, 24 giờ, `00:00`–`23:59` (ví dụ `07:30`) |
+
+- JSON sai, thiếu field hoặc sai kiểu → 400 `invalid_params`.
+- Thứ tự kiểm tra: header (400) → body/validate (400) → cấu hình DB (503).
+- Thành công: **200** `{"ok": true}` cho cả PUT lẫn DELETE. Không dùng 204: `apiRequest` của app coi 2xx có body rỗng là lỗi.
+- Không có DB (`DATABASE_URL` / `BILLING_REF_SECRET` thiếu) hoặc lỗi DB → 503 `upstream_unavailable`.
+
+**PUT (upsert):** mỗi install có tối đa 1 dòng `push_subscriptions`. PUT lặp cập nhật dòng cũ, không tạo dòng mới. Install chưa có trong `installs` được tạo trong cùng transaction (cùng `billingRef` như `/v1/me`).
+
+**Token thuộc install khác:** FCM token là duy nhất toàn bảng (unique index). Khi PUT từ install B với token đang gắn với install A, cùng transaction sẽ xoá dòng của A rồi gắn token cho B (token mới thuộc install mới). Giới hạn đã chấp nhận: hai PUT đồng thời cùng một token từ hai install có thể khiến một request nhận 503 `upstream_unavailable`; client thử lại.
+
+**DELETE:** xoá dòng của chính install gọi, không ảnh hưởng install khác. Không có dòng vẫn trả 200 (idempotent). Sau DELETE, install không còn dòng nào để cron chọn gửi (L13).
+
+**Chưa có:** rate limit riêng cho `/v1/push` (không nằm trong task này, chưa có quyết định); cron gửi và dedupe (`last_rain_alert_at`, `last_summary_date`, `sent_alert_ids`) thuộc layer 13.
+
+Nguồn: `crates/api/src/notify/push_routes.rs`, `crates/api/migrations/0003_push.sql`. Test: `crates/api/tests/push_api.rs` (validation và no-DB chạy luôn; case DB cần `TEST_DATABASE_URL`).
+
+---
+
 ## 5. Endpoint chưa triển khai (Phase 4/5)
 
-Chỉ ghi điều spec đã nói; task tương ứng sẽ bổ sung schema đầy đủ vào file này.
-
-| Endpoint | Spec | Task bổ sung |
-|---|---|---|
-| `PUT /v1/push`, `DELETE /v1/push` | Đăng ký/huỷ: FCM token, toạ độ làm tròn, timezone, lang, loại bật, giờ tóm tắt (R-08) | layer-12-task-01 |
+Hiện không còn endpoint nào chờ triển khai trong bảng này: `PUT/DELETE /v1/push` đã chuyển sang §4C (layer-12-task-01).
 
 ---
 
