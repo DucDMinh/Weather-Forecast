@@ -3,8 +3,8 @@
 > **File tự sinh — đừng sửa tay.** Nguồn: `.context/progress.json` (sự thật về trạng thái) + `tasks/weather-app/` + `docs/diagrams/layer-plan.md`.
 > Sinh lại: `node scripts/gen-progress.mjs`. Quy ước cập nhật tiến độ: xem `README.md` § Tiến độ.
 
-- **Task xong:** 74/80
-- **Layer đang mở:** 12 / 14 (layer 0–14)
+- **Task xong:** 76/80
+- **Layer đang mở:** 13 / 14 (layer 0–14)
 - Mỗi layer kết thúc bằng checkpoint duyệt; layer N+1 chỉ bắt đầu khi layer N xong + được duyệt.
 
 ## Tổng quan layer
@@ -23,8 +23,8 @@
 | 9 |  | ✅ xong |
 | 10 |  | ✅ xong |
 | 11 |  | ✅ xong |
-| 12 |  | ✅ xong ← đang mở |
-| 13 |  | ⏳ chưa làm |
+| 12 |  | ✅ xong |
+| 13 |  | ✅ xong ← đang mở |
 | 14 |  | ⏳ chưa làm |
 
 ## Layer 0 — ✅ xong
@@ -166,12 +166,12 @@
 | [layer-12/task-02](../tasks/weather-app/layer-12-task-02.md) | Logic chọn thiết bị gửi (thuần): tóm tắt theo timezone, chống trùng mưa/alert | ✅ | PASS (round 2) | 2026-12-03 |
 | [layer-12/task-03](../tasks/weather-app/layer-12-task-03.md) | Cài đặt: nhóm Thông báo (S6) + field settings thông báo | ✅ | PASS (round 1) | 2026-12-03 |
 
-## Layer 13 — ⏳ chưa làm
+## Layer 13 — ✅ xong
 
 | Task | Nội dung | Trạng thái | Review | Ngày |
 |---|---|---|---|---|
-| [layer-13/task-01](../tasks/weather-app/layer-13-task-01.md) | Cron backend: 15' cảnh báo mưa + alerts, theo phút cho tóm tắt (dùng chung cache weather) | ⏳ |  |  |
-| [layer-13/task-02](../tasks/weather-app/layer-13-task-02.md) | App: startup step 4 + đồng bộ đăng ký push khi đổi vị trí/ngôn ngữ/cài đặt | ⏳ |  |  |
+| [layer-13/task-01](../tasks/weather-app/layer-13-task-01.md) | Cron backend: 15' cảnh báo mưa + alerts, theo phút cho tóm tắt (dùng chung cache weather) | ✅ | STRICT PASS (round 2) | 2026-12-03 |
+| [layer-13/task-02](../tasks/weather-app/layer-13-task-02.md) | App: startup step 4 + đồng bộ đăng ký push khi đổi vị trí/ngôn ngữ/cài đặt | ✅ | STRICT PASS (round 4) | 2026-12-03 |
 
 ## Layer 14 — ⏳ chưa làm
 
