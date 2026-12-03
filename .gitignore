@@ -33,6 +33,7 @@ google-services.json
 *.keystore
 *.jks
 play-service-account*.json
+*firebase-adminsdk*.json
 
 # Expo / React Native (apps/mobile)
 node_modules/
