@@ -9,6 +9,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 
+import { withTapGate } from '@/ui/TapGate';
 import { useTheme } from '@/theme/ThemeProvider';
 import type { Theme } from '@/theme/tokens';
 
@@ -37,8 +38,7 @@ type PillButtonProps = {
   // Shows a spinner in place of the label while keeping the button width.
   loading?: boolean;
   disabled?: boolean;
-  // R-43: this button must never trigger an interstitial. Only declared here; the ads gate
-  // (Phase 3) reads it when it wraps button presses.
+  // R-43: this button must never trigger an interstitial (read by withTapGate).
   noInterstitial?: boolean;
   accessibilityLabel?: string;
   style?: StyleProp<ViewStyle>;
@@ -87,6 +87,7 @@ export function PillButton({
   size = 'cta',
   loading = false,
   disabled = false,
+  noInterstitial = false,
   accessibilityLabel,
   style,
   labelStyle,
@@ -102,7 +103,7 @@ export function PillButton({
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ disabled: inactive, busy: loading }}
       disabled={inactive}
-      onPress={onPress}
+      onPress={withTapGate(onPress, noInterstitial)}
       hitSlop={look.hitSlop}
       testID={testID}
       style={({ pressed }) => [

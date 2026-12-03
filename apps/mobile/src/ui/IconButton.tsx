@@ -1,6 +1,7 @@
 import type { LucideIcon } from 'lucide-react-native';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { withTapGate } from '@/ui/TapGate';
 import { useTheme } from '@/theme/ThemeProvider';
 
 // design-spec §4.12 (ĐX): pressed feedback = bg.raised underlay at 60%. Applied to an underlay View,
@@ -19,8 +20,7 @@ type IconButtonProps = {
   // Destructive actions (S4a delete) use status.danger; ignored when onWeather is set.
   tone?: 'default' | 'danger';
   disabled?: boolean;
-  // R-43: this button must never trigger an interstitial. Only declared here; the ads gate
-  // (Phase 3) reads it when it wraps button presses.
+  // R-43: this button must never trigger an interstitial (read by withTapGate).
   noInterstitial?: boolean;
   testID?: string;
 };
@@ -33,6 +33,7 @@ export function IconButton({
   onWeather = false,
   tone = 'default',
   disabled = false,
+  noInterstitial = false,
   testID,
 }: IconButtonProps) {
   const theme = useTheme();
@@ -50,7 +51,7 @@ export function IconButton({
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled }}
       disabled={disabled}
-      onPress={onPress}
+      onPress={withTapGate(onPress, noInterstitial)}
       testID={testID}
       style={[styles.base, shape, disabled && { opacity: theme.colors.action.disabledOpacity }]}
     >

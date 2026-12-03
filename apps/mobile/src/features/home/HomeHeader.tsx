@@ -45,7 +45,7 @@ export function HomeHeader(props: HomeHeaderProps) {
 
   return (
     <View style={styles.row}>
-      <IconButton icon={Menu} accessibilityLabel={t('home:openMenu')} onPress={props.onOpenMenu} onWeather />
+      <IconButton icon={Menu} accessibilityLabel={t('home:openMenu')} onPress={props.onOpenMenu} onWeather noInterstitial />
       <View
         accessible
         accessibilityLabel={dateLineA11y === undefined ? nameLabel : `${nameLabel}, ${dateLineA11y}`}

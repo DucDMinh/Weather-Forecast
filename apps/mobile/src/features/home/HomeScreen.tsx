@@ -124,7 +124,7 @@ function NoLocationView({ topInset, onOpenMenu, onAddLocation }: NoLocationViewP
         contentContainerStyle={{ paddingBottom: 24 }}
       >
         <View style={styles.bareHeader}>
-          <IconButton icon={Menu} accessibilityLabel={t('home:openMenu')} onPress={onOpenMenu} />
+          <IconButton icon={Menu} accessibilityLabel={t('home:openMenu')} onPress={onOpenMenu} noInterstitial />
           <IconButton icon={Plus} iconSize={theme.icon.action} accessibilityLabel={t('home:addLocation')} onPress={onAddLocation} />
         </View>
         <StateView icon={MapPin} iconTone="violet" title={t('home:noLocation.title')} description={t('home:noLocation.body')}>
