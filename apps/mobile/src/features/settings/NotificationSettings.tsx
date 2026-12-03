@@ -2,6 +2,7 @@
 // severe-weather alerts, and a warning row when the OS has denied notification permission.
 // Turning the master switch on is the explicit user action that may open the OS dialog (Decision 63);
 // sending the choices to the backend is done by usePushSync, which never opens the dialog.
+import DateTimePicker, { type DateTimePickerEvent } from '@react-native-community/datetimepicker';
 import type { TFunction } from 'i18next';
 import { isRunningInExpoGo } from 'expo';
 import { useCallback, useEffect, useState } from 'react';
@@ -14,14 +15,14 @@ import { requestPushPermission } from '@/push/push';
 import { requestPushSync } from '@/push/usePushSync';
 import type { NotificationKind, TimeFormat } from '@/settings/schema';
 import { useSettingsStore } from '@/settings/store';
-import { OptionSheet, type SheetOption } from '@/ui/OptionSheet';
 import { PillButton } from '@/ui/PillButton';
 import { SegmentedControl, type SegmentOption } from '@/ui/SegmentedControl';
 import { SettingRow } from '@/ui/SettingRow';
+import { useSheetOpenSignal } from '@/ui/useSheetOpenSignal';
 import { formatTime } from '@/weather/format';
 
-// Summary times are offered on a 30-minute grid; the stored value can still be any HH:mm.
-const SUMMARY_TIME_STEP_MINUTES = 30;
+const FALLBACK_SUMMARY_HOUR = 7;
+const FALLBACK_SUMMARY_MINUTE = 0;
 
 export function NotificationSettings() {
   const { t } = useTranslation('notifications', { i18n });
@@ -209,14 +210,43 @@ function KindRow({
   );
 }
 
-// Shows the saved time even when disabled (OQ-D7); the button itself only opens the sheet when enabled.
+// Shows the saved time even when disabled (OQ-D7); tapping opens the Android time picker (design-spec S6a).
 function SummaryTimeButton({ enabled }: { enabled: boolean }) {
   const { t } = useTranslation('notifications', { i18n });
   const timeFormat = useSettingsStore((state) => state.units.timeFormat);
   const summaryTime = useSettingsStore((state) => state.summaryTime);
   const setSummaryTime = useSettingsStore((state) => state.setSummaryTime);
-  const [sheetVisible, setSheetVisible] = useState(false);
+  const [pickerVisible, setPickerVisible] = useState(false);
+  // Keep pickerValue stable while the dialog is open so Android DateTimePicker does not re-open on re-renders.
+  const [pickerValue, setPickerValue] = useState(() => hhmmToDate(summaryTime));
   const title = t('summaryTime');
+
+  useSheetOpenSignal(enabled && pickerVisible);
+
+  // Close cleanly if the row becomes disabled while open, without calling setState inside an effect.
+  if (!enabled && pickerVisible) {
+    setPickerVisible(false);
+  }
+
+  const openPicker = useCallback(() => {
+    setPickerValue(hhmmToDate(summaryTime));
+    setPickerVisible(true);
+  }, [summaryTime]);
+
+  const handlePickerChange = useCallback(
+    (event: DateTimePickerEvent, selectedDate?: Date) => {
+      setPickerVisible(false);
+      if (event.type === 'set' && selectedDate) {
+        setSummaryTime(dateToHhmm(selectedDate));
+      }
+    },
+    [setSummaryTime],
+  );
+
+  const handlePickerError = useCallback((error: Error) => {
+    console.warn('[settings] summary time picker failed', error);
+    setPickerVisible(false);
+  }, []);
 
   return (
     <>
@@ -225,45 +255,56 @@ function SummaryTimeButton({ enabled }: { enabled: boolean }) {
         variant="tonal"
         size="card"
         disabled={!enabled}
-        onPress={() => setSheetVisible(true)}
+        onPress={openPicker}
         accessibilityLabel={title}
         testID="settings-summary-time"
       />
-      <OptionSheet
-        visible={sheetVisible}
-        title={title}
-        options={summaryTimeOptions(timeFormat, t)}
-        selectedValue={summaryTime}
-        onSelect={setSummaryTime}
-        onClose={() => setSheetVisible(false)}
-        testID="settings-summary-time-sheet"
-      />
+      {pickerVisible ? (
+        <DateTimePicker
+          mode="time"
+          value={pickerValue}
+          is24Hour={timeFormat === '24h'}
+          onChange={handlePickerChange}
+          onError={handlePickerError}
+          testID="settings-summary-time-picker"
+        />
+      ) : null}
     </>
   );
-}
-
-// Labels follow the app's 12h/24h setting; values stay `HH:mm` for the backend.
-export function summaryTimeOptions(timeFormat: TimeFormat, t: TFunction): SheetOption<string>[] {
-  const slotCount = (24 * 60) / SUMMARY_TIME_STEP_MINUTES;
-  return Array.from({ length: slotCount }, (_, index) => {
-    const value = minutesToHhmm(index * SUMMARY_TIME_STEP_MINUTES);
-    return { value, label: formatClock(value, timeFormat, t) };
-  });
 }
 
 export function formatClock(hhmm: string, timeFormat: TimeFormat, t: TFunction): string {
   return formatTime(hhmmToSeconds(hhmm), 0, timeFormat, t);
 }
 
-function minutesToHhmm(totalMinutes: number): string {
-  const hours = Math.floor(totalMinutes / 60);
-  const minutes = totalMinutes % 60;
-  return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
+function parseHhmm(hhmm: string): [number, number] {
+  const [rawHours, rawMinutes] = hhmm.split(':').map(Number);
+  const valid =
+    Number.isInteger(rawHours) &&
+    Number.isInteger(rawMinutes) &&
+    rawHours >= 0 &&
+    rawHours < 24 &&
+    rawMinutes >= 0 &&
+    rawMinutes < 60;
+  return valid ? [rawHours, rawMinutes] : [FALLBACK_SUMMARY_HOUR, FALLBACK_SUMMARY_MINUTE];
+}
+
+function hhmmToDate(hhmm: string): Date {
+  const [hours, minutes] = parseHhmm(hhmm);
+  const date = new Date();
+  date.setHours(hours, minutes, 0, 0);
+  return date;
+}
+
+function dateToHhmm(date: Date): string {
+  const hours = String(date.getHours()).padStart(2, '0');
+  const minutes = String(date.getMinutes()).padStart(2, '0');
+  return `${hours}:${minutes}`;
 }
 
 // formatTime takes seconds since midnight when the offset is 0.
 function hhmmToSeconds(hhmm: string): number {
-  const [hours, minutes] = hhmm.split(':').map(Number);
+  const [hours, minutes] = parseHhmm(hhmm);
   return (hours * 60 + minutes) * 60;
 }
 

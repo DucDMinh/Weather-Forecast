@@ -1,11 +1,11 @@
-import { useEffect, useEffectEvent, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import i18n from '@/i18n';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, typography } from '@/theme/tokens';
-import { useUiStore } from '@/ui/uiStore';
+import { useSheetOpenSignal } from '@/ui/useSheetOpenSignal';
 
 // Bottom sheet with a radio list (design-spec §4.23, S6a). Controlled: the parent owns `visible`.
 export type SheetOption<T extends string> = { value: T; label: string };
@@ -37,7 +37,7 @@ export function OptionSheet<T extends string>({
 }: OptionSheetProps<T>) {
   const theme = useTheme();
   const { t } = useTranslation('common', { i18n });
-  useOpenChangeSignal(visible, onOpenChange);
+  useSheetOpenSignal(visible, onOpenChange);
 
   const pick = usePickOnce(visible, (value: T) => {
     if (value !== selectedValue) onSelect(value);
@@ -73,22 +73,6 @@ export function OptionSheet<T extends string>({
       </View>
     </Modal>
   );
-}
-
-// Cleanup also reports `false` when the sheet unmounts while open, so a stale sheetOpen
-// flag can never block the paywall forever. useEffectEvent keeps an inline parent callback
-// from re-firing the effect on every render. Every sheet writes the UI store flag (G6), so the
-// interstitial guard sees any open sheet without each parent wiring it up.
-function useOpenChangeSignal(visible: boolean, onOpenChange?: (open: boolean) => void) {
-  const emitOpenChange = useEffectEvent((open: boolean) => {
-    useUiStore.getState().setSheetOpen(open);
-    onOpenChange?.(open);
-  });
-  useEffect(() => {
-    if (!visible) return;
-    emitOpenChange(true);
-    return () => emitOpenChange(false);
-  }, [visible]);
 }
 
 // The modal stays mounted during its close fade, so a fast second tap could pick again;

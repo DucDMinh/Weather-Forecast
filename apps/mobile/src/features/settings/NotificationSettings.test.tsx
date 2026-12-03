@@ -1,3 +1,4 @@
+import type { DateTimePickerEvent } from '@react-native-community/datetimepicker';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { AppState, Linking, type AppStateStatus } from 'react-native';
@@ -10,6 +11,23 @@ import { useUiStore } from '@/ui/uiStore';
 
 import { NotificationSettings } from './NotificationSettings';
 
+// Captures the latest props passed to the Android time picker so tests can drive set/dismiss events.
+type MockPickerProps = {
+  mode?: string;
+  value: Date;
+  is24Hour?: boolean;
+  onChange?: (event: DateTimePickerEvent, date?: Date) => void;
+  onError?: (error: Error) => void;
+  testID?: string;
+};
+let lastPickerProps: MockPickerProps | null = null;
+jest.mock('@react-native-community/datetimepicker', () => ({
+  __esModule: true,
+  default: (props: MockPickerProps) => {
+    lastPickerProps = props;
+    return null;
+  },
+}));
 // Holds the permission answer per test; the lazy require in the component reads it through this mock.
 const mockGetPermissions = jest.fn();
 jest.mock('expo-notifications', () => ({
@@ -56,6 +74,7 @@ beforeEach(async () => {
     notificationKinds: [...DEFAULT_SETTINGS.notificationKinds],
   });
   useUiStore.setState({ sheetOpen: false });
+  lastPickerProps = null;
   mockGetPermissions.mockResolvedValue({ status: 'undetermined', granted: false });
   await i18n.changeLanguage('en');
 });
@@ -81,20 +100,52 @@ describe('NotificationSettings summary time (R-23, OQ-D7)', () => {
     expect(useSettingsStore.getState().notificationsEnabled).toBe(false);
   });
 
-  it('opens the time sheet, stores the picked HH:mm and marks the sheet open (R-44)', async () => {
-    useSettingsStore.setState({ notificationsEnabled: true });
+  it('opens the Android time picker, saves arbitrary minutes, updates the button, and tracks sheetOpen (R-44)', async () => {
+    useSettingsStore.setState({ notificationsEnabled: true, summaryTime: '07:00' });
+    await renderGroup();
+
+    await fireEvent.press(screen.getByTestId('settings-summary-time'));
+    expect(lastPickerProps).not.toBeNull();
+    expect(lastPickerProps?.mode).toBe('time');
+    expect(lastPickerProps?.is24Hour).toBe(true);
+    expect(lastPickerProps?.value.getHours()).toBe(7);
+    expect(lastPickerProps?.value.getMinutes()).toBe(0);
+    expect(useUiStore.getState().sheetOpen).toBe(true);
+
+    const picked = new Date(2026, 11, 3, 17, 12, 0, 0);
+    await act(async () => {
+      lastPickerProps?.onChange?.(
+        { type: 'set', nativeEvent: { timestamp: picked.getTime(), utcOffset: 0 } },
+        picked,
+      );
+    });
+
+    expect(useSettingsStore.getState().summaryTime).toBe('17:12');
+    expect(useUiStore.getState().sheetOpen).toBe(false);
+    expect(screen.getByText('17:12')).toBeTruthy();
+  });
+
+  it('keeps the previous summary time and clears sheetOpen when the picker is dismissed', async () => {
+    useSettingsStore.setState({ notificationsEnabled: true, summaryTime: '07:15' });
     await renderGroup();
 
     await fireEvent.press(screen.getByTestId('settings-summary-time'));
     expect(useUiStore.getState().sheetOpen).toBe(true);
 
-    await fireEvent.press(screen.getByTestId('settings-summary-time-sheet-option-18:30'));
-    expect(useSettingsStore.getState().summaryTime).toBe('18:30');
+    const cancelled = new Date(2026, 11, 3, 21, 45, 0, 0);
+    await act(async () => {
+      lastPickerProps?.onChange?.(
+        { type: 'dismissed', nativeEvent: { timestamp: cancelled.getTime(), utcOffset: 0 } },
+        cancelled,
+      );
+    });
+
+    expect(useSettingsStore.getState().summaryTime).toBe('07:15');
     expect(useUiStore.getState().sheetOpen).toBe(false);
-    expect(screen.getByText('18:30')).toBeTruthy();
+    expect(screen.getByText('07:15')).toBeTruthy();
   });
 
-  it('shows the saved time in 12-hour form when the app uses 12h', async () => {
+  it('shows the saved time and configures the picker in 12-hour form when the app uses 12h', async () => {
     useSettingsStore.setState({
       notificationsEnabled: true,
       units: { ...DEFAULT_SETTINGS.units, timeFormat: '12h' },
@@ -103,6 +154,30 @@ describe('NotificationSettings summary time (R-23, OQ-D7)', () => {
 
     expect(screen.getByText(/7:00/)).toBeTruthy();
     expect(screen.queryByText('07:00')).toBeNull();
+
+    await fireEvent.press(screen.getByTestId('settings-summary-time'));
+    expect(lastPickerProps?.is24Hour).toBe(false);
+  });
+
+  it('clears sheetOpen if the picker errors or the component unmounts while open (R-44)', async () => {
+    useSettingsStore.setState({ notificationsEnabled: true });
+    const view = await renderGroup();
+
+    await fireEvent.press(screen.getByTestId('settings-summary-time'));
+    expect(useUiStore.getState().sheetOpen).toBe(true);
+
+    const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+    await act(async () => {
+      lastPickerProps?.onError?.(new Error('no activity'));
+    });
+    expect(useUiStore.getState().sheetOpen).toBe(false);
+    expect(warnSpy).toHaveBeenCalledTimes(1);
+    warnSpy.mockRestore();
+
+    await fireEvent.press(screen.getByTestId('settings-summary-time'));
+    expect(useUiStore.getState().sheetOpen).toBe(true);
+    await view.unmount();
+    expect(useUiStore.getState().sheetOpen).toBe(false);
   });
 });
 

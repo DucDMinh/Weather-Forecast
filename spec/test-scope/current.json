@@ -1,63 +1,67 @@
 {
   "specVersion": "1.5.2",
-  "scopeVersion": 9,
-  "generatedAt": "2026-12-03T17:34:00+07:00",
+  "scopeVersion": 10,
+  "generatedAt": "2026-12-03T17:54:54+07:00",
   "trigger": "bug-fix",
-  "workItem": "bug/push-foreground-not-shown",
-  "note": "CR-012 (BUG, gap L13-k) — Khi app đang mở ở tiền cảnh, React Native Firebase Messaging chỉ phát sự kiện JS `onMessage` mà không tự đăng thông báo hệ thống; app chưa có listener nên thông báo đẩy bị bỏ âm thầm. Đã gắn `useForegroundPush` ở root layout (`apps/mobile/app/_layout.tsx`) qua `apps/mobile/src/push/foreground.ts` (dùng chung `loadNativePushSdks()` trong `nativeSdks.ts`): lắng nghe `onMessage` từ `@react-native-firebase/messaging` và hiển thị thông báo cục bộ qua `expo-notifications` (`setNotificationHandler` + `scheduleNotificationAsync` với `trigger: null`), không hỏi quyền và không tự bật `notificationsEnabled` (Decision 63). Review STRICT PASS round 1 (.context/review-reports/bug-push-foreground-not-shown-phase-1-task-01-round-1-review.md). Còn kiểm thủ công trên SM-A515F.",
+  "workItem": "bug/summary-time-picker",
+  "note": "CR-013 (BUG, gap L13-l) — Hàng giờ tóm tắt ở Cài đặt → Thông báo chỉ cho chọn 48 mốc cách nhau 30 phút (SUMMARY_TIME_STEP_MINUTES), trái design-spec S6a. Đã thay bằng dialog giờ Android chuẩn `@react-native-community/datetimepicker` (`mode=\"time\"`, `is24Hour` theo `units.timeFormat`, chọn được mọi phút) trong `apps/mobile/src/features/settings/NotificationSettings.tsx`; tách `useSheetOpenSignal` từ `OptionSheet.tsx` để dialog giờ bật/tắt `useUiStore.sheetOpen` (R-44). Chọn giờ lưu `HH:mm` và `usePushSync` gửi lại `PUT /v1/push`; huỷ/lỗi/unmount giữ giờ cũ. Review NORMAL PASS round 1 (.context/review-reports/bug-summary-time-picker-phase-1-task-01-round-1-review.md). Còn kiểm thủ công trên SM-A515F.",
   "specRefs": [
+    "R-23",
     "R-09",
-    "R-61"
+    "R-44"
   ],
   "specRefsChanged": [],
   "specSections": [
-    "§1 R-09 Notification cron (thiết bị nhận đủ 3 loại thông báo)",
-    "§6 R-61 Push client & Decision 63 (không tự xin quyền / bật thông báo)"
+    "§6 R-23 Settings (thông báo + giờ tóm tắt, mặc định 07:00)",
+    "§1 R-09 Notification cron (giờ tóm tắt gửi trong đăng ký push)",
+    "§6 R-44 Paywall triggers (never-when: sheet mở — dialog giờ tính là sheet mở)"
   ],
   "changed": {
     "files": [
-      "apps/mobile/src/push/nativeSdks.ts",
-      "apps/mobile/src/push/push.ts",
-      "apps/mobile/src/push/foreground.ts",
-      "apps/mobile/src/push/foreground.test.ts",
-      "apps/mobile/app/_layout.tsx",
-      "tasks/bug-push-foreground-not-shown/phase-1-task-01.md",
-      "spec/changes/archive/2026-12-03-push-foreground-not-shown.md",
+      "apps/mobile/src/features/settings/NotificationSettings.tsx",
+      "apps/mobile/src/features/settings/NotificationSettings.test.tsx",
+      "apps/mobile/src/ui/useSheetOpenSignal.ts",
+      "apps/mobile/src/ui/OptionSheet.tsx",
+      "tasks/bug-summary-time-picker/phase-1-task-01.md",
+      "spec/changes/archive/2026-12-03-summary-time-picker.md",
       "spec/changes/BACKLOG.md",
       "docs/changes/TECHNICAL_REQUIREMENT_GAPS.md",
       ".context/progress.json",
-      ".context/review-reports/bug-push-foreground-not-shown-phase-1-task-01-round-1-review.md",
+      ".context/review-reports/bug-summary-time-picker-phase-1-task-01-round-1-review.md",
       "spec/test-scope/current.json"
     ],
     "modules": [
-      "mobile.push.foreground (useForegroundPush, registerForegroundPushHandler, extractForegroundNotification)",
-      "mobile.push.nativeSdks (loadNativePushSdks)",
-      "mobile.push.push (dùng chung loadNativePushSdks)",
-      "mobile.app._layout (mount useForegroundPush trong AppShell)"
+      "mobile.settings.NotificationSettings (SummaryTimeButton dùng DateTimePicker)",
+      "mobile.ui.useSheetOpenSignal (tách từ OptionSheet, dùng chung tín hiệu sheetOpen)",
+      "mobile.ui.OptionSheet (gọi useSheetOpenSignal)"
     ]
   },
   "impact": {
     "direct": [
-      "R-09 / R-61: khi app đang mở tiền cảnh, FCM notification payload nhận qua `onMessage` được hiển thị trên thanh thông báo Android bằng `expo-notifications` (`shouldShowBanner: true, shouldShowList: true, shouldPlaySound: true, shouldSetBadge: false`)",
-      "Silent data-only message (không có `title` và `body`) bị bỏ qua, không hiện thông báo trống",
-      "Expo Go / Jest / thiết bị thiếu Firebase `[DEFAULT]` hoặc TurboModule: no-op an toàn, không crash"
+      "Bấm hàng giờ tóm tắt mở dialog giờ Android; chọn được mọi phút (vd 07:15, 17:12) thay vì lưới 30 phút",
+      "Giá trị lưu vẫn là `HH:mm`; nút hiển thị theo 12h/24h của app (`is24Hour` theo `timeFormat`)",
+      "Chọn giờ → `useSettingsStore.setSummaryTime` → `usePushSync` gửi lại `PUT /v1/push` với `summary_time` mới; huỷ/lỗi → giữ giờ cũ",
+      "Dialog giờ bật `useUiStore.sheetOpen` khi mở và tắt khi chọn/huỷ/lỗi/unmount (R-44)"
     ],
     "dependents": [
-      "Background/killed push: FCM vẫn do `ReactNativeFirebaseMessagingService` xử lý ở tầng native, không gọi `onMessage` nên không bị trùng thông báo",
-      "Decision 63: foreground listener không gọi `requestPermissionsAsync` và không đổi `notificationsEnabled` hay `notificationPromptAsked`"
+      "OptionSheet (mọi sheet trong Cài đặt) dùng chung `useSheetOpenSignal` — logic không đổi, full suite xanh",
+      "Backend `/v1/push` đã nhận mọi `HH:mm` — không đổi API",
+      "Hàng giờ vẫn disabled khi tắt tóm tắt hoặc tắt công tắc tổng (OQ-D7)"
     ],
     "regression": [
-      "pnpm --dir apps/mobile typecheck, lint, test: 61 suites / 1208 tests PASS (0 failed)",
-      "push.test.ts, usePushSync.test.ts, startupSequence.test.ts, navigation/shell.test.tsx PASS"
+      "pnpm --dir apps/mobile typecheck, lint, test: 61 suites / 1210 tests PASS (0 failed)",
+      "SettingsScreen.test.tsx (G6/R-44 OptionSheet), controls.test.tsx, usePushSync.test.ts PASS"
     ]
   },
   "acceptance": [
-    "Unit test chứng minh `onMessage` tiền cảnh cấu hình `setNotificationHandler` và gọi `scheduleNotificationAsync({ trigger: null })` đúng title/body/data",
-    "Unit test chứng minh message rỗng bị bỏ qua, cleanup huỷ listener và reset handler, không hỏi quyền OS hay bật `notificationsEnabled`",
-    "[Manual trên SM-A515F, chờ kiểm] App đang mở nhận push thấy thông báo trên thanh thông báo; app ở nền nhận đúng 1 thông báo không trùng"
+    "Unit test chứng minh bấm `settings-summary-time` render `settings-summary-time-picker` với `mode=\"time\"`, `value` = giờ đang lưu, `is24Hour` theo `timeFormat`, `sheetOpen === true`",
+    "Unit test chứng minh chọn 17:12 lưu `summaryTime = '17:12'`, nhãn nút cập nhật, `sheetOpen === false`; dismiss giữ 07:15",
+    "Unit test chứng minh lỗi mở dialog / unmount khi mở đều đưa `sheetOpen` về false; nút giờ disabled khi tắt tóm tắt/công tắc tổng",
+    "[Manual trên SM-A515F, chờ kiểm] Mở dialog giờ, chọn phút lẻ, huỷ giữ giờ cũ"
   ],
   "knownLimitations": [
-    "Kiểm chứng trên thiết bị thật Samsung SM-A515F (foreground banner + background single notification) chưa chạy trong session tự động"
+    "Kiểm chứng trên thiết bị thật Samsung SM-A515F chưa chạy trong session tự động",
+    "iOS: DateTimePicker render inline spinner thay dialog — ngoài scope (design-spec chỉ định Android)"
   ],
-  "risk": "medium"
+  "risk": "low"
 }

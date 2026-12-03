@@ -243,7 +243,7 @@ Với mỗi OQ còn mở, phương án chung: **A.** User quyết và cung cấp
 - **Hậu quả nếu bỏ qua:** người dùng không đặt được giờ mong muốn; khó thử thông báo trên máy.
 - **Phương án:** (a) đổi sang hộp chọn giờ Android — đúng thiết kế, dependency đã khai trong `package.json`, backend nhận mọi `HH:mm`; (b) danh sách bước 5 phút — sửa một hằng, danh sách 288 mục khó cuộn; (c) giữ 30 phút và ghi decision.
 - **Khuyến nghị:** (a).
-- **Trạng thái và chủ:** mở, CHỦ: CR-013 (`spec/changes/`, session sau làm trước — user 2026-12-03).
+- **Trạng thái và chủ:** ĐÃ ĐÓNG (code + unit test) — `apps/mobile/src/features/settings/NotificationSettings.tsx` (bỏ `SUMMARY_TIME_STEP_MINUTES`, dùng `@react-native-community/datetimepicker` `mode="time"`, `is24Hour` theo `timeFormat`, `sheetOpen` cho R-44), `apps/mobile/src/ui/useSheetOpenSignal.ts` (tách từ `OptionSheet.tsx`); NORMAL PASS (`.context/review-reports/bug-summary-time-picker-phase-1-task-01-round-1-review.md`). Còn kiểm thủ công trên SM-A515F (mở dialog, chọn phút lẻ, huỷ).
 
 ### L13-h (2026-12-03) — Nội dung thông báo đẩy chỉ có tiếng Anh · mức LOW
 - **Là gì:** người dùng ngôn ngữ khác vẫn nhận thông báo tiếng Anh.

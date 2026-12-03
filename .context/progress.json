@@ -302,6 +302,32 @@
       ],
       "residualRisk": "Chưa chạy trực tiếp trên SM-A515F; thử lại summary cùng ngày cần hỏi user trước khi xoá last_summary_date trong weather-pg",
       "completedAt": "2026-12-03"
+    },
+    {
+      "id": "CR-013",
+      "slug": "summary-time-picker",
+      "workItem": "bug-summary-time-picker",
+      "status": "done",
+      "classification": "BUG",
+      "risk": "LOW",
+      "source": "gap L13-l (2026-12-03): Cài đặt → Thông báo chỉ chọn được giờ theo bước 30 phút, trái design-spec S6a",
+      "changeFile": "spec/changes/archive/2026-12-03-summary-time-picker.md",
+      "startedAt": "2026-12-03",
+      "tasks": [
+        {
+          "task": "phase-1/task-01",
+          "review": "NORMAL PASS",
+          "round": 1,
+          "report": ".context/review-reports/bug-summary-time-picker-phase-1-task-01-round-1-review.md"
+        }
+      ],
+      "evidence": "typecheck 0 lỗi, lint sạch, jest 61 suite / 1210 test PASS (NotificationSettings.test.tsx: mở DateTimePicker mode=time, chọn 17:12, dismiss giữ giờ cũ, 12h, lỗi/unmount, disabled)",
+      "pending": [
+        "Manual trên SM-A515F: mở dialog giờ, chọn phút lẻ, huỷ giữ giờ cũ"
+      ],
+      "residualRisk": "Chưa chạy trên SM-A515F; iOS DateTimePicker render inline spinner ngoài scope; NotificationSettings.tsx 313 dòng > guideline 300 (MINOR)",
+      "testScope": "spec/test-scope/current.json scopeVersion 10 (bug-fix)",
+      "completedAt": "2026-12-03"
     }
   ],
   "totalLayers": 15,
@@ -843,7 +869,7 @@
   "inProgressTask": null,
   "spec": {
     "specVersion": "1.5.2",
-    "scopeVersion": 9,
+    "scopeVersion": 10,
     "update": "spec/updates/2026-12-03-l9-gap-decisions.md"
   },
   "layer7": {
@@ -1045,6 +1071,6 @@
       "SEC-01: xác nhận khóa FCM cũ đã xoá trên console; quy ước chạy lại ocr",
       "PRE-REL: weather-pg không có _sqlx_migrations; L13-i advisory lock trước khi chạy nhiều instance"
     ],
-    "checkpoint": "SESSION SAU LÀM TRƯỚC (user 2026-12-03): CR-012 (push lúc app đang mở không hiện) + CR-013 (giờ tóm tắt bước 30 phút) trong spec/changes/BACKLOG.md; sau đó mới kiểm tiếp AC 3 loại thông báo trên máy"
+    "checkpoint": "CR-012 + CR-013 đã xong (2026-12-03); tiếp theo: kiểm AC manual 3 loại thông báo trên SM-A515F (R-09) rồi hỏi user mở Layer 14 (chờ Play Console)"
   }
 }
