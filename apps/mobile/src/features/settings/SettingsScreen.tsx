@@ -1,18 +1,26 @@
-// Settings (S6, R-23/R-28/R-31), demo scope: Basics (auto refresh, language, appearance) + Units.
-// Notifications (Phase 5), Remove ads / Restore / Ad privacy (Phase 3-4) and Terms & Privacy (OQ#6)
-// are hidden, not disabled; later tasks add those rows. The ad banner lives at the app root.
+// Settings (S6, R-23/R-28/R-31): Basics (auto refresh, language, appearance), Units, and OTHER
+// (plan / remove ads, restore, Ad privacy, Terms & Privacy). OTHER rows show only when their condition
+// holds (billing configured, GDPR region, legal URL configured). Notifications (Phase 5) stay hidden.
+// The ad banner lives at the app root.
 import type { TFunction } from 'i18next';
 import { isRunningInExpoGo } from 'expo';
 import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Linking, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { getAdsConfig } from '@/ads/adsConfig';
+import { useAdsStore } from '@/ads/adsStore';
 import { openMediationDebugger } from '@/ads/adsService';
+import { setInterstitialFlags } from '@/ads/interstitial';
+import { restoreHeldPurchases, type PurchaseOutcome } from '@/billing/purchase';
+import { createPurchasePort } from '@/billing/purchasePort';
+import { appEnv, isBillingConfigured } from '@/config/env';
 import i18n, { getDeviceLanguage } from '@/i18n';
 import { LANGUAGE_NAMES } from '@/i18n/languages';
+import { runExternal } from '@/lib/externalActivity';
 import type { UnitSettings } from '@/settings/schema';
 import { useSettingsStore } from '@/settings/store';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -22,6 +30,7 @@ import { ScreenHeader } from '@/ui/ScreenHeader';
 import { SectionHeader } from '@/ui/SectionHeader';
 import { SegmentedControl } from '@/ui/SegmentedControl';
 import { SettingRow } from '@/ui/SettingRow';
+import { useUiStore } from '@/ui/uiStore';
 import { formatTime } from '@/weather/format';
 
 import {
@@ -34,6 +43,10 @@ import {
   unitValueLabel,
   type UnitKey,
 } from './settingsOptions';
+import { PlanRow } from './PlanStatus';
+
+// Same purchase port the paywall uses, so restore here and there share one code path (G-01).
+const purchasePort = createPurchasePort();
 
 export function SettingsScreen() {
   const theme = useTheme();
@@ -61,6 +74,7 @@ export function SettingsScreen() {
             ))}
           </Card>
         </View>
+        <OtherSection />
         {__DEV__ && Platform.OS === 'android' && !isRunningInExpoGo() ? <MediationDebuggerRow /> : null}
         {version ? (
           <Text style={[theme.type.caption, styles.version, { color: theme.colors.text.tertiary }]}>
@@ -234,8 +248,142 @@ function UnitRow<K extends UnitKey>({ unitKey, divider }: { unitKey: K; divider:
   );
 }
 
+type RestoreStatus = 'idle' | 'busy' | 'restored' | 'notFound' | 'retryLater';
+
+// A transient Play/backend failure must not read as "no plan": only a clean empty answer does.
+export function restoreStatusFrom(outcomes: PurchaseOutcome[]): RestoreStatus {
+  if (outcomes.some((outcome) => outcome.status === 'verified')) return 'restored';
+  if (outcomes.some((outcome) => outcome.status === 'retry-later' || outcome.status === 'awaiting-price')) {
+    return 'retryLater';
+  }
+  return 'notFound';
+}
+
+const RESTORE_MESSAGE_KEYS = {
+  restored: 'other.restored',
+  notFound: 'other.restoreNotFound',
+  retryLater: 'other.restoreRetryLater',
+} as const;
+
+// Only a settled result shows a message; `idle` and `busy` show nothing.
+function restoreMessageKey(status: RestoreStatus) {
+  if (status === 'idle' || status === 'busy') return undefined;
+  return RESTORE_MESSAGE_KEYS[status];
+}
+
+// Opens the consent / Ad privacy form. The banner collapses for its whole life (R-41): both the
+// interstitial flag (plain state) and the UI store flag (reactive, read by BannerHost) are set.
+function setConsentOpen(open: boolean) {
+  setInterstitialFlags({ consentOpen: open });
+  useUiStore.getState().setConsentOpen(open);
+}
+
+async function openAdPrivacyForm() {
+  setConsentOpen(true);
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports -- The MAX module requires a native build; GDPR rows only exist after it initialised.
+    const { AppLovinMAX }: typeof import('react-native-applovin-max') = require('react-native-applovin-max');
+    await AppLovinMAX.showCmpForExistingUser();
+  } catch (error) {
+    console.warn('[settings] ad privacy form failed', error);
+  } finally {
+    setConsentOpen(false);
+  }
+}
+
+// Billing rows and the legal link. Each row's divider follows the rows actually shown below it.
+function OtherSection() {
+  const theme = useTheme();
+  const { t } = useTranslation('settings', { i18n });
+  const billingOn = isBillingConfigured(appEnv);
+  const gdprRegion = useAdsStore((state) => state.consentRegion === 'gdpr');
+  const legalUrl = getAdsConfig()?.privacyPolicyUrl;
+  const [restoreStatus, setRestoreStatus] = useState<RestoreStatus>('idle');
+  if (!billingOn && !gdprRegion && legalUrl === undefined) return null;
+
+  const restore = async () => {
+    if (restoreStatus === 'busy') return;
+    setRestoreStatus('busy');
+    try {
+      setRestoreStatus(restoreStatusFrom(await restoreHeldPurchases(purchasePort)));
+    } catch (error) {
+      console.warn('[settings] restore failed', error);
+      setRestoreStatus('retryLater');
+    }
+  };
+
+  const messageKey = restoreMessageKey(restoreStatus);
+  return (
+    <View>
+      <SectionHeader title={t('section.other')} variant="overline" />
+      <Card padding="list">
+        <PlanRow divider={billingOn} />
+        {billingOn ? (
+          <RestoreRow divider={gdprRegion || legalUrl !== undefined} busy={restoreStatus === 'busy'} onRestore={restore} />
+        ) : null}
+        {gdprRegion ? <AdPrivacyRow divider={legalUrl !== undefined} /> : null}
+        {legalUrl !== undefined ? <LegalRow url={legalUrl} /> : null}
+      </Card>
+      {messageKey ? (
+        <Text
+          testID="settings-restore-message"
+          accessibilityLiveRegion="polite"
+          style={[theme.type.caption, styles.message, { color: theme.colors.text.secondary }]}
+        >
+          {t(messageKey)}
+        </Text>
+      ) : null}
+    </View>
+  );
+}
+
+function RestoreRow({ divider, busy, onRestore }: { divider: boolean; busy: boolean; onRestore: () => void }) {
+  const theme = useTheme();
+  const { t } = useTranslation('settings', { i18n });
+  return (
+    <SettingRow
+      label={t('other.restore')}
+      subtitle={t('other.restoreSubtitle')}
+      onPress={() => void onRestore()}
+      accessibilityState={{ busy }}
+      trailing={busy ? <ActivityIndicator color={theme.colors.accent.sky} /> : undefined}
+      divider={divider}
+      testID="settings-restore"
+    />
+  );
+}
+
+function AdPrivacyRow({ divider }: { divider: boolean }) {
+  const { t } = useTranslation('settings', { i18n });
+  return (
+    <SettingRow
+      label={t('other.adPrivacy')}
+      subtitle={t('other.adPrivacySubtitle')}
+      onPress={() => void openAdPrivacyForm()}
+      divider={divider}
+      testID="settings-ad-privacy"
+    />
+  );
+}
+
+function LegalRow({ url }: { url: string }) {
+  const { t } = useTranslation(['settings', 'errors'], { i18n });
+  const open = () =>
+    void runExternal('legal', () => Linking.openURL(url)).catch(() => Alert.alert(t('other.legal'), t('errors:generic.body')));
+  return (
+    <SettingRow
+      label={t('other.legal')}
+      subtitle={t('other.legalSubtitle')}
+      onPress={open}
+      divider={false}
+      testID="settings-legal"
+    />
+  );
+}
+
 const styles = StyleSheet.create({
   root: { flex: 1 },
+  message: { paddingStart: 4, paddingTop: 8 },
   content: { paddingTop: 4, paddingHorizontal: 20, paddingBottom: 24 },
   appearance: { paddingVertical: 14, gap: 10 },
   version: { paddingStart: 4 },

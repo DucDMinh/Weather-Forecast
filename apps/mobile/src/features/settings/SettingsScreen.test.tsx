@@ -1,3 +1,4 @@
+import { StrictMode } from 'react';
 import { StyleSheet } from 'react-native';
 import { fireEvent, render, screen, within } from '@testing-library/react-native';
 
@@ -7,6 +8,7 @@ import { DEFAULT_SETTINGS, type LanguageSetting, type UnitSettings } from '@/set
 import { useSettingsStore } from '@/settings/store';
 import { ThemeProvider } from '@/theme/ThemeProvider';
 import { themes } from '@/theme/tokens';
+import { useUiStore } from '@/ui/uiStore';
 
 import { SettingsScreen } from './SettingsScreen';
 
@@ -154,5 +156,35 @@ describe('SettingsScreen demo scope', () => {
     for (const key of hiddenKeys) {
       expect(screen.queryByText(i18n.t(`settings:${key}`))).toBeNull();
     }
+  });
+});
+
+describe('OptionSheet sheetOpen flag (G6, R-44)', () => {
+  beforeEach(() => {
+    useUiStore.setState({ sheetOpen: false });
+  });
+
+  it('is true while a settings sheet is open under StrictMode and false once it closes', async () => {
+    await render(
+      <StrictMode>
+        <ThemedSettings />
+      </StrictMode>,
+    );
+    expect(useUiStore.getState().sheetOpen).toBe(false);
+
+    await fireEvent.press(screen.getByTestId('settings-auto-refresh'));
+    expect(useUiStore.getState().sheetOpen).toBe(true);
+
+    await fireEvent.press(screen.getByTestId('settings-auto-refresh-sheet-option-3h'));
+    expect(useUiStore.getState().sheetOpen).toBe(false);
+  });
+
+  it('clears the flag when a sheet unmounts while still open', async () => {
+    const view = await renderScreen();
+    await fireEvent.press(screen.getByTestId('settings-language'));
+    expect(useUiStore.getState().sheetOpen).toBe(true);
+
+    await view.unmount();
+    expect(useUiStore.getState().sheetOpen).toBe(false);
   });
 });
