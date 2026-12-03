@@ -229,6 +229,22 @@ Với mỗi OQ còn mở, phương án chung: **A.** User quyết và cung cấp
 - **Khuyến nghị:** (a), làm ngay. Không đặt secret trong thư mục repo, kể cả file đã gitignore.
 - **Trạng thái và chủ:** MỞ — user báo đã thay khóa 2026-12-03; env backend đã dùng khóa mới. Log cục bộ chứa khóa cũ đã xóa 2026-12-03. Còn: xác nhận khóa cũ đã xóa trên console; quy ước chạy lại `ocr`.
 
+### L13-k (2026-12-03) — Thông báo đến lúc app đang mở thì không hiện · mức MED
+- **Là gì:** push tới máy khi app đang ở tiền cảnh bị bỏ âm thầm; người dùng không thấy gì và tóm tắt hôm nay đã bị tính là đã gửi.
+- **Bằng chứng:** logcat A515F 2026-12-03 `17:00:33.334 RNFirebaseMsgReceiver: broadcast received for message` khi `MainActivity` đang resumed (17:00:18 → 17:00:40); `push_subscriptions.last_summary_date = 2026-12-03`; app không có kênh thông báo nào sau đó; `ReactNativeFirebaseMessagingReceiver.java:60-63` (foreground chỉ phát event cho JS); `apps/mobile/src`, `apps/mobile/app` không có `onMessage` hay `setNotificationHandler`.
+- **Hậu quả nếu bỏ qua:** ai mở app đúng lúc gửi sẽ mất thông báo đó (cảnh báo mưa, thời tiết xấu không gửi lại).
+- **Phương án:** (a) app nghe `onMessage` (merged manifest: service của RNFB thắng service của expo, priority -1) rồi đăng thông báo cục bộ bằng `expo-notifications` + `setNotificationHandler` — sửa nhỏ, chỉ JS, không cần build lại; (b) hiện banner trong app — thêm UI và chuỗi 9 ngôn ngữ; (c) giữ nguyên, coi app đang mở là đã thấy thời tiết — không tốn công, mất cảnh báo.
+- **Khuyến nghị:** (a).
+- **Trạng thái và chủ:** mở, CHỦ: CR-012 (`spec/changes/`, session sau làm trước — user 2026-12-03).
+
+### L13-l (2026-12-03) — Giờ tóm tắt chỉ chọn được theo bước 30 phút · mức MED
+- **Là gì:** người dùng không đặt được giờ tuỳ ý (vd 07:15, 17:12), chỉ chọn trong danh sách cách nhau 30 phút.
+- **Bằng chứng:** `features/settings/NotificationSettings.tsx:23-24,246-262` (`SUMMARY_TIME_STEP_MINUTES = 30`); trái `.context/design-spec.md:472` (hộp chọn giờ Android, `@react-native-community/datetimepicker`) và `tasks/weather-app/layer-12-task-03.md:23` (time picker); không có decision cho phép đổi. User báo 2026-12-03.
+- **Hậu quả nếu bỏ qua:** người dùng không đặt được giờ mong muốn; khó thử thông báo trên máy.
+- **Phương án:** (a) đổi sang hộp chọn giờ Android — đúng thiết kế, dependency đã khai trong `package.json`, backend nhận mọi `HH:mm`; (b) danh sách bước 5 phút — sửa một hằng, danh sách 288 mục khó cuộn; (c) giữ 30 phút và ghi decision.
+- **Khuyến nghị:** (a).
+- **Trạng thái và chủ:** mở, CHỦ: CR-013 (`spec/changes/`, session sau làm trước — user 2026-12-03).
+
 ### L13-h (2026-12-03) — Nội dung thông báo đẩy chỉ có tiếng Anh · mức LOW
 - **Là gì:** người dùng ngôn ngữ khác vẫn nhận thông báo tiếng Anh.
 - **Bằng chứng:** `crates/api/src/notify/cron.rs` (`render`); review `build-weather-app-layer-13-task-01-round-1-review.md`. Spec không bắt buộc dịch nội dung push; R-61/R-23 có gửi `lang`.
