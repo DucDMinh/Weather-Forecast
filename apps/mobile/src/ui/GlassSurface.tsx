@@ -4,13 +4,17 @@
 // (used by tests and by callers that must avoid the native blur cost).
 
 import { BlurView } from 'expo-blur';
-import type { ComponentRef, PropsWithChildren, RefObject } from 'react';
+import type { PropsWithChildren } from 'react';
 import { Platform, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { useTheme } from '@/theme/ThemeProvider';
 
+import { useBackdropBlurTarget, type GlassBlurTarget } from './BackdropBlurTarget';
+
 /** Uniform padding or the vertical/horizontal pair used by headers (design-spec §4.2). */
 export type GlassPadding = number | { vertical: number; horizontal: number };
+
+export type { GlassBlurTarget };
 
 type GlassSurfaceProps = PropsWithChildren<{
   radius: number;
@@ -19,9 +23,9 @@ type GlassSurfaceProps = PropsWithChildren<{
   testID?: string;
   // `false` renders the fallback tint without BlurView; expo-blur exposes no runtime availability check.
   blur?: boolean;
-  // Android's dimezis blur needs the BlurTargetView that wraps the content being blurred (SDK 58);
-  // task 03 wires it. Without a target the native view falls back to no blur, so we use glass.fallback.
-  blurTarget?: RefObject<ComponentRef<typeof View> | null>;
+  // Android's dimezis blur needs the BlurTargetView that wraps the content being blurred (SDK 58).
+  // Defaults to the ref published by the enclosing WeatherBackdrop; without one we use glass.fallback.
+  blurTarget?: GlassBlurTarget;
 }>;
 
 function paddingStyle(padding: GlassPadding | undefined): ViewStyle | undefined {
@@ -40,9 +44,11 @@ export function GlassSurface({
   children,
 }: GlassSurfaceProps) {
   const { glass, scheme } = useTheme();
+  const backdropBlurTarget = useBackdropBlurTarget();
+  const target = blurTarget ?? backdropBlurTarget;
   // Android native falls back to "none" when there is no blurTarget, which would leave a translucent
   // BlurView instead of the opaque fallback required by design-spec §4.4b.
-  const canBlur = blur && !(Platform.OS === 'android' && !blurTarget);
+  const canBlur = blur && !(Platform.OS === 'android' && !target);
 
   return (
     <View
@@ -61,7 +67,7 @@ export function GlassSurface({
             tint={scheme}
             intensity={glass.blurIntensity}
             blurMethod="dimezisBlurView"
-            blurTarget={blurTarget}
+            blurTarget={target}
             style={[StyleSheet.absoluteFill, { borderRadius: radius, overflow: 'hidden' }]}
             pointerEvents="none"
             accessible={false}

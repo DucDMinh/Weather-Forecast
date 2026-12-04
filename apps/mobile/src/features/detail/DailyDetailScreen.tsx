@@ -115,7 +115,7 @@ function DayCard({ day, units }: { day: Daily; units: UnitSettings }) {
   const showSummary = i18n.language === 'en' && day.summary !== undefined;
 
   return (
-    <Card overlay testID="daily-day-card" style={{ gap: DAY_CARD_GAP }}>
+    <Card glass testID="daily-day-card" style={{ gap: DAY_CARD_GAP }}>
       <View style={[styles.tempRow, { gap: theme.space.md }]}>
         <WeatherGlyph id={condition?.id} icon={condition?.icon} size={DAY_CARD_GLYPH_SIZE} />
         <View style={styles.tempText}>
@@ -189,7 +189,7 @@ export function DailyDetailScreen({
       kind="detail"
       style={{ paddingTop: topInset }}
     >
-      <ScreenHeader title={t('daily:title')} onBack={onBack} onWeather />
+      <ScreenHeader title={t('daily:title')} onBack={onBack} onWeather glass />
       {day ? (
         <>
           <Tabs items={tabs} selectedIndex={dayIndex} onChange={setSelectedIndex} variant="day" />
@@ -202,7 +202,7 @@ export function DailyDetailScreen({
           >
             <DayCard day={day} units={units} />
             {rows.length === 0 ? null : (
-              <Card padding="list" testID="daily-detail-rows">
+              <Card padding="list" glass testID="daily-detail-rows">
                 {rows.map((row, index) => (
                   <DetailRow key={row.id} {...row} showDivider={index < rows.length - 1} />
                 ))}

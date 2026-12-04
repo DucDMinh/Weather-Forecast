@@ -203,6 +203,17 @@ Mọi ô đạt. Quét toàn vùng 0-320 dp (không chỉ các hộp chữ) vớ
 
 **CR-014 — ảnh nền:** bảng trên giữ làm **fallback gradient**. Với ảnh nền, phải đo lại trên **4 ảnh thật × 2 theme** sau scrim §3.0; nếu điểm xấu nhất không đạt, tăng alpha scrim của biến thể đó và ghi giá trị đã dùng vào mục này. Chữ trong card kính đo trên nền tint (§4.4), **không** đo trực tiếp trên ảnh. Tab bar (tab đang chọn + tab khác + nhãn ngày) đo trên scrim tại vùng tab; cả 2 vùng (card, tab) phải đạt ngưỡng 4.5/3 ở **mọi** biến thể × theme. Ảnh `sun` là ca rủi ro nhất (nền sáng) — nếu không đạt, tăng alpha scrim riêng cho `sun` trước khi đổi màu chữ.
 
+**CR-014 — giá trị scrim cuối (đo 2026-12-04, `scripts/measure-backdrop-contrast.ps1`):**
+
+| Biến thể | Dark top → bottom | Light top → bottom |
+|---|---|---|
+| `sun` | 0.72 → 0.80 | 0.62 → 0.84 |
+| `rain` | 0.62 → 0.80 | 0.62 → 0.86 |
+| `overcast` | 0.68 → 0.80 | 0.62 → 0.86 |
+| `night` | 0.72 → 0.80 | 0.70 → 0.88 |
+
+Màu scrim giữ nguyên dark `#071426`, light `#FFFFFF`; glass tint giữ nguyên `rgba(7,20,38,0.55)` / `rgba(255,255,255,0.55)` (§4.4b) — đo trên tint đã đạt nên không đổi. Vùng đo: header 5–11%, hero 20–40%, section title 50–60%, card kính 30–82%, tab strip 9–15% (S8/S9, ngay dưới header — không phải đáy màn). Min đo được: header 4.74 (dark) / 3.85 (light, role link/icon ngưỡng 3), hero 5.62, section 4.74, card 4.53, tab 4.74; mọi role đạt ngưỡng 4.5/3 ở cả 4 ảnh × 2 theme. Light theme cần alpha đáy cao hơn vì đáy ảnh rất tối trong khi chữ light theme lại tối.
+
 ---
 
 ## 4. Component tái dùng

@@ -4,6 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import type { DateFormat, TimeFormat } from '@/settings/schema';
 import { useTheme } from '@/theme/ThemeProvider';
+import type { GlassBlurTarget } from '@/ui/BackdropBlurTarget';
 import { GlassSurface } from '@/ui/GlassSurface';
 import { IconButton } from '@/ui/IconButton';
 import { formatDate, formatTime } from '@/weather/format';
@@ -29,6 +30,8 @@ type HomeHeaderProps = {
   dateFormat: DateFormat;
   onOpenMenu: () => void;
   onAddLocation: () => void;
+  // Android blur target override; defaults to the enclosing WeatherBackdrop's BlurTargetView (CR-014 F1).
+  blurTarget?: GlassBlurTarget;
 };
 
 // Home header (design-spec §4.2, R-21): menu · location name + date line (+ page dots) · add.
@@ -45,7 +48,13 @@ export function HomeHeader(props: HomeHeaderProps) {
   const dateLineA11y = dateParts === undefined ? undefined : [dateParts.day, dateParts.time, dateParts.updated].join(' · ');
 
   return (
-    <GlassSurface radius={24} padding={{ vertical: 4, horizontal: 8 }} style={styles.glass} testID="home-header-glass">
+    <GlassSurface
+      radius={24}
+      padding={{ vertical: 4, horizontal: 8 }}
+      blurTarget={props.blurTarget}
+      style={styles.glass}
+      testID="home-header-glass"
+    >
       <View style={styles.row}>
         <IconButton icon={Menu} accessibilityLabel={t('home:openMenu')} onPress={props.onOpenMenu} onWeather noInterstitial />
         <View

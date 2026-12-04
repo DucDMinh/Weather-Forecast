@@ -268,3 +268,14 @@ Với mỗi OQ còn mở, phương án chung: **A.** User quyết và cung cấp
 - **Phương án:** (a) hoãn tới khi kiểm trên máy thật — không tốn việc; (b) một task gom 3 mục — ít rủi ro vận hành hơn, tốn 1 lượt build + review.
 - **Khuyến nghị:** (a) bây giờ, (b) trước khi deploy.
 - **Trạng thái và chủ:** MỞ — hoãn.
+
+### CR-014 task-03 (2026-12-04) — Reviewer subagent không chạy / không ghi report · mức HIGH (block review)
+- **Là gì:** ở bước `reviewer` STRICT cho `feature-weather-photo-backdrop-glass` phase-1-task-03, subagent `reviewer` trả về **rỗng** và **không ghi report** `.context/review-reports/feature-weather-photo-backdrop-glass-phase-1-task-03-round-1-review.md`, đã thử **3 lần** (lần 3 scope hẹp nhất + đưa sẵn kết quả verify). Không phải lỗi code; verify đã xanh. Không thể hoàn tất review độc lập.
+- **Bằng chứng:** journal `.context/runs/feature-weather-photo-backdrop-glass-phase-1-task-03.md` (step `reviewer` round 1, `loopSignal`, `architecture_review_needed`); `git status` không có file report mới; task `tasks/feature-weather-photo-backdrop-glass/phase-1-task-03.md` (AC `reviewer STRICT PASS` chưa tick). Verify session chính đã chạy thật: `pnpm --dir apps/mobile typecheck` PASS · `lint` PASS · `test` 63/63·1240/1240 PASS · `scripts/measure-backdrop-contrast.ps1` PASS exit 0. (Cùng môi trường subagent đã cắt `builder` 4 lần "maximum steps" — interrupted ≠ failed attempt.)
+- **Hậu quả nếu bỏ qua:** **không có reviewer STRICT PASS** → theo CLAUDE.md **không commit/close-out** task-03; `spec-publisher` scopeVersion 11 + `progress.json` done + archive + commit staging bị chặn; close-out `feature-weather-photo-backdrop-glass` không thể đóng trung thực. Task-03 đã có code+test+evidence trên đĩa nhưng chưa được review độc lập.
+- **Phương án:**
+  - **A. Rerun reviewer** (matrix `reviewer/running` → rerun + dọn report dở; hoặc session mới `/resume-work feature/weather-photo-backdrop-glass`) — không đổi code; **ưu tiên thử trước**. Ưu: giải quyết không cần đổi kiến trúc. Nhược: có thể lại rỗng nếu giới hạn subagent/runtime.
+  - **B. Reviewer khác / model reviewer khác tier** (`.context/project-config.md` `models.reviewer`, builder≠reviewer; hoặc review thủ công độc lập người). Ưu: đổi điểm kẹt. Nhược: cần cấu hình/người.
+  - **C. Close-out có điều kiện tường minh user duyệt** ("bỏ reviewer STRICT, commit dù chưa có report reviewer") — ngoại lệ nổi rõ, ghi residual `reviewer not run`. Ưu: không kẹt. Nhược: **vi phạm non-negotiable không commit khi chưa reviewer PASS trừ khi user override rõ**; rủi ro đưa code chưa review lên `staging`.
+- **Khuyến nghị:** **A** trước (không tăng attempt; interrupted≠failed); nếu vẫn rỗng → **B**; chỉ chọn **C** nếu user **duyệt rõ** việc bỏ reviewer + chấp nhận rủi ro, kèm residual. Không tự claim reviewer PASS.
+- **Trạng thái và chủ:** **`architecture_review_needed` — MỞ, chờ user.** Không commit/push/close-out cho tới khi reviewer PASS hoặc user override rõ. Chủ: session chính + user.

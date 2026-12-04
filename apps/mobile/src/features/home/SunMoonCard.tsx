@@ -151,13 +151,13 @@ function SunCard({ today, now, timezoneOffset, timeFormat }: CardBodyProps & { n
   // Polar day/night: OWM omits sunrise/sunset, so there is no arc to draw.
   if (sunrise === undefined || sunset === undefined) {
     return (
-      <Card testID="sun-card">
+      <Card testID="sun-card" glass>
         <Text style={[theme.type.body, { color: theme.colors.text.secondaryStrong }]}>{t('noSunToday')}</Text>
       </Card>
     );
   }
   return (
-    <Card testID="sun-card" style={{ gap: theme.space.md }}>
+    <Card testID="sun-card" glass style={{ gap: theme.space.md }}>
       <View importantForAccessibility="no" accessibilityElementsHidden>
         <SunArc progress={sunProgress(now, sunrise, sunset)} />
       </View>
@@ -176,7 +176,7 @@ function MoonCard({ today, timezoneOffset, timeFormat }: CardBodyProps) {
   const phaseKey = moonPhaseKey(phase);
   if (moonrise === undefined && moonset === undefined && phaseKey === undefined) return null;
   return (
-    <Card testID="moon-card" style={[styles.statRow, { gap: theme.space.md }]}>
+    <Card testID="moon-card" glass style={[styles.statRow, { gap: theme.space.md }]}>
       {moonrise !== undefined ? (
         <TimeStat testID="moonrise" label={t('moonrise')} unixSeconds={moonrise} timezoneOffset={timezoneOffset} timeFormat={timeFormat} />
       ) : (

@@ -1,67 +1,104 @@
 {
-  "specVersion": "1.5.2",
-  "scopeVersion": 10,
-  "generatedAt": "2026-12-03T17:54:54+07:00",
-  "trigger": "bug-fix",
-  "workItem": "bug/summary-time-picker",
-  "note": "CR-013 (BUG, gap L13-l) — Hàng giờ tóm tắt ở Cài đặt → Thông báo chỉ cho chọn 48 mốc cách nhau 30 phút (SUMMARY_TIME_STEP_MINUTES), trái design-spec S6a. Đã thay bằng dialog giờ Android chuẩn `@react-native-community/datetimepicker` (`mode=\"time\"`, `is24Hour` theo `units.timeFormat`, chọn được mọi phút) trong `apps/mobile/src/features/settings/NotificationSettings.tsx`; tách `useSheetOpenSignal` từ `OptionSheet.tsx` để dialog giờ bật/tắt `useUiStore.sheetOpen` (R-44). Chọn giờ lưu `HH:mm` và `usePushSync` gửi lại `PUT /v1/push`; huỷ/lỗi/unmount giữ giờ cũ. Review NORMAL PASS round 1 (.context/review-reports/bug-summary-time-picker-phase-1-task-01-round-1-review.md). Còn kiểm thủ công trên SM-A515F.",
+  "specVersion": "1.6.0",
+  "scopeVersion": 11,
+  "generatedAt": "2026-12-04T17:56:46+07:00",
+  "trigger": "feature-update",
+  "workItem": "feature-weather-photo-backdrop-glass",
+  "note": "CR-014 (MODIFY) — ảnh nền theo thời tiết + kính. task-01 STRICT PASS r2 committed ca73ecc; task-02 STRICT PASS r1 committed cdc1c2e; task-03 STRICT PASS r2 (.context/review-reports/feature-weather-photo-backdrop-glass-phase-1-task-03-round-2-review.md). typecheck PASS · lint PASS · jest 63/63 suite · 1240/1240 PASS; scripts/measure-backdrop-contrast.ps1 PASS exit 0 (4 ảnh × 2 theme × header/hero/section/card kính/tab WCAG ≥4.5/3); aislop 99; không CRIT/MAJOR. Spec version không bump trùng: SPECIFICATIONS.md=1.6.0 + CHANGELOG 1.6.0 + spec/updates/2026-12-04-weather-photo-backdrop-glass.md đã có; chỉ sinh scope v11. Không đổi API/DB/i18n; không migration; không thêm native dep ngoài expo-blur đã có.",
   "specRefs": [
-    "R-23",
-    "R-09",
-    "R-44"
+    "R-28"
   ],
-  "specRefsChanged": [],
+  "specRefsChanged": [
+    "R-28"
+  ],
   "specSections": [
-    "§6 R-23 Settings (thông báo + giờ tóm tắt, mặc định 07:00)",
-    "§1 R-09 Notification cron (giờ tóm tắt gửi trong đăng ký push)",
-    "§6 R-44 Paywall triggers (never-when: sheet mở — dialog giờ tính là sheet mở)"
+    "§? R-28 Giao diện & nền theo thời tiết: nền ảnh bundled first-party 4 biến thể (sun/rain/overcast/night, apps/mobile/assets/backdrops) + scrim/tint theo theme + gradient fallback; giữ map OWM backdropFor + crossfade 400ms + reduce motion + contrast ≥4.5:1/≥3:1; kính (expo-blur + fallback) cho card/khối thông tin + header trên Home/S8/S9; không kính AlertCard/StatusBanner/BannerSlot/tab bar/SectionHeader; màn khác bg.app phẳng",
+    ".context/design-spec.md §3.0/§3.2/§3.4/§4.1/§4.2/§4.3/§4.4/§4.4b"
   ],
   "changed": {
     "files": [
-      "apps/mobile/src/features/settings/NotificationSettings.tsx",
-      "apps/mobile/src/features/settings/NotificationSettings.test.tsx",
-      "apps/mobile/src/ui/useSheetOpenSignal.ts",
-      "apps/mobile/src/ui/OptionSheet.tsx",
-      "tasks/bug-summary-time-picker/phase-1-task-01.md",
-      "spec/changes/archive/2026-12-03-summary-time-picker.md",
-      "spec/changes/BACKLOG.md",
-      "docs/changes/TECHNICAL_REQUIREMENT_GAPS.md",
+      "apps/mobile/assets/backdrops/{sun,rain,overcast,night}.jpg",
+      "apps/mobile/assets/backdrops/README.md",
+      "apps/mobile/src/weather/backdropImages.ts",
+      "apps/mobile/src/ui/WeatherBackdrop.tsx",
+      "apps/mobile/src/ui/BackdropBlurTarget.tsx",
+      "apps/mobile/src/ui/GlassSurface.tsx",
+      "apps/mobile/src/ui/Card.tsx",
+      "apps/mobile/src/ui/ScreenHeader.tsx",
+      "apps/mobile/src/ui/StatTile.tsx",
+      "apps/mobile/src/features/home/HomeHeader.tsx",
+      "apps/mobile/src/features/home/{HourlyStrip,DailyList,DetailList,AqiGauge,RainNowcast,SunMoonCard,WindCompass}.tsx",
+      "apps/mobile/src/features/detail/HourlyDetailScreen.tsx",
+      "apps/mobile/src/features/detail/DailyDetailScreen.tsx",
+      "apps/mobile/src/theme/tokens.ts",
+      "apps/mobile/package.json",
+      "apps/mobile/src/ui/GlassWiring.test.tsx",
+      "apps/mobile/src/ui/GlassSurface.test.tsx",
+      "apps/mobile/src/theme/tokens.test.ts",
+      "apps/mobile/src/features/detail/HourlyDetailScreen.test.tsx",
+      "apps/mobile/src/features/detail/DailyDetailScreen.test.tsx",
+      "scripts/measure-backdrop-contrast.ps1",
+      ".context/design-spec.md",
+      "SPECIFICATIONS.md",
+      "spec/updates/2026-12-04-weather-photo-backdrop-glass.md",
+      "spec/CHANGELOG.md",
+      "spec/changes/archive/2026-12-04-weather-photo-backdrop-glass.md",
+      "spec/test-scope/current.json",
+      "tasks/feature-weather-photo-backdrop-glass/phase-1-task-01.md",
+      "tasks/feature-weather-photo-backdrop-glass/phase-1-task-02.md",
+      "tasks/feature-weather-photo-backdrop-glass/phase-1-task-03.md",
       ".context/progress.json",
-      ".context/review-reports/bug-summary-time-picker-phase-1-task-01-round-1-review.md",
-      "spec/test-scope/current.json"
+      "docs/changes/TECHNICAL_REQUIREMENT_GAPS.md"
     ],
     "modules": [
-      "mobile.settings.NotificationSettings (SummaryTimeButton dùng DateTimePicker)",
-      "mobile.ui.useSheetOpenSignal (tách từ OptionSheet, dùng chung tín hiệu sheetOpen)",
-      "mobile.ui.OptionSheet (gọi useSheetOpenSignal)"
+      "mobile.ui.WeatherBackdrop (4 ảnh bundled + scrim + gradient fallback + crossfade/reduce-motion + BlurTargetView + provider)",
+      "mobile.ui.BackdropBlurTarget (context GlassBlurTarget + provider + hook)",
+      "mobile.ui.GlassSurface (blurTarget ?? context; canBlur Android→fallback; expo-blur + fallback)",
+      "mobile.ui.Card / HomeHeader / ScreenHeader (glass + forward blurTarget; not-glass default)",
+      "mobile.ui.StatTile (glass + testID + context blurTarget)",
+      "mobile.features.home (RainNowcast/HourlyStrip/DailyList/AqiGauge/DetailList/SunMoonCard/WindCompass glass weather-block)",
+      "mobile.features.detail.S8/S9 (ScreenHeader glass + Card/StatTile glass)",
+      "mobile.theme.tokens (glass + scrim measured per-variant)",
+      "scripts.measure-backdrop-contrast (WCAG fail-closed PS 5.1 + System.Drawing)"
     ]
   },
   "impact": {
     "direct": [
-      "Bấm hàng giờ tóm tắt mở dialog giờ Android; chọn được mọi phút (vd 07:15, 17:12) thay vì lưới 30 phút",
-      "Giá trị lưu vẫn là `HH:mm`; nút hiển thị theo 12h/24h của app (`is24Hour` theo `timeFormat`)",
-      "Chọn giờ → `useSettingsStore.setSummaryTime` → `usePushSync` gửi lại `PUT /v1/push` với `summary_time` mới; huỷ/lỗi → giữ giờ cũ",
-      "Dialog giờ bật `useUiStore.sheetOpen` khi mở và tắt khi chọn/huỷ/lỗi/unmount (R-44)"
+      "Home/S8/S9 nền ảnh theo backdropFor(current) 4 biến thể light/dark + scrim; ảnh lỗi/thiếu → gradient fallback; không trắng/đen khi cuộn",
+      "Crossfade 400ms; reduce motion đổi tức thì; fadeDuration=0; không parallax",
+      "Card + header + weather-block kính blur+tint+viền sáng; fallback rgba khi blur không khả dụng; Android `blurTarget` else `glass.fallback`; native target `BlurTargetView`",
+      "Contrast ≥4.5:1/3:1 header/hero/section title/card kính/tab bar 4×2; scrim/tint đo; script `scripts/measure-backdrop-contrast.ps1` fail-closed PASS exit 0",
+      "Không hồi quy thứ tự khối/skeleton/RefreshControl/pager/BannerSlot padding/a11y/hit≥44/9 locale; không đổi backdropFor/i18n/layout/BannerSlot; không màn khác"
     ],
     "dependents": [
-      "OptionSheet (mọi sheet trong Cài đặt) dùng chung `useSheetOpenSignal` — logic không đổi, full suite xanh",
-      "Backend `/v1/push` đã nhận mọi `HH:mm` — không đổi API",
-      "Hàng giờ vẫn disabled khi tắt tóm tắt hoặc tắt công tắc tổng (OQ-D7)"
+      "Card/HomeHeader/ScreenHeader shared component forward blurTarget; màn khác giữ nguyên không kính",
+      "WeatherBackdrop dùng chung 3 màn; HomeHeader/S8/S9; expo-blur native → cần rebuild dev client Android (residual)",
+      "AlertCard/StatusBanner/BannerSlot/SectionHeader không kính",
+      "Full suite 63/63 · 1240/1240 PASS"
     ],
     "regression": [
-      "pnpm --dir apps/mobile typecheck, lint, test: 61 suites / 1210 tests PASS (0 failed)",
-      "SettingsScreen.test.tsx (G6/R-44 OptionSheet), controls.test.tsx, usePushSync.test.ts PASS"
+      "pnpm --dir apps/mobile typecheck = PASS",
+      "pnpm --dir apps/mobile lint = PASS",
+      "pnpm --dir apps/mobile test = PASS (63/63 suites, 1240/1240, 0 snapshots; không disable/fake)",
+      "powershell -ExecutionPolicy Bypass -File scripts/measure-backdrop-contrast.ps1 = PASS exit 0",
+      "npx aislop scan --changes --json score 99; reviewer STRICT round-2 PASS"
     ]
   },
   "acceptance": [
-    "Unit test chứng minh bấm `settings-summary-time` render `settings-summary-time-picker` với `mode=\"time\"`, `value` = giờ đang lưu, `is24Hour` theo `timeFormat`, `sheetOpen === true`",
-    "Unit test chứng minh chọn 17:12 lưu `summaryTime = '17:12'`, nhãn nút cập nhật, `sheetOpen === false`; dismiss giữ 07:15",
-    "Unit test chứng minh lỗi mở dialog / unmount khi mở đều đưa `sheetOpen` về false; nút giờ disabled khi tắt tóm tắt/công tắc tổng",
-    "[Manual trên SM-A515F, chờ kiểm] Mở dialog giờ, chọn phút lẻ, huỷ giữ giờ cũ"
+    "4 ảnh bundled đúng thư mục/tên; Home + Hourly/Daily detail ảnh theo backdropFor(current); cover full-screen không trắng/đen khi cuộn; fallback gradient",
+    "Crossfade 400ms; reduce motion tức thì; fade-in onLoad; ảnh lỗi/thiếu fallback không crash không màn trắng",
+    "Card + header kính blur+tint+viền sáng light/dark; fallback khi blur không khả dụng; Android native target; không kính AlertCard/StatusBanner/BannerSlot/tab bar/SectionHeader/màn khác",
+    "Tương phản ≥4.5:1/≥3:1 4×2 header/hero/section/card kính/tab bar có bằng chứng script + bảng + design-spec §4.4b",
+    "Không hồi quy thứ tự khối/skeleton/RefreshControl/pager/BannerSlot/a11y/hit≥44/9 locale",
+    "Jest test ảnh/fallback/crossfade/glass/fallback/GlassSurface/Card/header; typecheck+lint sạch; không sửa test cho pass giả",
+    "No API/DB/i18n/map change; no migration; no native dep ngoài expo-blur đã có; không sửa intent docs; no commit by reviewer"
   ],
   "knownLimitations": [
-    "Kiểm chứng trên thiết bị thật Samsung SM-A515F chưa chạy trong session tự động",
-    "iOS: DateTimePicker render inline spinner thay dialog — ngoài scope (design-spec chỉ định Android)"
+    "Chưa rebuild dev client Android + manual SM-A515F (4 biến thể × 2 theme; blur native; không giật khi cuộn/đổi vị trí; reduce motion); không chặn close-out; pending user",
+    "APK tăng ≤~1MB chưa đo trên bản build; tổng asset 535204 B ~522.7 KiB; không thêm asset/native dep ngoài expo-blur",
+    "Contrast onWeather.* trong glass header không đo riêng; on-disk contrast evidence + reviewer verify; script cần env PowerShell + System.Drawing",
+    "task-02 MINOR non-blocking; `.gitignore` nhiễm chéo không commit; specVersion/scopeVersion bump không trùng",
+    "Nhiễm chéo không commit: `.gitignore`"
   ],
-  "risk": "low"
+  "risk": "medium"
 }

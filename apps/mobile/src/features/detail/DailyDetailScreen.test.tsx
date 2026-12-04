@@ -122,6 +122,19 @@ describe('DailyDetailScreen tabs and rows', () => {
   });
 });
 
+describe('CR-014: glass on photo backdrop', () => {
+  it('S9 glass day card + glass rows + backdrop; tab bar not glass', async () => {
+    await renderScreen(rainWeather.daily);
+
+    expect(screen.getByTestId('weather-backdrop-blur-target')).toBeOnTheScreen();
+    expect(screen.getByTestId('daily-day-card-blur', { includeHiddenElements: true })).toBeOnTheScreen();
+    expect(screen.getByTestId('daily-detail-rows-blur', { includeHiddenElements: true })).toBeOnTheScreen();
+    for (const tab of screen.getAllByRole('tab')) {
+      expect(within(tab).queryAllByTestId(/-blur$/)).toHaveLength(0);
+    }
+  });
+});
+
 describe('DailyDetailScreen units (R-23)', () => {
   it('follows °F, mph, inHg and inches from Settings', async () => {
     setUnits({ temperature: 'F', windSpeed: 'mph', pressure: 'inHg', precipitation: 'in' });

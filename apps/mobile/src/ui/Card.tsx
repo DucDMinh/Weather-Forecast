@@ -3,6 +3,7 @@ import { View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { useTheme } from '@/theme/ThemeProvider';
 
+import type { GlassBlurTarget } from './BackdropBlurTarget';
 import { GlassSurface } from './GlassSurface';
 
 type CardProps = PropsWithChildren<{
@@ -13,12 +14,14 @@ type CardProps = PropsWithChildren<{
   // CR-014: weather-content cards sit on the photo backdrop behind a blur + tint surface instead of bg.surface.
   // Glass wins over `overlay`; status containers (AlertCard/StatusBanner/BannerSlot) must not use it.
   glass?: boolean;
+  // Android blur target override; defaults to the enclosing WeatherBackdrop's BlurTargetView (CR-014 F1).
+  blurTarget?: GlassBlurTarget;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 }>;
 
 // Do not nest a Card inside another Card (design-spec §4.4).
-export function Card({ padding = 'content', overlay = false, glass = false, style, testID, children }: CardProps) {
+export function Card({ padding = 'content', overlay = false, glass = false, blurTarget, style, testID, children }: CardProps) {
   const theme = useTheme();
   const paddingStyle: ViewStyle =
     padding === 'list'
@@ -31,6 +34,7 @@ export function Card({ padding = 'content', overlay = false, glass = false, styl
       <GlassSurface
         radius={theme.radius.card}
         padding={padding === 'list' ? { vertical: theme.space.xs, horizontal: theme.space.lg } : theme.space.xl}
+        blurTarget={blurTarget}
         style={style}
         testID={testID}
       >

@@ -138,7 +138,7 @@ export function WindCompass({ current }: WindCompassProps) {
   return (
     <View testID="wind-block">
       <SectionHeader title={t('home:section.windPressure')} onWeather />
-      <Card style={[styles.card, { gap: theme.space.xl }]}>
+      <Card glass style={[styles.card, { gap: theme.space.xl }]}>
         <Compass degrees={current.wind_deg} />
         <View style={[styles.details, { gap: theme.space.sm }]}>
           {speed && (

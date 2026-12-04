@@ -5,6 +5,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { ThemeProvider } from '@/theme/ThemeProvider';
 import { darkTheme, lightTheme, type Theme } from '@/theme/tokens';
 
+import { BackdropBlurTargetProvider } from './BackdropBlurTarget';
 import { GlassSurface } from './GlassSurface';
 
 const THEMES: [string, Theme][] = [
@@ -98,5 +99,55 @@ describe('GlassSurface (CR-014, design-spec §4.4b)', () => {
     const blurTarget = createRef<ComponentRef<typeof View>>();
     await renderIn('dark', <GlassSurface radius={16} testID="android-target" blurTarget={blurTarget} />);
     expect(screen.getByTestId('android-target-blur', { includeHiddenElements: true }).props.blurTarget).toBe(blurTarget);
+  });
+
+  describe('blur target resolution (CR-014 F1)', () => {
+    it('uses the context target when no blurTarget prop is given', async () => {
+      const contextTarget = createRef<ComponentRef<typeof View>>();
+      await renderIn(
+        'dark',
+        <BackdropBlurTargetProvider value={contextTarget}>
+          <GlassSurface radius={16} testID="glass" />
+        </BackdropBlurTargetProvider>,
+      );
+      expect(screen.getByTestId('glass-blur', { includeHiddenElements: true }).props.blurTarget).toBe(contextTarget);
+    });
+
+    it('prop blurTarget wins over the context target', async () => {
+      const contextTarget = createRef<ComponentRef<typeof View>>();
+      const propTarget = createRef<ComponentRef<typeof View>>();
+      await renderIn(
+        'dark',
+        <BackdropBlurTargetProvider value={contextTarget}>
+          <GlassSurface radius={16} testID="glass" blurTarget={propTarget} />
+        </BackdropBlurTargetProvider>,
+      );
+      expect(screen.getByTestId('glass-blur', { includeHiddenElements: true }).props.blurTarget).toBe(propTarget);
+    });
+
+    it('Android uses the context target when no prop is given (no fallback)', async () => {
+      jest.replaceProperty(Platform, 'OS', 'android');
+      const contextTarget = createRef<ComponentRef<typeof View>>();
+      await renderIn(
+        'dark',
+        <BackdropBlurTargetProvider value={contextTarget}>
+          <GlassSurface radius={16} testID="glass" />
+        </BackdropBlurTargetProvider>,
+      );
+      expect(screen.getByTestId('glass-blur', { includeHiddenElements: true }).props.blurTarget).toBe(contextTarget);
+    });
+
+    it('Android with no prop and no context target falls back to glass.fallback', async () => {
+      jest.replaceProperty(Platform, 'OS', 'android');
+      await renderIn(
+        'dark',
+        <BackdropBlurTargetProvider value={undefined}>
+          <GlassSurface radius={16} testID="glass" />
+        </BackdropBlurTargetProvider>,
+      );
+      expect(screen.queryByTestId('glass-blur')).toBeNull();
+      expect(screen.queryByTestId('glass-tint')).toBeNull();
+      expect(screen.getByTestId('glass')).toHaveStyle({ backgroundColor: darkTheme.glass.fallback });
+    });
   });
 });

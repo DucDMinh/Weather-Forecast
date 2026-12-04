@@ -125,7 +125,7 @@ function MinutelyChart({ samples, formatAt, precipitationUnit }: MinutelyChartPr
 
   if (rainy.length === 0) {
     return (
-      <Card testID="minutely-chart" style={styles.card}>
+      <Card testID="minutely-chart" glass style={styles.card}>
         <Text style={[type.body, { color: colors.text.primary }]}>{t('forecast:rainLine.none')}</Text>
       </Card>
     );
@@ -143,7 +143,7 @@ function MinutelyChart({ samples, formatAt, precipitationUnit }: MinutelyChartPr
   });
 
   return (
-    <Card testID="minutely-chart" style={styles.card}>
+    <Card testID="minutely-chart" glass style={styles.card}>
       <View accessible accessibilityLabel={summary} style={styles.bars}>
         {samples.map((sample) => (
           <View key={sample.dt} style={[styles.track, { backgroundColor: colors.bg.raised }]}>

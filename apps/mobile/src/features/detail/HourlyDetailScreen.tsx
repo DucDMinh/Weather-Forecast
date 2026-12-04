@@ -115,7 +115,7 @@ function HourCard({ hour, timezoneOffset, units }: HourCardProps) {
   });
 
   return (
-    <Card testID="hourly-card" style={styles.card}>
+    <Card testID="hourly-card" glass style={styles.card}>
       <Text style={[theme.type.label, { color: theme.colors.text.secondary }]}>{header}</Text>
       <View style={[styles.row, { gap: 14 }]}>
         <WeatherGlyph id={condition?.id} icon={condition?.icon} size={CARD_GLYPH_SIZE} />
@@ -144,7 +144,14 @@ function StatGrid({ hour, units }: { hour: Hourly; units: UnitSettings }) {
       {rows.map((row) => (
         <View key={row[0].id} style={[styles.gridRow, { gap: GRID_GAP }]}>
           {row.map((tile) => (
-            <StatTile key={tile.id} label={tile.label} value={tile.value} style={styles.fill} />
+            <StatTile
+              key={tile.id}
+              label={tile.label}
+              value={tile.value}
+              style={styles.fill}
+              glass
+              testID={`stat-tile-${tile.id}`}
+            />
           ))}
           {row.length === 1 ? <View style={styles.fill} /> : null}
         </View>
@@ -205,7 +212,7 @@ export function HourlyDetailScreen() {
   return (
     <WeatherBackdrop variant={backdropFor(condition?.id, condition?.icon)} kind="detail">
       <SafeAreaView style={styles.fill} edges={['top', 'left', 'right']}>
-        <ScreenHeader title={t('hourly:title')} onBack={() => router.back()} onWeather />
+        <ScreenHeader title={t('hourly:title')} onBack={() => router.back()} onWeather glass />
         {hasHours ? <HourlyDetailBody weather={weather} /> : null}
       </SafeAreaView>
     </WeatherBackdrop>

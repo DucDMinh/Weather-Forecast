@@ -195,7 +195,7 @@ export function DailyList({ daily, timezoneOffset }: DailyListProps) {
   return (
     <View>
       <SectionHeader title={t('home:section.daily')} onWeather onPressMore={() => router.push('/daily')} />
-      <Card padding="list">
+      <Card padding="list" glass>
         {daily.map((day, index) => (
           <DailyRow
             key={day.dt}

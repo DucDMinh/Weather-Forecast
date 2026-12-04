@@ -186,6 +186,20 @@ describe('HourlyDetailScreen (S8, R-26)', () => {
     }
   });
 
+  it('CR-014: glass hourly card + glass stat tiles on the photo backdrop; tab bar not glass', async () => {
+    seedStores();
+    await renderScreen();
+
+    expect(screen.getByTestId('weather-backdrop-blur-target')).toBeOnTheScreen();
+    expect(screen.getByTestId('weather-backdrop-layer-rain')).toBeOnTheScreen();
+    expect(screen.getByTestId('hourly-card-blur', { includeHiddenElements: true })).toBeOnTheScreen();
+    expect(screen.queryAllByTestId(/^stat-tile-.*-blur$/, { includeHiddenElements: true }).length).toBeGreaterThan(0);
+    // Tabs are not glass.
+    for (const tab of screen.getAllByRole('tab')) {
+      expect(within(tab).queryAllByTestId(/-blur$/)).toHaveLength(0);
+    }
+  });
+
   it('without cached weather renders only the header, and back calls the router', async () => {
     useLocationsStore.setState({ saved: [], selectedId: null, lastGps: null, gpsDenied: false });
     useWeatherStore.setState({ entries: {} });

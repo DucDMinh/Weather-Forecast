@@ -85,7 +85,7 @@
       "slug": "weather-photo-backdrop-glass",
       "workItem": "feature-weather-photo-backdrop-glass",
       "classification": "MODIFY",
-      "status": "in_progress",
+      "status": "done",
       "source": "user 2026-12-04: thêm hình nền theo tình trạng thời tiết; phần thông tin dùng hiệu ứng kính để thấy nền",
       "decisions": "user 2026-12-04: 4 ảnh first-party dùng chung light/dark; phạm vi Home + HourlyDetail + DailyDetail; kính cho card + header; expo-blur + fallback",
       "pending": [
@@ -111,13 +111,16 @@
         },
         {
           "task": "phase-1/task-03",
-          "status": "pending",
-          "note": "wiring 3 màn + measure contrast + spec-publish"
+          "status": "done",
+          "review": "STRICT PASS",
+          "round": 2,
+          "report": ".context/review-reports/feature-weather-photo-backdrop-glass-phase-1-task-03-round-2-review.md",
+          "note": "wiring 3 màn + measure contrast + spec-publish; typecheck/lint PASS; jest 63/63 suite 1240/1240; contrast PASS exit 0; không CRIT/MAJOR; residual manual SM-A515F/APK/build dev client không chặn"
         }
       ],
-      "changeFile": "spec/changes/2026-12-04-weather-photo-backdrop-glass.md",
+      "changeFile": "spec/changes/archive/2026-12-04-weather-photo-backdrop-glass.md",
       "startedAt": "2026-12-04",
-      "specDelta": "spec 1.5.2 → 1.6.0 (spec/updates/2026-12-04-weather-photo-backdrop-glass.md); scope v11 khi spec-publisher chạy",
+      "specDelta": "spec 1.5.2 → 1.6.0 (spec/updates/2026-12-04-weather-photo-backdrop-glass.md); scope v11 (spec/test-scope/current.json regenerated)",
       "assets": "apps/mobile/assets/backdrops/{sun,rain,overcast,night}.jpg (1080×2340, ~122-138 KB; asset gate đã mở 2026-12-04)",
       "specValidation": "PASS có điều kiện — 0 HIGH / 9 MED / 5 LOW / 1 INFO; đã vá plan; report .context/review-reports/feature-weather-photo-backdrop-glass-spec-validation.md (2026-12-04)"
     }
@@ -910,7 +913,7 @@
   "inProgressTask": null,
   "spec": {
     "specVersion": "1.6.0",
-    "scopeVersion": 10,
+    "scopeVersion": 11,
     "update": "spec/updates/2026-12-04-weather-photo-backdrop-glass.md"
   },
   "layer7": {

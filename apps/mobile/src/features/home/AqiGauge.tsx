@@ -124,7 +124,7 @@ export function AqiGauge({ air }: AqiGaugeProps) {
       <SectionHeader title={t('home:section.airQuality')} onWeather />
       {/* Card has no a11y props, so this wrapper makes the whole gauge one TalkBack sentence (§0.6). */}
       <View accessible accessibilityLabel={a11yLabel}>
-        <Card style={[styles.card, { gap: theme.space.xl }]}>
+        <Card glass style={[styles.card, { gap: theme.space.xl }]}>
           <GaugeRing level={level} />
           <View style={[styles.details, { gap: theme.space.md }]}>
             <View

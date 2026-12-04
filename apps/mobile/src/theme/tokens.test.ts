@@ -81,17 +81,29 @@ describe('theme tokens', () => {
     }
   });
 
-  it('has initial photo scrims for every variant, kind and theme (design-spec §3.0)', () => {
-    const initialScrim = {
-      dark: { top: 'rgba(7,20,38,0.55)', bottom: 'rgba(7,20,38,0.70)' },
-      light: { top: 'rgba(255,255,255,0.55)', bottom: 'rgba(255,255,255,0.75)' },
+  it('has the measured photo scrims per variant, kind and theme (design-spec §3.0/§3.4)', () => {
+    // Final alpha values measured by scripts/measure-backdrop-contrast.ps1 over the four bundled
+    // photos; the light theme needs a heavier white scrim at the dark bottom of every photo.
+    const measuredScrim = {
+      dark: {
+        sun: { top: 'rgba(7,20,38,0.72)', bottom: 'rgba(7,20,38,0.80)' },
+        rain: { top: 'rgba(7,20,38,0.62)', bottom: 'rgba(7,20,38,0.80)' },
+        overcast: { top: 'rgba(7,20,38,0.68)', bottom: 'rgba(7,20,38,0.80)' },
+        night: { top: 'rgba(7,20,38,0.72)', bottom: 'rgba(7,20,38,0.80)' },
+      },
+      light: {
+        sun: { top: 'rgba(255,255,255,0.62)', bottom: 'rgba(255,255,255,0.84)' },
+        rain: { top: 'rgba(255,255,255,0.62)', bottom: 'rgba(255,255,255,0.86)' },
+        overcast: { top: 'rgba(255,255,255,0.62)', bottom: 'rgba(255,255,255,0.86)' },
+        night: { top: 'rgba(255,255,255,0.70)', bottom: 'rgba(255,255,255,0.88)' },
+      },
     };
     for (const theme of [darkTheme, lightTheme]) {
-      const expected = initialScrim[theme.scheme];
+      const expected = measuredScrim[theme.scheme];
       for (const kind of ['home', 'detail'] as const) {
         expect(Object.keys(theme.scrim[kind]).sort()).toEqual([...WEATHER_BACKDROPS].sort());
         for (const variant of WEATHER_BACKDROPS) {
-          expect(theme.scrim[kind][variant]).toEqual(expected);
+          expect(theme.scrim[kind][variant]).toEqual(expected[variant]);
         }
       }
     }

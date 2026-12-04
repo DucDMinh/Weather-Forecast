@@ -254,7 +254,7 @@ export function HourlyStrip({ hourly, timezoneOffset }: HourlyStripProps) {
   return (
     <View>
       <SectionHeader title={t('home:section.hourly')} onWeather onPressMore={() => router.push('/hourly')} />
-      <Card style={{ paddingVertical: theme.space.lg, paddingHorizontal: theme.space.sm }}>
+      <Card glass style={{ paddingVertical: theme.space.lg, paddingHorizontal: theme.space.sm }}>
         <View style={styles.row}>
           {hours.map((hour, index) => (
             <HourlyColumn

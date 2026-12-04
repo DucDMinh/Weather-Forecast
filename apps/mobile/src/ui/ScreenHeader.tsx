@@ -5,6 +5,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { useTheme } from '@/theme/ThemeProvider';
 
+import type { GlassBlurTarget } from './BackdropBlurTarget';
 import { GlassSurface } from './GlassSurface';
 import { IconButton } from './IconButton';
 
@@ -18,10 +19,12 @@ type ScreenHeaderProps = {
   onWeather?: boolean;
   // CR-014: S8/S9 use the glass bar (blur + tint + bottom border); every other screen keeps the flat header.
   glass?: boolean;
+  // Android blur target override; defaults to the enclosing WeatherBackdrop's BlurTargetView (CR-014 F1).
+  blurTarget?: GlassBlurTarget;
   testID?: string;
 };
 
-export function ScreenHeader({ title, onBack, actions, onWeather = false, glass = false, testID }: ScreenHeaderProps) {
+export function ScreenHeader({ title, onBack, actions, onWeather = false, glass = false, blurTarget, testID }: ScreenHeaderProps) {
   const theme = useTheme();
   const { t } = useTranslation('common');
   // Header padding is 8 so the 48 dp icon aligns with the 20 dp screen margin; without a back
@@ -55,6 +58,7 @@ export function ScreenHeader({ title, onBack, actions, onWeather = false, glass 
       <GlassSurface
         radius={0}
         padding={{ vertical: theme.space.md, horizontal: theme.space.sm }}
+        blurTarget={blurTarget}
         style={styles.glassBar}
         testID={testID}
       >

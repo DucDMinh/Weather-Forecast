@@ -3,8 +3,9 @@
 // image leaves the gradient fallback intact. Variant changes crossfade over motion.bg while keeping the outgoing
 // layer mounted in place; reduce motion swaps instantly, and the new photo fades in on load.
 
-import { useEffect, useState, type PropsWithChildren } from 'react';
+import { useCallback, useEffect, useRef, useState, type ComponentRef, type PropsWithChildren } from 'react';
 import { AccessibilityInfo, Animated, Easing, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { BlurTargetView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 
@@ -12,6 +13,7 @@ import { useTheme } from '../theme/ThemeProvider';
 import type { BackdropGlow, BackdropScrim } from '../theme/tokens';
 import type { Backdrop } from '../weather/backdrop';
 import { BACKDROP_IMAGES } from '../weather/backdropImages';
+import { BackdropBlurTargetProvider, type GlassBlurTarget } from './BackdropBlurTarget';
 
 /** `home` = full stops + glow; `detail` = compressed 0·320·700 stops, no glow (token §2.2). */
 export type BackdropKind = 'home' | 'detail';
@@ -156,6 +158,16 @@ export function WeatherBackdrop({ variant, kind, style, children }: WeatherBackd
   const reduceMotion = useReduceMotion();
   const [layers, setLayers] = useState<Layer[]>(() => [{ id: 0, variant, fade: new Animated.Value(1) }]);
   const [nextId, setNextId] = useState(1);
+  // Android's BlurView needs the BlurTargetView that wraps the photo + scrim (SDK 58). Publish the ref
+  // only after the native view exists: a null target would make BlurView fall back to "none" while its
+  // tint stays translucent. Before that, glass children use the opaque glass.fallback instead.
+  const attachedTarget = useRef<ComponentRef<typeof View> | null>(null);
+  const [blurTarget, setBlurTarget] = useState<GlassBlurTarget | undefined>(undefined);
+  const attachBlurTarget = useCallback((node: ComponentRef<typeof View> | null) => {
+    if (attachedTarget.current === node) return;
+    attachedTarget.current = node;
+    setBlurTarget(node ? { current: node } : undefined);
+  }, []);
 
   // Adjust state during render (not in an effect) so the new layer's first frame is already at opacity 0,
   // while keeping the outgoing layer's key/parent stable so its decoded photo and scrim stay mounted.
@@ -184,16 +196,24 @@ export function WeatherBackdrop({ variant, kind, style, children }: WeatherBackd
 
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.bg.app }, style]}>
-      {layers.map((layer) => (
-        <Animated.View
-          key={layer.id}
-          style={[StyleSheet.absoluteFill, { opacity: layer.fade }]}
-          testID={`weather-backdrop-layer-${layer.variant}`}
-        >
-          <BackdropLayer variant={layer.variant} kind={kind} reduceMotion={reduceMotion} />
-        </Animated.View>
-      ))}
-      {children}
+      <BlurTargetView
+        ref={attachBlurTarget}
+        testID="weather-backdrop-blur-target"
+        collapsable={false}
+        pointerEvents="none"
+        style={StyleSheet.absoluteFill}
+      >
+        {layers.map((layer) => (
+          <Animated.View
+            key={layer.id}
+            style={[StyleSheet.absoluteFill, { opacity: layer.fade }]}
+            testID={`weather-backdrop-layer-${layer.variant}`}
+          >
+            <BackdropLayer variant={layer.variant} kind={kind} reduceMotion={reduceMotion} />
+          </Animated.View>
+        ))}
+      </BlurTargetView>
+      <BackdropBlurTargetProvider value={blurTarget}>{children}</BackdropBlurTargetProvider>
     </View>
   );
 }

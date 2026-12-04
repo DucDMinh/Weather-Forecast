@@ -280,14 +280,23 @@ const DETAIL_STOP_OFFSETS = [0, 320, 700] as const;
 const DARK_HOME_STOP_OFFSETS = [0, 460, 980] as const;
 const LIGHT_HOME_STOP_OFFSETS = [0, 460, 900] as const;
 
-// Scrim over the backdrop photo (design-spec §3.0). One initial alpha per theme; task 03 may tune per
-// variant by replacing individual entries of a BackdropScrimSet.
-const darkScrim: BackdropScrim = { top: 'rgba(7,20,38,0.55)', bottom: 'rgba(7,20,38,0.70)' };
-const lightScrim: BackdropScrim = { top: 'rgba(255,255,255,0.55)', bottom: 'rgba(255,255,255,0.75)' };
+// Scrim over the backdrop photo (design-spec §3.0). One alpha set per theme, listed per variant so a
+// brighter photo (sun/night sky) can carry a heavier scrim and keep onWeather.* text at 4.5:1 (task 03
+// measurement over the four bundled photos). Light theme needs a heavier white scrim because its dark
+// text also sits on the photo bottom, which is much darker than the top.
+const darkScrims: BackdropScrimSet = {
+  sun: { top: 'rgba(7,20,38,0.72)', bottom: 'rgba(7,20,38,0.80)' },
+  rain: { top: 'rgba(7,20,38,0.62)', bottom: 'rgba(7,20,38,0.80)' },
+  overcast: { top: 'rgba(7,20,38,0.68)', bottom: 'rgba(7,20,38,0.80)' },
+  night: { top: 'rgba(7,20,38,0.72)', bottom: 'rgba(7,20,38,0.80)' },
+};
 
-function buildScrims(scrim: BackdropScrim): BackdropScrimSet {
-  return { sun: { ...scrim }, rain: { ...scrim }, overcast: { ...scrim }, night: { ...scrim } };
-}
+const lightScrims: BackdropScrimSet = {
+  sun: { top: 'rgba(255,255,255,0.62)', bottom: 'rgba(255,255,255,0.84)' },
+  rain: { top: 'rgba(255,255,255,0.62)', bottom: 'rgba(255,255,255,0.86)' },
+  overcast: { top: 'rgba(255,255,255,0.62)', bottom: 'rgba(255,255,255,0.86)' },
+  night: { top: 'rgba(255,255,255,0.70)', bottom: 'rgba(255,255,255,0.88)' },
+};
 
 function buildBackdrops(
   palette: BackdropPalette,
@@ -445,7 +454,7 @@ export const darkTheme: Theme = {
     home: buildBackdrops(darkBackdropPalette, DARK_HOME_STOP_OFFSETS, darkHomeGlows),
     detail: buildBackdrops(darkBackdropPalette, DETAIL_STOP_OFFSETS, {}),
   },
-  scrim: { home: buildScrims(darkScrim), detail: buildScrims(darkScrim) },
+  scrim: { home: darkScrims, detail: darkScrims },
   elevation: darkElevation,
   ...sharedScales,
 };
@@ -458,7 +467,7 @@ export const lightTheme: Theme = {
     home: buildBackdrops(lightBackdropPalette, LIGHT_HOME_STOP_OFFSETS, lightHomeGlows),
     detail: buildBackdrops(lightBackdropPalette, DETAIL_STOP_OFFSETS, {}),
   },
-  scrim: { home: buildScrims(lightScrim), detail: buildScrims(lightScrim) },
+  scrim: { home: lightScrims, detail: lightScrims },
   elevation: lightElevation,
   ...sharedScales,
 };

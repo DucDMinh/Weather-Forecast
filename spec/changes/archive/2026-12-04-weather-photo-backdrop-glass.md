@@ -1,7 +1,7 @@
 ---
 id: weather-photo-backdrop-glass
 type: feature
-status: pending
+status: done
 created: 2026-12-04
 ---
 

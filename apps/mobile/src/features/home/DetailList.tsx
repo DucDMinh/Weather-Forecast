@@ -53,7 +53,7 @@ export function DetailList({ current }: DetailListProps) {
   return (
     <View testID="details-block">
       <SectionHeader title={t('home:section.details')} onWeather />
-      <Card padding="list">
+      <Card padding="list" glass>
         {rows.map((row, index) => (
           <DetailRow key={row.id} {...row} showDivider={index < rows.length - 1} />
         ))}
