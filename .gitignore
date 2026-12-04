@@ -43,4 +43,5 @@ apps/mobile/ios/
 apps/mobile/dist/
 
 .agents
+.opencode
 AGENTS.md
