@@ -101,6 +101,18 @@ flowchart TD
 
 Giá trị gradient: token §2. Ở đây là **map mã OWM → biến thể**, quy tắc áp dụng và bảng đo tương phản.
 
+### 3.0 Ảnh nền (CR-014, user duyệt 2026-12-04)
+
+- **Nguồn ảnh:** user cung cấp 4 ảnh first-party (`sun.jpg`, `rain.jpg`, `overcast.jpg`, `night.jpg`) tại `apps/mobile/assets/backdrops/` — 1080×2340, JPG quality 84, tổng ~523 KB (đã cắt watermark góc dưới; ảnh gốc lưu ngoài repo). Ảnh do Gemini tạo theo yêu cầu user; user xác nhận quyền sử dụng (first-party). Không dùng ảnh bên thứ ba.
+- **Hiển thị:** ảnh phủ **cover toàn màn** (`resizeMode="cover"`, fixed, không cuộn theo nội dung), nằm dưới scrim và nội dung. Ảnh dùng chung light/dark; khác theme bằng scrim + tint. Không parallax, không zoom animation (tránh giật trên máy yếu).
+- **Scrim (bắt buộc):** lớp gradient theo theme phủ lên ảnh, khởi điểm:
+  - dark: `rgba(7,20,38,0.55)` đỉnh → `rgba(7,20,38,0.70)` đáy;
+  - light: `rgba(255,255,255,0.55)` đỉnh → `rgba(255,255,255,0.75)` đáy.
+  Giá trị cuối chỉnh theo ảnh thật để đạt §3.4; được phép khác nhau theo biến thể (vd ảnh `sun` sáng → alpha cao hơn).
+- **Fallback:** ảnh thiếu/lỗi tải → dùng gradient hiện tại (§3.1-§3.4) làm nền; không crash, không màn trắng.
+- **Chuyển biến thể:** crossfade 400 ms (`motion.bg`); reduce motion → đổi tức thì. Ảnh mới fade-in khi `onLoad` (opacity 0 → 1) trên gradient fallback; đặt `fadeDuration={0}` cho `Image` để không cộng dồn 2 hiệu ứng; không flash trắng/đen giữa 2 biến thể.
+- **Phạm vi kính (G-13):** chỉ màn thời tiết (Home/S8/S9) và chỉ `Card` nội dung thời tiết + `HomeHeader` + `ScreenHeader`; `AlertCard`, `StatusBanner`, `BannerSlot`, tab bar giữ nền đặc hiện tại. `SectionHeader` không kính (chữ trực tiếp trên scrim).
+
 ### 3.1 Bảng map mã OWM → biến thể nền (**Duyệt** OQ-D2, 4 biến thể)
 
 Đầu vào: `weather[0].id` (mã điều kiện) + `weather[0].icon` (hậu tố `d` ngày / `n` đêm) của **current** (Home) hoặc của Home vị trí đó (màn chi tiết dùng **cùng biến thể với Home của vị trí**, không đổi theo tab để tránh nền nháy, **ĐX**).
@@ -140,11 +152,11 @@ Ca test Jest tối thiểu (R-28 AC):
 
 ### 3.2 Áp dụng
 
-- Home: gradient là nền của **nội dung cuộn** (pager mỗi vị trí 1 nền riêng), stop tính từ đỉnh vùng nội dung. Vượt stop cuối → `bg.app`.
-- Màn chi tiết (S8, S9): stop nén 0 · 320 · 700, không quầng radial.
+- Home: mỗi vị trí trong pager có 1 nền riêng theo biến thể của vị trí đó — ảnh cover full-screen + scrim §3.0 (CR-014). Nội dung cuộn phía trên. Fallback gradient: stop tính từ đỉnh vùng nội dung; vượt stop cuối → `bg.app`.
+- Màn chi tiết (S8, S9): dùng cùng biến thể với Home của vị trí, cùng ảnh + scrim; fallback gradient stop nén 0 · 320 · 700, không quầng radial.
 - Các màn khác (Drawer, Places, AddPlace, Settings, Paywall, Onboarding, lỗi): nền phẳng `bg.app`.
 - Dữ liệu mới làm đổi biến thể → crossfade 400 ms (reduce motion: đổi tức thì).
-- Trên gradient chỉ dùng role `onWeather.*` cho chữ/icon (token §1.3). Card trên gradient dùng `bg.surface` đặc hoặc `bg.surfaceOverlay`.
+- Trên ảnh/scrim chỉ dùng role `onWeather.*` cho chữ/icon nằm ngoài card (token §1.3). Card trên nền dùng biến thể `glass` (§4.4), không dùng `bg.surface` đặc.
 
 ### 3.3 Lệch so với mẫu để đạt tương phản (**ĐX-a11y, đã duyệt 2026-11-29**, OQ-D1)
 
@@ -189,6 +201,8 @@ Biến thể `overcast` (OQ-D2): dark `#45505C → #1F2A37 → #071426`, light `
 
 Mọi ô đạt. Quét toàn vùng 0-320 dp (không chỉ các hộp chữ) với quầng 0.20 cho min 5.29 (`#EAF2FB`) và 4.73 (`#DCE6F2`), nên mọi độ dịch nội dung (khối cảnh báo cao hơn, card ngoại tuyến) vẫn đạt. Builder không được đổi màu chữ trên gradient ngoài role `onWeather.*`; nếu đổi geometry gradient phải đo lại (script đo: mô tả ở §9).
 
+**CR-014 — ảnh nền:** bảng trên giữ làm **fallback gradient**. Với ảnh nền, phải đo lại trên **4 ảnh thật × 2 theme** sau scrim §3.0; nếu điểm xấu nhất không đạt, tăng alpha scrim của biến thể đó và ghi giá trị đã dùng vào mục này. Chữ trong card kính đo trên nền tint (§4.4), **không** đo trực tiếp trên ảnh. Tab bar (tab đang chọn + tab khác + nhãn ngày) đo trên scrim tại vùng tab; cả 2 vùng (card, tab) phải đạt ngưỡng 4.5/3 ở **mọi** biến thể × theme. Ảnh `sun` là ca rủi ro nhất (nền sáng) — nếu không đạt, tăng alpha scrim riêng cho `sun` trước khi đổi màu chữ.
+
 ---
 
 ## 4. Component tái dùng
@@ -198,10 +212,12 @@ Mỗi component: props chính · token · trạng thái · a11y. Tên gợi ý c
 ### 4.1 `ScreenHeader`
 - Dùng: Places, AddPlace, Settings, Hourly, Daily. Hàng: `IconButton` back (48) · tiêu đề `screenTitle` · tối đa 2 `IconButton` phải. Padding 12/8 (dọc/ngang), gap 4.
 - Trên gradient (S8, S9) dùng `onWeather.*`; còn lại `text.primary`.
+- **CR-014 (S8, S9):** header dùng thanh kính (`GlassSurface`, §4.4b): blur + tint theo theme + viền dưới 1 `glass.border`; chữ/icon `onWeather.*`. Các màn khác giữ nền phẳng.
 - a11y: tiêu đề `accessibilityRole="header"`; back label "Quay lại".
 
 ### 4.2 `HomeHeader`
 - ☰ (48, label "Mở menu") · khối giữa: ghim `icon.inline` màu `accent.sky`/`onWeather.link` + tên vị trí `locationTitle` (1 dòng, ellipsize) · dòng 2 `caption` `onWeather.secondary`: "{thứ}, {ngày} · {giờ} · Cập nhật lúc {HH:MM}" · "+" (48, `icon.action`, label "Thêm vị trí").
+- **CR-014:** bọc trong `GlassSurface` radius 24, margin ngang 12, padding 4/8; nền kính theo theme + viền `glass.border`. Chấm trang và các nút giữ nguyên. Header vẫn nằm trên scrim nên chữ đạt §3.4.
 - **Chấm trang (Duyệt OQ-D5):** khi có **≥ 2 vị trí**, thêm hàng chấm dưới dòng ngày giờ (canh trái theo tên vị trí, margin trên 4, gap 6): chấm đang xem 8 dp `onWeather.primary`, chấm khác 6 dp `onWeather.secondary` opacity 0.5. Không tương tác (vuốt pager để đổi). TalkBack: hàng chấm ẩn; header đọc "{tên vị trí}, vị trí {i} trên {n}". 1 vị trí → không render hàng chấm.
 - Ghim chỉ hiện khi vị trí đang xem là GPS (**ĐX**: mẫu luôn hiện ghim; dùng ghim để phân biệt GPS với vị trí lưu).
 
@@ -209,11 +225,26 @@ Mỗi component: props chính · token · trạng thái · a11y. Tên gợi ý c
 - Hàng: tiêu đề `sectionTitle` (h2) + link tuỳ chọn ("Thêm", `bodyS`, `accent.sky`/`onWeather.link`). Gap tới card 12.
 - Chỉ khối theo giờ và theo ngày có link (R-21). Link vùng chạm cao 44, `hitSlop` ngang 12.
 - Biến thể `overline` (Settings, Paywall): `overline` màu `accent.sky`, không link.
+- **CR-014:** trên màn thời tiết giữ chữ trực tiếp trên nền (không kính); nếu đo tương phản không đạt thì thêm scrim cục bộ, không đổi sang card.
 
 ### 4.4 `Card`
 - `bg.surface`, `radius.card` 20, `elevation.card`. Padding: `list` = 4/16 (dọc/ngang) chứa các hàng có divider; `content` = 20.
 - Biến thể `overlay` (`bg.surfaceOverlay`) cho card trên gradient (thẻ ngày đang chọn).
 - Không lồng card trong card.
+- **Biến thể `glass` (CR-014, mặc định trên màn thời tiết Home/S8/S9):** nền = `BlurView` (`expo-blur`, intensity ~30-40) + tint `glass.background` + viền 1 `glass.border`; giữ `radius.card`; giảm `elevation` (kính không đổ bóng mạnh). Fallback khi blur không hỗ trợ/giảm hiệu năng: nền đặc `glass.fallback` (alpha cao hơn) + viền, không BlurView.
+
+### 4.4b Token kính (CR-014, đề xuất — chốt sau khi đo ảnh thật)
+
+| Token | Dark | Light |
+|---|---|---|
+| `glass.background` | `rgba(7,20,38,0.55)` | `rgba(255,255,255,0.55)` |
+| `glass.fallback` | `rgba(7,20,38,0.84)` | `rgba(255,255,255,0.86)` |
+| `glass.border` | `rgba(255,255,255,0.14)` | `rgba(7,20,38,0.10)` |
+| `glass.blurIntensity` | 30 | 40 |
+
+`GlassSurface` là component dùng chung cho `Card` (variant glass) + `HomeHeader` + `ScreenHeader`; nhận `radius`, `padding`, `testID`. Fallback chọn bằng `Platform`/khả năng blur, không crash trên máy không hỗ trợ.
+
+**A11y + fallback (CR-014):** lớp blur/tint/viền là **trang trí** — đặt `pointerEvents="none"`, `accessible={false}`, không thêm node TalkBack; children (chữ/nút) nằm trên và giữ nguyên role/label/hit target ≥ 44. Nút bên trong kính phải bấm được (test press). Fallback kích hoạt khi `expo-blur` không khả dụng/không hỗ trợ hoặc prop `blur={false}`; Jest mock `expo-blur` để test cả 2 nhánh. Blur thật chỉ xác nhận trên Android 13 (SM-A515F) sau khi build lại dev client; nếu chưa build được → ghi residual, không chặn nếu fallback + test PASS.
 
 ### 4.5 `HourlyStrip` (Forecast row, theo giờ)
 - Card padding 16/8. 6 cột bằng nhau (Home hiện 6 giờ đầu, mẫu không có cuộn ngang). Mỗi cột: nhãn giờ `label` (`text.secondaryStrong`; cột đầu "Bây giờ" màu `accent.sky`) · glyph `weather.hourly` 28 · nhiệt độ `bodyL`/500.

@@ -1,11 +1,20 @@
 import type { ReactElement } from 'react';
 import { AccessibilityInfo, Animated } from 'react-native';
-import { act, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 
 import { ThemeProvider } from '../theme/ThemeProvider';
 import { WEATHER_BACKDROPS, darkTheme, lightTheme, type ColorScheme } from '../theme/tokens';
+import { BACKDROP_IMAGES } from '../weather/backdropImages';
 import { WeatherBackdrop, type BackdropKind } from './WeatherBackdrop';
 import { DEFAULT_GLYPH, WeatherGlyph, glyphFor, type GlyphKind } from './WeatherGlyph';
+
+type MinimalFs = {
+  readFileSync(file: string): { readonly length: number; readonly [index: number]: number };
+  readFileSync(file: string, encoding: 'utf8'): string;
+  statSync(file: string): { isFile(): boolean; size: number };
+};
+declare const require: (id: 'fs') => MinimalFs;
+const fs = require('fs');
 
 // The real component hands processColor() ints to the native view; a pass-through host keeps the raw token strings.
 jest.mock('expo-linear-gradient', () => {
@@ -28,6 +37,30 @@ afterEach(() => {
   jest.useRealTimers();
 });
 
+describe('BACKDROP_IMAGES', () => {
+  it('maps each variant to its distinct bundled JPEG asset on disk', () => {
+    const mobileRoot = (expect.getState().testPath ?? '').replace(/\\/g, '/').split('/').slice(0, -3).join('/');
+    expect(mobileRoot.endsWith('apps/mobile')).toBe(true);
+    expect(Object.keys(BACKDROP_IMAGES).sort()).toEqual([...WEATHER_BACKDROPS].sort());
+
+    const mapSource = fs.readFileSync(`${mobileRoot}/src/weather/backdropImages.ts`, 'utf8');
+    for (const variant of WEATHER_BACKDROPS) {
+      expect(BACKDROP_IMAGES[variant]).toBeDefined();
+      expect(mapSource).toMatch(
+        new RegExp(`\\b${variant}\\s*:\\s*require\\(\\s*['"]\\.\\./\\.\\./assets/backdrops/${variant}\\.jpg['"]\\s*\\)`),
+      );
+      const assetPath = `${mobileRoot}/assets/backdrops/${variant}.jpg`;
+      const stat = fs.statSync(assetPath);
+      expect(stat.isFile()).toBe(true);
+      expect(stat.size).toBeGreaterThan(0);
+      const bytes = fs.readFileSync(assetPath);
+      // JPEG SOI marker 0xFF 0xD8.
+      expect(bytes[0]).toBe(0xff);
+      expect(bytes[1]).toBe(0xd8);
+    }
+  });
+});
+
 describe('WeatherBackdrop', () => {
   const kinds: BackdropKind[] = ['home', 'detail'];
   const cases = (['dark', 'light'] as const).flatMap((scheme) =>
@@ -47,6 +80,16 @@ describe('WeatherBackdrop', () => {
     expect(gradient).toHaveStyle({ height: lastOffset });
     expect(screen.queryAllByTestId('weather-backdrop-glow')).toHaveLength(spec.glow ? 1 : 0);
     expect(screen.getByTestId(`weather-backdrop-layer-${variant}`)).toBeTruthy();
+
+    const image = screen.getByTestId(`weather-backdrop-image-${variant}`, { includeHiddenElements: true });
+    expect(image.props.source).toBe(BACKDROP_IMAGES[variant]);
+    expect(image.props.resizeMode).toBe('cover');
+    expect(image.props.fadeDuration).toBe(0);
+    expect(image.props.pointerEvents).toBe('none');
+    expect(image.props.accessible).toBe(false);
+    expect(image.props.importantForAccessibility).toBe('no');
+    // The scrim only covers a decoded image, never the gradient fallback.
+    expect(screen.queryByTestId('weather-backdrop-scrim', { includeHiddenElements: true })).toBeNull();
   });
 
   it('detail backdrops never draw the radial glow', async () => {
@@ -55,16 +98,105 @@ describe('WeatherBackdrop', () => {
     expect(screen.queryByTestId('weather-backdrop-glow')).toBeNull();
   });
 
-  it('crossfades over motion.bg when the variant changes', async () => {
+  it('fades the image in on load, then draws the theme scrim above it', async () => {
+    mockReduceMotion(false);
+    const timing = jest.spyOn(Animated, 'timing');
+    await render(withTheme('dark', <WeatherBackdrop variant="sun" kind="home" />));
+
+    const image = screen.getByTestId('weather-backdrop-image-sun', { includeHiddenElements: true });
+    expect(image).toHaveStyle({ opacity: 0 });
+    expect(screen.queryByTestId('weather-backdrop-scrim', { includeHiddenElements: true })).toBeNull();
+
+    await fireEvent(image, 'load');
+
+    const scrim = screen.getByTestId('weather-backdrop-scrim', { includeHiddenElements: true });
+    expect(scrim.props.colors).toEqual([darkTheme.scrim.home.sun.top, darkTheme.scrim.home.sun.bottom]);
+    expect(scrim.props.locations).toEqual([0, 1]);
+    expect(scrim.props.accessible).toBe(false);
+    expect(scrim.props.importantForAccessibility).toBe('no');
+    expect(screen.getByTestId('weather-backdrop-gradient')).toBeTruthy();
+    expect(timing).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ toValue: 1, duration: darkTheme.motion.bg, useNativeDriver: true }),
+    );
+  });
+
+  it('falls back to the gradient (no image, no scrim) when the image fails', async () => {
+    mockReduceMotion(false);
+    await render(withTheme('dark', <WeatherBackdrop variant="sun" kind="home" />));
+
+    await fireEvent(screen.getByTestId('weather-backdrop-image-sun', { includeHiddenElements: true }), 'error');
+
+    expect(screen.queryByTestId('weather-backdrop-image-sun', { includeHiddenElements: true })).toBeNull();
+    expect(screen.queryByTestId('weather-backdrop-scrim', { includeHiddenElements: true })).toBeNull();
+    expect(screen.getByTestId('weather-backdrop-gradient')).toBeTruthy();
+    expect(screen.getByTestId('weather-backdrop-glow')).toBeTruthy();
+  });
+
+  it('shows the loaded image immediately (no fade) when reduce motion is on', async () => {
+    mockReduceMotion(true);
+    const timing = jest.spyOn(Animated, 'timing');
+    await render(withTheme('light', <WeatherBackdrop variant="night" kind="detail" />));
+
+    const image = screen.getByTestId('weather-backdrop-image-night', { includeHiddenElements: true });
+    await fireEvent(image, 'load');
+
+    expect(image).toHaveStyle({ opacity: 1 });
+    expect(timing).not.toHaveBeenCalled();
+    const scrim = screen.getByTestId('weather-backdrop-scrim', { includeHiddenElements: true });
+    expect(scrim.props.colors).toEqual([lightTheme.scrim.detail.night.top, lightTheme.scrim.detail.night.bottom]);
+  });
+
+  it('updates scrim colours in place without resetting the loaded photo when the theme switches', async () => {
+    mockReduceMotion(false);
+    jest.useFakeTimers();
+    await render(withTheme('dark', <WeatherBackdrop variant="sun" kind="home" />));
+
+    const sunLayer = screen.getByTestId('weather-backdrop-layer-sun');
+    const sunImage = within(sunLayer).getByTestId('weather-backdrop-image-sun', { includeHiddenElements: true });
+    await fireEvent(sunImage, 'load');
+    await act(async () => {
+      jest.runAllTimers();
+    });
+    expect(within(sunLayer).getByTestId('weather-backdrop-scrim', { includeHiddenElements: true }).props.colors).toEqual([
+      darkTheme.scrim.home.sun.top,
+      darkTheme.scrim.home.sun.bottom,
+    ]);
+
+    const timing = jest.spyOn(Animated, 'timing');
+    await screen.rerender(withTheme('light', <WeatherBackdrop variant="sun" kind="home" />));
+
+    // Same host instances after the theme switch: the photo is not remounted or reset, only the scrim colours change in place.
+    expect(screen.getByTestId('weather-backdrop-layer-sun')).toBe(sunLayer);
+    expect(within(sunLayer).getByTestId('weather-backdrop-image-sun', { includeHiddenElements: true })).toBe(sunImage);
+    expect(within(sunLayer).getByTestId('weather-backdrop-scrim', { includeHiddenElements: true }).props.colors).toEqual([
+      lightTheme.scrim.home.sun.top,
+      lightTheme.scrim.home.sun.bottom,
+    ]);
+    expect(timing).not.toHaveBeenCalled();
+  });
+
+  it('crossfades over motion.bg when the variant changes while keeping the outgoing photo and scrim intact', async () => {
     mockReduceMotion(false);
     const timing = jest.spyOn(Animated, 'timing');
     jest.useFakeTimers();
     await render(withTheme('dark', <WeatherBackdrop variant="sun" kind="home" />));
     expect(timing).not.toHaveBeenCalled();
 
+    const sunLayer = screen.getByTestId('weather-backdrop-layer-sun');
+    const sunImage = within(sunLayer).getByTestId('weather-backdrop-image-sun', { includeHiddenElements: true });
+    await fireEvent(sunImage, 'load');
+    await act(async () => {
+      jest.runAllTimers();
+    });
+    expect(within(sunLayer).getByTestId('weather-backdrop-scrim', { includeHiddenElements: true })).toBeTruthy();
+    timing.mockClear();
+
     await screen.rerender(withTheme('dark', <WeatherBackdrop variant="rain" kind="home" />));
-    // Both layers are on screen while the new one fades in from 0.
-    expect(screen.getByTestId('weather-backdrop-layer-sun')).toBeTruthy();
+    // Both layers stay on screen and the outgoing sun layer keeps the exact same host instances (photo + scrim intact).
+    expect(screen.getByTestId('weather-backdrop-layer-sun')).toBe(sunLayer);
+    expect(within(sunLayer).getByTestId('weather-backdrop-image-sun', { includeHiddenElements: true })).toBe(sunImage);
+    expect(within(sunLayer).getByTestId('weather-backdrop-scrim', { includeHiddenElements: true })).toBeTruthy();
     expect(screen.getByTestId('weather-backdrop-layer-rain')).toHaveStyle({ opacity: 0 });
     // The native-driver mock under Jest does not honour the duration, so assert the animation config instead.
     expect(timing).toHaveBeenCalledTimes(1);

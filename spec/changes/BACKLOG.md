@@ -21,6 +21,7 @@
 | CR-011 | `firstPurchase` của `/v1/billing/verify` phải theo INSTALL (không theo token) để `Aj_Purchase` chỉ bắn 1 lần (R-46) | bug (+spec clarify R-46/R-07) | done | `spec/changes/archive/2026-12-02-first-purchase-per-install.md` | 2026-12-02 | 2026-12-02 |
 | CR-012 | **[ƯU TIÊN 1]** Thông báo đẩy đến lúc app đang mở thì không hiện (L13-k) | bug | done | `spec/changes/archive/2026-12-03-push-foreground-not-shown.md` | 2026-12-03 | 2026-12-03 |
 | CR-013 | **[ƯU TIÊN 1]** Giờ tóm tắt chỉ chọn được theo bước 30 phút, trái design-spec (L13-l) | bug | done | `spec/changes/archive/2026-12-03-summary-time-picker.md` | 2026-12-03 | 2026-12-03 |
+| CR-014 | Ảnh nền theo thời tiết (4 biến thể, user cung cấp) + card/header hiệu ứng kính trên Home & chi tiết giờ/ngày | feature (MODIFY) | in_progress | `spec/changes/2026-12-04-weather-photo-backdrop-glass.md` | 2026-12-04 | |
 
 > **Thứ tự cho session sau (user yêu cầu 2026-12-03):** làm CR-012 và CR-013 trước mọi việc khác (kể cả mở Layer 14).
 

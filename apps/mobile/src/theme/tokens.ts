@@ -68,6 +68,13 @@ export interface BackdropSpec {
 
 export type BackdropSet = Record<WeatherBackdrop, BackdropSpec>;
 
+export interface BackdropScrim {
+  top: string;
+  bottom: string;
+}
+
+export type BackdropScrimSet = Record<WeatherBackdrop, BackdropScrim>;
+
 export type FontWeight = '300' | '400' | '500' | '700';
 
 export interface TextStyleToken {
@@ -248,6 +255,15 @@ const DETAIL_STOP_OFFSETS = [0, 320, 700] as const;
 const DARK_HOME_STOP_OFFSETS = [0, 460, 980] as const;
 const LIGHT_HOME_STOP_OFFSETS = [0, 460, 900] as const;
 
+// Scrim over the backdrop photo (design-spec §3.0). One initial alpha per theme; task 03 may tune per
+// variant by replacing individual entries of a BackdropScrimSet.
+const darkScrim: BackdropScrim = { top: 'rgba(7,20,38,0.55)', bottom: 'rgba(7,20,38,0.70)' };
+const lightScrim: BackdropScrim = { top: 'rgba(255,255,255,0.55)', bottom: 'rgba(255,255,255,0.75)' };
+
+function buildScrims(scrim: BackdropScrim): BackdropScrimSet {
+  return { sun: { ...scrim }, rain: { ...scrim }, overcast: { ...scrim }, night: { ...scrim } };
+}
+
 function buildBackdrops(
   palette: BackdropPalette,
   offsets: readonly [number, number, number],
@@ -382,6 +398,7 @@ export interface Theme {
   scheme: ColorScheme;
   colors: ColorRoles;
   backdrops: { home: BackdropSet; detail: BackdropSet };
+  scrim: { home: BackdropScrimSet; detail: BackdropScrimSet };
   elevation: ElevationSet;
   type: typeof typography;
   space: typeof space;
@@ -401,6 +418,7 @@ export const darkTheme: Theme = {
     home: buildBackdrops(darkBackdropPalette, DARK_HOME_STOP_OFFSETS, darkHomeGlows),
     detail: buildBackdrops(darkBackdropPalette, DETAIL_STOP_OFFSETS, {}),
   },
+  scrim: { home: buildScrims(darkScrim), detail: buildScrims(darkScrim) },
   elevation: darkElevation,
   ...sharedScales,
 };
@@ -412,6 +430,7 @@ export const lightTheme: Theme = {
     home: buildBackdrops(lightBackdropPalette, LIGHT_HOME_STOP_OFFSETS, lightHomeGlows),
     detail: buildBackdrops(lightBackdropPalette, DETAIL_STOP_OFFSETS, {}),
   },
+  scrim: { home: buildScrims(lightScrim), detail: buildScrims(lightScrim) },
   elevation: lightElevation,
   ...sharedScales,
 };

@@ -1,6 +1,6 @@
 {
   "mode": "maintenance",
-  "activeWorkItem": "start/weather-app",
+  "activeWorkItem": "feature-weather-photo-backdrop-glass",
   "features": [
     {
       "id": "CR-001",
@@ -79,6 +79,44 @@
       "residualRisk": "Test Postgres chưa chạy local (CI job api chạy sau export); PowerShell chưa chạy trực tiếp; db_migrate không còn kiểm route /v1/weather qua app_with_database (MINOR)",
       "liveVerify": "2026-12-02: 21.0286,105.7836 → 23.03 °C Clouds (OWM thật), không còn -0.5",
       "completedAt": "2026-12-02"
+    },
+    {
+      "id": "CR-014",
+      "slug": "weather-photo-backdrop-glass",
+      "workItem": "feature-weather-photo-backdrop-glass",
+      "classification": "MODIFY",
+      "status": "in_progress",
+      "source": "user 2026-12-04: thêm hình nền theo tình trạng thời tiết; phần thông tin dùng hiệu ứng kính để thấy nền",
+      "decisions": "user 2026-12-04: 4 ảnh first-party dùng chung light/dark; phạm vi Home + HourlyDetail + DailyDetail; kính cho card + header; expo-blur + fallback",
+      "pending": [
+        "build lại dev client Android sau khi thêm expo-blur",
+        "manual SM-A515F: 4 biến thể × 2 theme"
+      ],
+      "tasks": [
+        {
+          "task": "phase-1/task-01",
+          "status": "done",
+          "review": "STRICT PASS",
+          "round": 2,
+          "report": ".context/review-reports/feature-weather-photo-backdrop-glass-phase-1-task-01-round-2-review.md",
+          "note": "ảnh nền + fallback gradient + crossfade"
+        },
+        {
+          "task": "phase-1/task-02",
+          "status": "pending",
+          "note": "glass tokens + GlassSurface + Card/header"
+        },
+        {
+          "task": "phase-1/task-03",
+          "status": "pending",
+          "note": "wiring 3 màn + đo contrast + spec-publish"
+        }
+      ],
+      "changeFile": "spec/changes/2026-12-04-weather-photo-backdrop-glass.md",
+      "startedAt": "2026-12-04",
+      "specDelta": "spec 1.5.2 → 1.6.0 (spec/updates/2026-12-04-weather-photo-backdrop-glass.md); scope v11 khi spec-publisher chạy",
+      "assets": "apps/mobile/assets/backdrops/{sun,rain,overcast,night}.jpg (1080×2340, ~122-138 KB; asset gate đã mở 2026-12-04)",
+      "specValidation": "PASS có điều kiện — 0 HIGH / 9 MED / 5 LOW / 1 INFO; đã vá plan; report .context/review-reports/feature-weather-photo-backdrop-glass-spec-validation.md (2026-12-04)"
     }
   ],
   "bugs": [
@@ -868,9 +906,9 @@
   ],
   "inProgressTask": null,
   "spec": {
-    "specVersion": "1.5.2",
+    "specVersion": "1.6.0",
     "scopeVersion": 10,
-    "update": "spec/updates/2026-12-03-l9-gap-decisions.md"
+    "update": "spec/updates/2026-12-04-weather-photo-backdrop-glass.md"
   },
   "layer7": {
     "lanes": {

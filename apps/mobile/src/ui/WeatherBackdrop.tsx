@@ -1,6 +1,7 @@
-// Weather backdrop (R-28): linear gradient + optional radial glow, drawn from theme tokens (token §2, design-spec §3.2).
-// Coordinates are dp from the top of the content area; past the last stop the screen shows bg.app.
-// A variant change crossfades the new layer over the old one (motion.bg); reduce motion swaps instantly.
+// Weather backdrop (R-28, design-spec §3): bundled photo over the gradient fallback, then a theme scrim.
+// The gradient stops/glow stay under the photo; the scrim only covers a decoded photo, so a missing or failed
+// image leaves the gradient fallback intact. Variant changes crossfade over motion.bg while keeping the outgoing
+// layer mounted in place; reduce motion swaps instantly, and the new photo fades in on load.
 
 import { useEffect, useState, type PropsWithChildren } from 'react';
 import { AccessibilityInfo, Animated, Easing, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
@@ -8,8 +9,9 @@ import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 
 import { useTheme } from '../theme/ThemeProvider';
-import type { BackdropGlow, BackdropSpec } from '../theme/tokens';
+import type { BackdropGlow, BackdropScrim } from '../theme/tokens';
 import type { Backdrop } from '../weather/backdrop';
+import { BACKDROP_IMAGES } from '../weather/backdropImages';
 
 /** `home` = full stops + glow; `detail` = compressed 0·320·700 stops, no glow (token §2.2). */
 export type BackdropKind = 'home' | 'detail';
@@ -53,12 +55,88 @@ function GlowLayer({ glow }: { glow: BackdropGlow }) {
   );
 }
 
-function BackdropLayer({ spec, appBackground }: { spec: BackdropSpec; appBackground: string }) {
+type ImageStatus = 'loading' | 'loaded' | 'failed';
+
+function BackdropPhoto({
+  variant,
+  scrim,
+  reduceMotion,
+}: {
+  variant: Backdrop;
+  scrim: BackdropScrim;
+  reduceMotion: boolean;
+}) {
+  const theme = useTheme();
+  const [imageStatus, setImageStatus] = useState<ImageStatus>('loading');
+  const [imageOpacity] = useState(() => new Animated.Value(reduceMotion ? 1 : 0));
+
+  useEffect(() => {
+    if (imageStatus !== 'loaded') return;
+    if (reduceMotion) {
+      imageOpacity.setValue(1);
+      return;
+    }
+    const [x1, y1, x2, y2] = theme.motion.easingStandard;
+    const animation = Animated.timing(imageOpacity, {
+      toValue: 1,
+      duration: theme.motion.bg,
+      easing: Easing.bezier(x1, y1, x2, y2),
+      useNativeDriver: true,
+    });
+    animation.start(({ finished }) => {
+      if (finished) imageOpacity.setValue(1);
+    });
+    return () => animation.stop();
+  }, [imageStatus, imageOpacity, reduceMotion, theme.motion]);
+
+  return (
+    <>
+      {imageStatus !== 'failed' ? (
+        <Animated.Image
+          testID={`weather-backdrop-image-${variant}`}
+          source={BACKDROP_IMAGES[variant]}
+          resizeMode="cover"
+          style={[StyleSheet.absoluteFill, { opacity: imageOpacity }]}
+          fadeDuration={0}
+          pointerEvents="none"
+          accessible={false}
+          importantForAccessibility="no"
+          onLoad={() => setImageStatus('loaded')}
+          onError={() => setImageStatus('failed')}
+        />
+      ) : null}
+      {imageStatus === 'loaded' ? (
+        <LinearGradient
+          testID="weather-backdrop-scrim"
+          colors={[scrim.top, scrim.bottom] as [string, string]}
+          locations={[0, 1] as [number, number]}
+          style={StyleSheet.absoluteFill}
+          pointerEvents="none"
+          accessible={false}
+          importantForAccessibility="no"
+        />
+      ) : null}
+    </>
+  );
+}
+
+function BackdropLayer({
+  variant,
+  kind,
+  reduceMotion,
+}: {
+  variant: Backdrop;
+  kind: BackdropKind;
+  reduceMotion: boolean;
+}) {
+  const theme = useTheme();
+  const spec = theme.backdrops[kind][variant];
+  const scrim = theme.scrim[kind][variant];
   const lastOffset = spec.stops[spec.stops.length - 1].offsetDp;
   const colors = spec.stops.map((stop) => stop.color);
   const locations = spec.stops.map((stop) => stop.offsetDp / lastOffset);
   return (
-    <View style={[StyleSheet.absoluteFill, { backgroundColor: appBackground }]}>
+    <View style={[StyleSheet.absoluteFill, { backgroundColor: theme.colors.bg.app }]}>
       <LinearGradient
         testID="weather-backdrop-gradient"
         colors={colors as [string, string, ...string[]]}
@@ -66,55 +144,55 @@ function BackdropLayer({ spec, appBackground }: { spec: BackdropSpec; appBackgro
         style={[styles.gradient, { height: lastOffset }]}
       />
       {spec.glow ? <GlowLayer glow={spec.glow} /> : null}
+      <BackdropPhoto variant={variant} scrim={scrim} reduceMotion={reduceMotion} />
     </View>
   );
 }
 
-type Layers = { top: Backdrop; under: Backdrop | null; fade: Animated.Value };
+type Layer = { id: number; variant: Backdrop; fade: Animated.Value };
 
 export function WeatherBackdrop({ variant, kind, style, children }: WeatherBackdropProps) {
   const theme = useTheme();
   const reduceMotion = useReduceMotion();
-  const [layers, setLayers] = useState<Layers>(() => ({ top: variant, under: null, fade: new Animated.Value(1) }));
+  const [layers, setLayers] = useState<Layer[]>(() => [{ id: 0, variant, fade: new Animated.Value(1) }]);
+  const [nextId, setNextId] = useState(1);
 
-  // Adjust state during render (not in an effect) so the new layer's first frame is already at opacity 0.
-  if (layers.top !== variant) {
-    setLayers(
-      reduceMotion
-        ? { top: variant, under: null, fade: new Animated.Value(1) }
-        : { top: variant, under: layers.top, fade: new Animated.Value(0) },
-    );
+  // Adjust state during render (not in an effect) so the new layer's first frame is already at opacity 0,
+  // while keeping the outgoing layer's key/parent stable so its decoded photo and scrim stay mounted.
+  const currentTop = layers[layers.length - 1];
+  if (currentTop.variant !== variant) {
+    const incoming: Layer = { id: nextId, variant, fade: new Animated.Value(reduceMotion ? 1 : 0) };
+    setLayers(reduceMotion ? [incoming] : [currentTop, incoming]);
+    setNextId(nextId + 1);
   }
 
   useEffect(() => {
-    if (layers.under === null) return;
+    if (layers.length <= 1) return;
+    const top = layers[layers.length - 1];
     const [x1, y1, x2, y2] = theme.motion.easingStandard;
-    const animation = Animated.timing(layers.fade, {
+    const animation = Animated.timing(top.fade, {
       toValue: 1,
       duration: theme.motion.bg,
       easing: Easing.bezier(x1, y1, x2, y2),
       useNativeDriver: true,
     });
     animation.start(({ finished }) => {
-      if (finished) setLayers((current) => (current.fade === layers.fade ? { ...current, under: null } : current));
+      if (finished) setLayers((current) => (current[current.length - 1]?.id === top.id ? [top] : current));
     });
     return () => animation.stop();
   }, [layers, theme.motion]);
 
-  const specs = theme.backdrops[kind];
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.bg.app }, style]}>
-      {layers.under ? (
-        <View style={StyleSheet.absoluteFill} testID={`weather-backdrop-layer-${layers.under}`}>
-          <BackdropLayer spec={specs[layers.under]} appBackground={theme.colors.bg.app} />
-        </View>
-      ) : null}
-      <Animated.View
-        style={[StyleSheet.absoluteFill, { opacity: layers.fade }]}
-        testID={`weather-backdrop-layer-${layers.top}`}
-      >
-        <BackdropLayer spec={specs[layers.top]} appBackground={theme.colors.bg.app} />
-      </Animated.View>
+      {layers.map((layer) => (
+        <Animated.View
+          key={layer.id}
+          style={[StyleSheet.absoluteFill, { opacity: layer.fade }]}
+          testID={`weather-backdrop-layer-${layer.variant}`}
+        >
+          <BackdropLayer variant={layer.variant} kind={kind} reduceMotion={reduceMotion} />
+        </Animated.View>
+      ))}
       {children}
     </View>
   );

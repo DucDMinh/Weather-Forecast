@@ -81,6 +81,22 @@ describe('theme tokens', () => {
     }
   });
 
+  it('has initial photo scrims for every variant, kind and theme (design-spec §3.0)', () => {
+    const initialScrim = {
+      dark: { top: 'rgba(7,20,38,0.55)', bottom: 'rgba(7,20,38,0.70)' },
+      light: { top: 'rgba(255,255,255,0.55)', bottom: 'rgba(255,255,255,0.75)' },
+    };
+    for (const theme of [darkTheme, lightTheme]) {
+      const expected = initialScrim[theme.scheme];
+      for (const kind of ['home', 'detail'] as const) {
+        expect(Object.keys(theme.scrim[kind]).sort()).toEqual([...WEATHER_BACKDROPS].sort());
+        for (const variant of WEATHER_BACKDROPS) {
+          expect(theme.scrim[kind][variant]).toEqual(expected);
+        }
+      }
+    }
+  });
+
   it('gradients end on bg.app and keep approved OQ-D1 a11y colours', () => {
     for (const theme of [darkTheme, lightTheme]) {
       for (const variant of WEATHER_BACKDROPS) {

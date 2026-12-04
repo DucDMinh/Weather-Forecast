@@ -1,6 +1,6 @@
 ---
-spec_version: 1.5.2
-updated_at: 2026-12-03
+spec_version: 1.6.0
+updated_at: 2026-12-04
 source: docs/specs/2026-11-28-weather-app-design.md (Approved 2026-11-28 · Amendment 2026-11-29 approved)
 status: greenfield — chưa có code app
 ---
@@ -166,13 +166,14 @@ Mở từ link "Thêm" khối theo ngày. Tab ngày (8 ngày) + thẻ ngày đan
 - AC: như R-26.
 
 ### R-28 Giao diện & nền theo thời tiết
-Nguồn: §Amendment 2026-11-29.
+Nguồn: §Amendment 2026-11-29; cập nhật CR-014 2026-12-04 (ảnh nền + hiệu ứng kính).
 - 2 giao diện: **Tối** (Aether: Midnight `#071426`, Surface `#10243A`, Raised `#17324D`, Sky `#73D9F7`, Violet `#A99BFF`, Success `#77D9B2`, nút chính `#6650A6`) và **Sáng** (bảng màu sáng suy ra từ Aether). Giá trị chi tiết = design tokens (`.context/design-spec.md`).
 - Cài đặt Giao diện: Theo hệ thống (mặc định) · Sáng · Tối; đổi áp dụng ngay, persist.
-- Nền Home (và màn chi tiết) đổi theo tình trạng thời tiết của vị trí: 4 biến thể — nắng/ít mây ban ngày · âm u/sương mù ban ngày · mưa (mưa, mưa phùn, dông, tuyết) · đêm — cho cả 2 giao diện. Gradient tự vẽ, không dùng hình minh hoạ bên thứ ba. Bảng map mã điều kiện OWM → biến thể nền ghi ở design-spec.
-- Chữ trên nền phải đạt tương phản ≥ 4.5:1 (chữ thường) ở mọi biến thể nền — đo tại điểm có tương phản thấp nhất của gradient nằm dưới chữ (giá trị đo ghi trong design-spec).
+- Nền Home (và màn chi tiết) đổi theo tình trạng thời tiết của vị trí: 4 biến thể — nắng/ít mây ban ngày · âm u/sương mù ban ngày · mưa (mưa, mưa phùn, dông, tuyết) · đêm — cho cả 2 giao diện. Nền là **ảnh bundled do chủ dự án cung cấp** (first-party: 4 ảnh, mỗi biến thể 1 ảnh dùng chung light/dark; đặt tại `apps/mobile/assets/backdrops/`), phủ cover toàn màn + lớp scrim/tint theo theme. Gradient hiện tại giữ làm **fallback** khi ảnh thiếu/không tải được. Không dùng ảnh minh hoạ bên thứ ba. Bảng map mã điều kiện OWM → biến thể nền ghi ở design-spec.
+- Card/khối thông tin và header trên Home + màn chi tiết dùng **hiệu ứng kính** (blur + tint theo theme + viền sáng; `expo-blur`, fallback nền bán trong suốt khi blur không hỗ trợ). Đổi biến thể nền → crossfade 400 ms; reduce motion đổi tức thì.
+- Chữ trên nền ảnh phải đạt tương phản ≥ 4.5:1 (chữ thường) / ≥ 3:1 (chữ lớn, đồ hoạ) tại điểm xấu nhất của ảnh dưới chữ sau scrim/tint; chữ trong card kính đạt ≥ 4.5:1 trên nền tint. Giá trị đo ghi trong design-spec.
 - Task R-28 chỉ bắt đầu sau khi `.context/design-spec.md` đã có (bước Design).
-- AC: Jest test map mã OWM → biến thể nền; đổi Giao diện cập nhật toàn app không cần khởi động lại.
+- AC: Jest test map mã OWM → biến thể nền; test ảnh thiếu/lỗi → fallback gradient; test glass fallback khi blur không hỗ trợ; đổi Giao diện cập nhật toàn app không cần khởi động lại; đo tương phản trên 4 ảnh × 2 theme đạt ngưỡng.
 
 ---
 
