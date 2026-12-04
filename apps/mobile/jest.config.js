@@ -18,4 +18,6 @@ module.exports = {
   // A cold cache (first run after a fresh install, e.g. CI) transforms the RN/Expo graph inside the first
   // tests' time budget; the 5 s default made those tests flaky.
   testTimeout: 15000,
+  // expo-blur's native view cannot load under Jest; the stub keeps BlurView props observable.
+  setupFilesAfterEnv: ['<rootDir>/jest.setup.js'],
 };

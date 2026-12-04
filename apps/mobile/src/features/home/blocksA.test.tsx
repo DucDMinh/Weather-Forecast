@@ -4,6 +4,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 import i18n from '@/i18n';
 import { ThemeProvider } from '@/theme/ThemeProvider';
+import { darkTheme } from '@/theme/tokens';
 import nightFixture from '@/weather/__fixtures__/night.json';
 import overcastFixture from '@/weather/__fixtures__/overcast-airnull.json';
 import rainFixture from '@/weather/__fixtures__/rain.json';
@@ -96,6 +97,44 @@ describe('HomeHeader', () => {
     expect(screen.getByText('3:00 SA ·')).toBeTruthy();
     expect(screen.getByText('Cập nhật lúc 3:02 SA')).toBeTruthy();
     expect(screen.queryByTestId('home-header-gps-pin', { includeHiddenElements: true })).toBeNull();
+  });
+
+  it('wraps the header in the glass surface and keeps both buttons pressable', async () => {
+    const onOpenMenu = jest.fn();
+    const onAddLocation = jest.fn();
+    await renderInTheme(
+      <HomeHeader
+        locationName="Hà Nội"
+        isGps={false}
+        pageIndex={0}
+        pageCount={1}
+        nowSeconds={rain.current.dt}
+        updatedAtSeconds={rain.fetched_at}
+        timezoneOffsetSeconds={0}
+        timeFormat="24h"
+        dateFormat="DD/MM/YYYY"
+        onOpenMenu={onOpenMenu}
+        onAddLocation={onAddLocation}
+      />,
+    );
+    expect(screen.getByTestId('home-header-glass')).toHaveStyle({
+      borderRadius: 24,
+      borderWidth: 1,
+      borderColor: darkTheme.glass.border,
+      marginHorizontal: 12,
+      paddingVertical: 4,
+      paddingHorizontal: 8,
+    });
+    expect(screen.getByTestId('home-header-glass-blur', { includeHiddenElements: true }).props.intensity).toBe(
+      darkTheme.glass.blurIntensity,
+    );
+    expect(screen.getByTestId('home-header-glass-tint', { includeHiddenElements: true })).toHaveStyle({
+      backgroundColor: darkTheme.glass.background,
+    });
+    await fireEvent.press(screen.getByLabelText('Mở menu'));
+    await fireEvent.press(screen.getByLabelText('Thêm vị trí'));
+    expect(onOpenMenu).toHaveBeenCalledTimes(1);
+    expect(onAddLocation).toHaveBeenCalledTimes(1);
   });
 
   describe('12h date line keeps each cluster whole (CR-003)', () => {

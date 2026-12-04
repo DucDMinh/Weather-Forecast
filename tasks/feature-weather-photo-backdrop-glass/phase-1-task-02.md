@@ -35,12 +35,12 @@ feature (MODIFY)
 - Wiring 3 màn (task 03); đo contrast trên ảnh thật (task 03); đổi layout/nội dung.
 
 ## Acceptance Criteria
-- [ ] Kính hoạt động light/dark: blur + tint + viền; trên Android 13 blur thật (dimezis) — nếu chưa build lại dev client, ghi residual + fallback PASS.
-- [ ] Fallback blur không hỗ trợ → nền tint đặc, không crash, không mất nội dung; Jest mock phủ cả 2 nhánh.
-- [ ] Lớp kính không chặn chạm: nút bên trong bấm được; không thêm node TalkBack cho lớp trang trí.
-- [ ] `Card`/header ở màn không phải weather giữ nguyên (regression test); `AlertCard`/`StatusBanner`/`BannerSlot` không đổi.
-- [ ] a11y/hit target ≥ 44 giữ nguyên; không đổi chuỗi i18n.
-- [ ] `typecheck`, `lint`, `test` PASS.
+- [x] Kính hoạt động light/dark: blur + tint + viền; trên Android 13 blur thật (dimezis) — nếu chưa build lại dev client, ghi residual + fallback PASS.
+- [x] Fallback blur không hỗ trợ → nền tint đặc, không crash, không mất nội dung; Jest mock phủ cả 2 nhánh.
+- [x] Lớp kính không chặn chạm: nút bên trong bấm được; không thêm node TalkBack cho lớp trang trí.
+- [x] `Card`/header ở màn không phải weather giữ nguyên (regression test); `AlertCard`/`StatusBanner`/`BannerSlot` không đổi.
+- [x] a11y/hit target ≥ 44 giữ nguyên; không đổi chuỗi i18n.
+- [x] `typecheck`, `lint`, `test` PASS.
 
 ## Verification Plan
 - `pnpm --dir apps/mobile exec expo install expo-blur`
@@ -55,8 +55,20 @@ feature (MODIFY)
 - Attempt 3 fail → `architecture_review_needed`, dừng hỏi human.
 
 ## Verification Summary
-- (builder điền sau khi chạy)
+- Reviewer: **STRICT PASS** round 1 — 0 CRITICAL / 0 MAJOR / 3 MINOR; report
+  `.context/review-reports/feature-weather-photo-backdrop-glass-phase-1-task-02-round-1-review.md`
+- `pnpm --dir apps/mobile typecheck` → PASS (exit 0)
+- `pnpm --dir apps/mobile lint` → PASS (exit 0)
+- `pnpm --dir apps/mobile test` → PASS — 62/62 suite, 1229/1229 test (30.5 s)
+- expo-blur 58.0.6 (SDK 58) cài qua pnpm; Jest mock toàn cục trong `jest.setup.js`
+- AC: blur+f tint+viền light/dark PASS (native Android blur thật chưa xác minh — xem Residual);
+  fallback PASS theo alpha design-spec §4.4b; lớp kính pointerEvents none + không node TalkBack; nút trong kính bấm được;
+  Card/header màn không weather + AlertCard/StatusBanner/BannerSlot giữ nguyên; không đổi i18n/hit target.
+- MINOR còn lại: F1 `Card`/`HomeHeader`/`ScreenHeader` chưa forward `blurTarget` → Android đang fallback,
+  task 03 pass-through + wire `BlurTargetView`; F2 `ScreenHeader` 54 dòng; F3 mục này đã điền.
 
 ## Residual Risk
 - Blur trên Android cũ/máy yếu có thể chậm; fallback tint-only là đường lui.
 - Ảnh đã có; alpha tint/scrim cuối cùng chốt ở task 03 sau khi đo contrast.
+- Android chưa build dev client mới và chưa chạy SM-A515F → blur native (dimezis) chưa xác minh; hiện dùng
+  `glass.fallback` khi thiếu `blurTarget` (task 03 wire để có blur thật).

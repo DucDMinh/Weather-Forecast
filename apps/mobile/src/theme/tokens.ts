@@ -93,6 +93,15 @@ export interface ElevationToken {
   elevation: number;
 }
 
+// CR-014 glass surface (design-spec §4.4b): `background` tints the blur, `fallback` replaces it when
+// blur is unavailable, `border` outlines the surface, `blurIntensity` is the BlurView prop (1–100).
+export interface GlassTokens {
+  background: string;
+  fallback: string;
+  border: string;
+  blurIntensity: number;
+}
+
 // ---------------------------------------------------------------- colours (§1)
 
 const darkColors: ColorRoles = {
@@ -219,6 +228,22 @@ const lightColors: ColorRoles = {
     4: { fg: '#A3261B', container: '#FDE8E6' },
     5: { fg: '#8E3FB8', container: '#F3E8FA' },
   },
+};
+
+// --------------------------------------------------------- glass (§4.4b, CR-014)
+
+const darkGlass: GlassTokens = {
+  background: 'rgba(7,20,38,0.55)',
+  fallback: 'rgba(7,20,38,0.84)',
+  border: 'rgba(255,255,255,0.14)',
+  blurIntensity: 30,
+};
+
+const lightGlass: GlassTokens = {
+  background: 'rgba(255,255,255,0.55)',
+  fallback: 'rgba(255,255,255,0.86)',
+  border: 'rgba(7,20,38,0.10)',
+  blurIntensity: 40,
 };
 
 // ------------------------------------------------------------- backdrops (§2)
@@ -397,6 +422,7 @@ const lightElevation: ElevationSet = {
 export interface Theme {
   scheme: ColorScheme;
   colors: ColorRoles;
+  glass: GlassTokens;
   backdrops: { home: BackdropSet; detail: BackdropSet };
   scrim: { home: BackdropScrimSet; detail: BackdropScrimSet };
   elevation: ElevationSet;
@@ -414,6 +440,7 @@ const sharedScales = { type: typography, space, layout, radius, icon, motion, mi
 export const darkTheme: Theme = {
   scheme: 'dark',
   colors: darkColors,
+  glass: darkGlass,
   backdrops: {
     home: buildBackdrops(darkBackdropPalette, DARK_HOME_STOP_OFFSETS, darkHomeGlows),
     detail: buildBackdrops(darkBackdropPalette, DETAIL_STOP_OFFSETS, {}),
@@ -426,6 +453,7 @@ export const darkTheme: Theme = {
 export const lightTheme: Theme = {
   scheme: 'light',
   colors: lightColors,
+  glass: lightGlass,
   backdrops: {
     home: buildBackdrops(lightBackdropPalette, LIGHT_HOME_STOP_OFFSETS, lightHomeGlows),
     detail: buildBackdrops(lightBackdropPalette, DETAIL_STOP_OFFSETS, {}),

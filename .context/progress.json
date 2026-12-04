@@ -103,13 +103,16 @@
         },
         {
           "task": "phase-1/task-02",
-          "status": "pending",
-          "note": "glass tokens + GlassSurface + Card/header"
+          "status": "done",
+          "review": "STRICT PASS",
+          "round": 1,
+          "report": ".context/review-reports/feature-weather-photo-backdrop-glass-phase-1-task-02-round-1-review.md",
+          "note": "glass tokens + GlassSurface + Card/header; MINOR F1 blurTarget pass-through → task 03"
         },
         {
           "task": "phase-1/task-03",
           "status": "pending",
-          "note": "wiring 3 màn + đo contrast + spec-publish"
+          "note": "wiring 3 màn + measure contrast + spec-publish"
         }
       ],
       "changeFile": "spec/changes/2026-12-04-weather-photo-backdrop-glass.md",

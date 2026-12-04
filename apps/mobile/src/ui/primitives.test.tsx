@@ -57,6 +57,27 @@ describe.each(THEMES)('UI primitives in %s theme', (scheme, theme) => {
     expect(screen.getByTestId('overlay')).toHaveStyle({ backgroundColor: theme.colors.bg.surfaceOverlay });
   });
 
+  it('Card glass: GlassSurface keeps radius/padding and replaces bg.surface with blur + tint', async () => {
+    await renderIn(
+      scheme,
+      <Card glass testID="glass-card">
+        <Text>kính</Text>
+      </Card>,
+    );
+    expect(screen.getByTestId('glass-card')).toHaveStyle({
+      borderRadius: 20,
+      borderWidth: 1,
+      borderColor: theme.glass.border,
+      padding: 20,
+    });
+    expect(screen.getByTestId('glass-card-blur', { includeHiddenElements: true }).props.intensity).toBe(
+      theme.glass.blurIntensity,
+    );
+    expect(screen.getByTestId('glass-card-tint', { includeHiddenElements: true })).toHaveStyle({
+      backgroundColor: theme.glass.background,
+    });
+  });
+
   it('SectionHeader: no onPressMore -> no link; with it -> "Thêm" link with 44 target', async () => {
     const onMore = jest.fn();
     await renderIn(scheme, <SectionHeader title="Theo giờ" />);
@@ -104,6 +125,48 @@ describe.each(THEMES)('UI primitives in %s theme', (scheme, theme) => {
       color: theme.colors.onWeather.primary,
     });
     expect(screen.queryByRole('button', { name: 'Quay lại' })).toBeNull();
+  });
+
+  it('ScreenHeader default: flat container without the glass layers', async () => {
+    await renderIn(scheme, <ScreenHeader title="Cài đặt" testID="flat-header" />);
+    expect(screen.queryByTestId('flat-header-blur')).toBeNull();
+    expect(screen.queryByTestId('flat-header-tint')).toBeNull();
+    expect(screen.getByRole('header', { name: 'Cài đặt' })).toHaveStyle({ color: theme.colors.text.primary });
+  });
+
+  it('ScreenHeader glass: full-bleed bar keeps only the bottom hairline; title/back/actions work', async () => {
+    const onBack = jest.fn();
+    await renderIn(
+      scheme,
+      <ScreenHeader
+        title="Chi tiết"
+        onBack={onBack}
+        onWeather
+        glass
+        testID="glass-header"
+        actions={<IconButton icon={Plus} accessibilityLabel="Thêm vị trí" onPress={jest.fn()} />}
+      />,
+    );
+    expect(screen.getByTestId('glass-header')).toHaveStyle({
+      borderRadius: 0,
+      borderWidth: 1,
+      borderBottomWidth: 1,
+      borderTopWidth: 0,
+      borderLeftWidth: 0,
+      borderRightWidth: 0,
+      borderColor: theme.glass.border,
+      paddingVertical: theme.space.md,
+      paddingHorizontal: theme.space.sm,
+    });
+    expect(screen.getByTestId('glass-header-blur', { includeHiddenElements: true }).props.intensity).toBe(
+      theme.glass.blurIntensity,
+    );
+    expect(screen.getByRole('header', { name: 'Chi tiết' })).toHaveStyle({
+      color: theme.colors.onWeather.primary,
+    });
+    fireEvent.press(screen.getByRole('button', { name: 'Quay lại' }));
+    expect(onBack).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('button', { name: 'Thêm vị trí' })).toBeOnTheScreen();
   });
 
   it('IconButton: 48x48 button with label, themed icon, fires onPress even with noInterstitial', async () => {

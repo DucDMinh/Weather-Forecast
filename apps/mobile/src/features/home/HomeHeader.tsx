@@ -4,6 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import type { DateFormat, TimeFormat } from '@/settings/schema';
 import { useTheme } from '@/theme/ThemeProvider';
+import { GlassSurface } from '@/ui/GlassSurface';
 import { IconButton } from '@/ui/IconButton';
 import { formatDate, formatTime } from '@/weather/format';
 
@@ -44,32 +45,34 @@ export function HomeHeader(props: HomeHeaderProps) {
   const dateLineA11y = dateParts === undefined ? undefined : [dateParts.day, dateParts.time, dateParts.updated].join(' · ');
 
   return (
-    <View style={styles.row}>
-      <IconButton icon={Menu} accessibilityLabel={t('home:openMenu')} onPress={props.onOpenMenu} onWeather noInterstitial />
-      <View
-        accessible
-        accessibilityLabel={dateLineA11y === undefined ? nameLabel : `${nameLabel}, ${dateLineA11y}`}
-        style={styles.center}
-      >
-        <View style={styles.titleRow}>
-          {props.isGps ? (
-            <MapPin testID="home-header-gps-pin" size={icon.inline} color={colors.onWeather.link} />
-          ) : null}
-          <Text numberOfLines={1} ellipsizeMode="tail" style={[type.locationTitle, styles.shrink, { color: colors.onWeather.primary }]}>
-            {props.locationName}
-          </Text>
+    <GlassSurface radius={24} padding={{ vertical: 4, horizontal: 8 }} style={styles.glass} testID="home-header-glass">
+      <View style={styles.row}>
+        <IconButton icon={Menu} accessibilityLabel={t('home:openMenu')} onPress={props.onOpenMenu} onWeather noInterstitial />
+        <View
+          accessible
+          accessibilityLabel={dateLineA11y === undefined ? nameLabel : `${nameLabel}, ${dateLineA11y}`}
+          style={styles.center}
+        >
+          <View style={styles.titleRow}>
+            {props.isGps ? (
+              <MapPin testID="home-header-gps-pin" size={icon.inline} color={colors.onWeather.link} />
+            ) : null}
+            <Text numberOfLines={1} ellipsizeMode="tail" style={[type.locationTitle, styles.shrink, { color: colors.onWeather.primary }]}>
+              {props.locationName}
+            </Text>
+          </View>
+          {dateParts === undefined ? null : <DateLineClusters parts={dateParts} />}
+          {props.pageCount >= 2 ? <PageDots index={props.pageIndex} count={props.pageCount} /> : null}
         </View>
-        {dateParts === undefined ? null : <DateLineClusters parts={dateParts} />}
-        {props.pageCount >= 2 ? <PageDots index={props.pageIndex} count={props.pageCount} /> : null}
+        <IconButton
+          icon={Plus}
+          iconSize={icon.action}
+          accessibilityLabel={t('home:addLocation')}
+          onPress={props.onAddLocation}
+          onWeather
+        />
       </View>
-      <IconButton
-        icon={Plus}
-        iconSize={icon.action}
-        accessibilityLabel={t('home:addLocation')}
-        onPress={props.onAddLocation}
-        onWeather
-      />
-    </View>
+    </GlassSurface>
   );
 }
 
@@ -131,7 +134,8 @@ function PageDots({ index, count }: { index: number; count: number }) {
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'flex-start', paddingTop: 12, paddingHorizontal: 8, paddingBottom: 8 },
+  glass: { marginHorizontal: 12 },
+  row: { flexDirection: 'row', alignItems: 'flex-start' },
   center: { flex: 1, minWidth: 0, paddingTop: 2 },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   shrink: { flexShrink: 1 },

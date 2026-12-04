@@ -97,6 +97,33 @@ describe('theme tokens', () => {
     }
   });
 
+  it('has CR-014 glass tokens in both themes with valid colours and a 1–100 intensity', () => {
+    const expected = {
+      dark: {
+        background: 'rgba(7,20,38,0.55)',
+        fallback: 'rgba(7,20,38,0.84)',
+        border: 'rgba(255,255,255,0.14)',
+        blurIntensity: 30,
+      },
+      light: {
+        background: 'rgba(255,255,255,0.55)',
+        fallback: 'rgba(255,255,255,0.86)',
+        border: 'rgba(7,20,38,0.10)',
+        blurIntensity: 40,
+      },
+    };
+    const colour = /^(#[0-9a-fA-F]{3,8}|rgba?\([\d.,\s]+\))$/;
+    for (const theme of [darkTheme, lightTheme]) {
+      expect(Object.keys(theme.glass).sort()).toEqual(Object.keys(darkTheme.glass).sort());
+      expect(theme.glass).toEqual(expected[theme.scheme]);
+      for (const key of ['background', 'fallback', 'border'] as const) {
+        expect(theme.glass[key]).toMatch(colour);
+      }
+      expect(theme.glass.blurIntensity).toBeGreaterThanOrEqual(1);
+      expect(theme.glass.blurIntensity).toBeLessThanOrEqual(100);
+    }
+  });
+
   it('gradients end on bg.app and keep approved OQ-D1 a11y colours', () => {
     for (const theme of [darkTheme, lightTheme]) {
       for (const variant of WEATHER_BACKDROPS) {
